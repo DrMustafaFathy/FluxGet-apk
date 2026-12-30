@@ -1,0 +1,144 @@
+name: Build adblock-rust native library
+
+# Builds native/adblock-rust-jni (Brave's adblock-rust engine) for supported Android ABIs
+# and commits libfluxget_adblock.so into app/src/main/jniLibs.
+# Also optionally builds Brave's official adblock-resources bundle (scriptlets & redirects)
+# into app/src/main/assets/adblock_resources.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      all_abis:
+        description: "Build all 4 Android ABIs (false = arm64-v8a only for faster build)"
+        required: false
+        default: true
+        type: boolean
+      bundle_resources:
+        description: "Build and bundle Brave adblock-resources (resources.json) for scriptlets"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: build-adblock-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  PROJECT_DIR: native/adblock-rust-jni
+  JNI_OUT: app/src/main/jniLibs
+  ASSETS_OUT: app/src/main/assets
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: >-
+            aarch64-linux-android,
+            armv7-linux-androideabi,
+            i686-linux-android,
+            x86_64-linux-android
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/adblock-rust-jni
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      - name: Build libfluxget_adblock.so via cargo-ndk
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.all_abis }}" = "false" ]; then
+            TARGETS=(-t arm64-v8a)
+          else
+            TARGETS=(-t arm64-v8a -t armeabi-v7a -t x86 -t x86_64)
+          fi
+
+          OUT_DIR="$GITHUB_WORKSPACE/$JNI_OUT"
+          mkdir -p "$OUT_DIR"
+          cd "$PROJECT_DIR"
+          cargo ndk \
+            "${TARGETS[@]}" \
+            -P 26 \
+            -o "$OUT_DIR" \
+            build \
+            --release
+
+      - name: Strip debug symbols
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          STRIP="$(find "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt" -name llvm-strip | head -n1)"
+          find "$JNI_OUT" -name 'libfluxget_adblock.so' -exec "$STRIP" --strip-unneeded {} \;
+
+      - name: Report built library sizes
+        run: find "$JNI_OUT" -name 'libfluxget_adblock.so' -exec ls -lh {} \;
+
+      - name: Build Brave adblock-resources bundle (optional)
+        if: inputs.bundle_resources != false
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          TMP_RES="$(mktemp -d)"
+          git clone --depth 1 https://github.com/brave/adblock-resources.git "$TMP_RES/adblock-resources"
+          cd "$TMP_RES/adblock-resources"
+          npm install -g pnpm || true
+          if command -v pnpm >/dev/null 2>&1; then
+            pnpm install --frozen-lockfile || pnpm install
+            pnpm build
+          else
+            npm install
+            npm run build
+          fi
+          if [ -f dist/resources.json ]; then
+            mkdir -p "$GITHUB_WORKSPACE/$ASSETS_OUT"
+            cp dist/resources.json "$GITHUB_WORKSPACE/$ASSETS_OUT/adblock_resources.json"
+            ls -lh "$GITHUB_WORKSPACE/$ASSETS_OUT/adblock_resources.json"
+          else
+            echo "::warning::dist/resources.json not found in brave/adblock-resources output"
+          fi
+          rm -rf "$TMP_RES"
+
+      - name: Commit and push compiled libraries
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add "$JNI_OUT"
+          if [ -f "$ASSETS_OUT/adblock_resources.json" ]; then
+            git add "$ASSETS_OUT/adblock_resources.json"
+          fi
+
+          if git diff --staged --quiet; then
+            echo "No changes to the compiled adblock-rust libraries - nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "ci: rebuild adblock-rust native library
+
+          Source: ${{ github.sha }}"
+
+          git push origin HEAD

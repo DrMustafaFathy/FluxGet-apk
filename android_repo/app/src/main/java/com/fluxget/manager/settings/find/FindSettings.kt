@@ -1,0 +1,25 @@
+package com.fluxget.manager.settings.find
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LinearScale
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.VerticalAlignTop
+import com.fluxget.manager.R
+import com.fluxget.manager.settings.common.SettingSpec
+import com.fluxget.manager.settings.common.SettingsGroupSpec
+
+object FindSettings {
+    val BAR_TOP = SettingSpec(R.string.find_bar_top_title, Icons.Rounded.VerticalAlignTop, R.string.find_bar_top_summary)
+    val SCROLL_MARKERS = SettingSpec(R.string.find_scroll_markers_title, Icons.Rounded.LinearScale, R.string.find_scroll_markers_summary)
+    val REMEMBER_OPTIONS = SettingSpec(R.string.find_remember_options_title, Icons.Rounded.Restore, R.string.find_remember_options_summary)
+    val SAVE_RECENT = SettingSpec(R.string.find_save_recent_title, Icons.Rounded.History, R.string.find_save_recent_summary)
+    val CLEAR_RECENT = SettingSpec(R.string.find_clear_recent_title, Icons.Rounded.DeleteSweep, R.string.find_clear_recent_summary)
+
+    val BAR = SettingsGroupSpec(R.string.find_section_bar, BAR_TOP, SCROLL_MARKERS)
+    val SEARCH = SettingsGroupSpec(R.string.find_section_search, REMEMBER_OPTIONS)
+    val HISTORY = SettingsGroupSpec(R.string.find_section_history, SAVE_RECENT, CLEAR_RECENT)
+
+    val groups = listOf(BAR, SEARCH, HISTORY)
+}

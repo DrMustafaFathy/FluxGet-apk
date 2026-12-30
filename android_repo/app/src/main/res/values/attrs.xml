@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="fluxgetSecondaryTextColor" format="color" />
+    <attr name="fluxgetAddressBarColor" format="color" />
+    <attr name="fluxgetPopupBackground" format="color" />
+    <attr name="fluxgetPopupTextColor" format="color" />
+    <attr name="fluxgetPopupStrokeColor" format="color" />
+    <attr name="fluxgetPopupCheckColor" format="color" />
+    <attr name="fluxgetPopupDividerColor" format="color" />
+    <attr name="fluxgetDividerColor" format="color" />
+    <attr name="fluxgetSurfaceVariant" format="color" />
+    <attr name="fluxgetButtonBackground" format="color" />
+    <attr name="fluxgetButtonTextColor" format="color" />
+    <attr name="fluxgetButtonIconTint" format="color" />
+    <attr name="fluxgetIconTint" format="color" />
+    <attr name="fluxgetCardBackground" format="color" />
+</resources>

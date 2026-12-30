@@ -1,0 +1,99 @@
+CLINT BROWSER — CLEAN-ROOM BITTORRENT BUILD MANIFEST
+====================================================
+
+1. DATABASE MIGRATION
+   - File: app/src/main/java/com/jhaiian/clint/downloads/DownloadDatabase.kt
+   - Version: DB_VERSION 15 -> 16
+   - Added column: torrent_json (TEXT, nullable) in onCreate and onUpgrade (oldVersion < 16)
+
+2. DEPENDENCIES ADDED (app/build.gradle.kts)
+   - org.libtorrent4j:libtorrent4j:2.1.0-38
+   - org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-38
+   - org.libtorrent4j:libtorrent4j-android-arm:2.1.0-38
+   - org.libtorrent4j:libtorrent4j-android-x86:2.1.0-38
+   - org.libtorrent4j:libtorrent4j-android-x86_64:2.1.0-38
+   - Note: splits, abi, and packaging blocks were NOT modified.
+
+3. PROGUARD RULES ADDED (app/proguard-rules.pro)
+   - -keep class org.libtorrent4j.** { *; }
+   - -dontwarn org.libtorrent4j.**
+
+4. ADDED FILES (13)
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/Bencode.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentModels.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentLinkParser.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentStorage.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/HttpsTrackerFallback.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentEngine.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentDownloadJob.kt
+   + app/src/main/java/com/jhaiian/clint/downloads/torrent/TorrentPreviewDialog.kt
+   + app/src/main/res/values/strings_torrent.xml
+   + app/src/main/res/values-ar/strings_torrent.xml
+   + app/src/test/java/com/jhaiian/clint/downloads/torrent/TorrentLinkParserTest.kt
+   + app/src/test/java/com/jhaiian/clint/downloads/torrent/TorrentCompletionPolicyTest.kt
+   + app/src/test/java/com/jhaiian/clint/downloads/torrent/HttpsTrackerFallbackTest.kt
+
+5. MODIFIED FILES (19)
+   ~ app/build.gradle.kts
+   ~ app/proguard-rules.pro
+   ~ app/src/main/AndroidManifest.xml
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadDatabase.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadModels.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadPersistence.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/ClintDownloadManager.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadLifecycle.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadVisuals.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadItemSheet.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadLog.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadsUiState.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadReceiverActivity.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadsActivity.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadManualDialog.kt
+   ~ app/src/main/java/com/jhaiian/clint/downloads/DownloadsQueue.kt
+   ~ app/src/main/java/com/jhaiian/clint/browser/MainActivity.kt
+   ~ app/src/main/java/com/jhaiian/clint/browser/delegates/MainDownloadDialogDelegate.kt
+   ~ app/src/main/java/com/jhaiian/clint/browser/webview/ClintWebViewClient.kt
+
+6. UNTOUCHED BASELINES
+   - yt-dlp extractors, Facebook MediaCapture, adblock, base strings.xml, GitHub Actions workflows,
+     ABI/splits/packaging config, and root web app (/src/, /server.ts, /package.json).
+
+7. LIBTORRENT4J 2.1.0-38 SYMBOLS USED (TorrentEngine.kt)
+   Classes:
+     - org.libtorrent4j.AddTorrentParams (createInstance, parseMagnetUri, readResumeData, writeResumeDataBuf, savePath, trackers, unsetFlags, swig, torrentInfo, filePriorities)
+     - org.libtorrent4j.AlertListener (types, alert)
+     - org.libtorrent4j.AnnounceEntry (constructor(String), url)
+     - org.libtorrent4j.Priority (DEFAULT, IGNORE)
+     - org.libtorrent4j.SessionManager (addListener, start, isRunning, listenPort, stats, find, remove, swig)
+     - org.libtorrent4j.SessionParams (constructor(SettingsPack))
+     - org.libtorrent4j.SettingsPack (activeDownloads(4), activeSeeds(0), activeLimit(8), connectionsLimit(200), setEnableDht(true), setString, setBoolean)
+     - org.libtorrent4j.Sha1Hash (constructor(String), toHex)
+     - org.libtorrent4j.TcpEndpoint (constructor(String, int))
+     - org.libtorrent4j.TorrentFlags (AUTO_MANAGED, DISABLE_DHT, PAUSED, STOP_WHEN_READY, UPLOAD_MODE)
+     - org.libtorrent4j.TorrentHandle (isValid, infoHash, torrentFile, trackers, addTracker, prioritizeFiles, unsetFlags, pause, resume, saveResumeData, forceReannounce, forceDHTAnnounce, status, connectPeer)
+     - org.libtorrent4j.TorrentInfo (bdecode, bencode, files().filePath/fileSize, name, numFiles, isPrivate)
+     - org.libtorrent4j.TorrentStatus.State (ALLOCATING, CHECKING_FILES, CHECKING_RESUME_DATA, DOWNLOADING, DOWNLOADING_METADATA, FINISHED, SEEDING)
+     - org.libtorrent4j.alerts.Alert, AlertType, AddTorrentAlert, FileErrorAlert, ListenFailedAlert, ListenSucceededAlert, MetadataFailedAlert, MetadataReceivedAlert, SaveResumeDataAlert, SaveResumeDataFailedAlert, StateChangedAlert, TorrentErrorAlert, TorrentFinishedAlert, TorrentRemovedAlert, TrackerErrorAlert, TrackerReplyAlert
+     - org.libtorrent4j.swig.error_code, settings_pack (string_types.dht_bootstrap_nodes, string_types.listen_interfaces, bool_types.enable_lsd, bool_types.enable_upnp, bool_types.enable_natpmp, bool_types.validate_https_trackers)
+   AlertType constants used (14):
+     ADD_TORRENT, FILE_ERROR, LISTEN_FAILED, LISTEN_SUCCEEDED, METADATA_FAILED, METADATA_RECEIVED,
+     SAVE_RESUME_DATA, SAVE_RESUME_DATA_FAILED, STATE_CHANGED, TORRENT_ERROR, TORRENT_FINISHED,
+     TORRENT_REMOVED, TRACKER_ERROR, TRACKER_REPLY
+   Explicitly NOT used:
+     AlertType.PERFORMANCE_WARNING, SessionManager.loadState, SSL_CERT_FILE, SSL_CERT_DIR,
+     AndroidCAStore, upload_rate_limit, unchoke_slots_limit, share_ratio_limit,
+     seed_time_ratio_limit, seed_time_limit, seeding_outgoing_connections,
+     stopSeedingOnComplete, DELETE_FILES on completion.
+
+8. VERIFICATION STATUS & ENVIRONMENT LIMITATION
+   - Static checks executed in this Node.js container:
+     * Kotlin delimiter balance ({}/()/[] with string/template/comment lexer): 27/27 PASS (0 failures)
+     * Forbidden-symbol scan across all added & modified files: 0 hits
+     * XML well-formedness (AndroidManifest.xml, EN & AR strings_torrent.xml): 3/3 PASS
+     * EN/AR string key parity (strings_torrent.xml): 17/17 exact match
+     * Gradle libtorrent4j:2.1.0-38 coordinates present (5/5)
+   - NOT executed here: JDK / javac / javap / Gradle / Android SDK / JUnit are unavailable in this
+     Node.js container. Verify exact libtorrent4j:2.1.0-38 method signatures (especially
+     TorrentInfo.bencode(), TorrentInfo.isPrivate, AddTorrentParams.readResumeData/writeResumeDataBuf,
+     session_handle.add_torrent(params.swig(), ec), and SettingsPack.setString/setBoolean with swigValue())
+     and run JVM unit tests + Android build in CI.

@@ -1,0 +1,192 @@
+package com.fluxget.manager.browser.webview
+
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.os.SystemClock
+import android.view.View
+import android.webkit.GeolocationPermissions
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import com.fluxget.manager.browser.adblock.AdBlockManager
+import com.fluxget.manager.browser.dialogs.JsDialogRequest
+import com.fluxget.manager.browser.dialogs.JsDialogType
+import com.fluxget.manager.profiles.WebProfiles
+
+class FluxGetWebChromeClient(
+    private val isActive: () -> Boolean = { true },
+    private val onTitleChanged: (String) -> Unit = {},
+    private val onUrlChanged: (String) -> Unit = {},
+    private val onFullscreenShow: (View, CustomViewCallback) -> Unit = { _, _ -> },
+    private val onFullscreenHide: () -> Unit = {},
+    private val onFileChooser: (ValueCallback<Array<Uri>>, FileChooserParams) -> Boolean = { _, _ -> false },
+    private val onNewWindowRequest: (String, Boolean, String?) -> Unit = { _, _, _ -> },
+    private val isFullscreenActive: () -> Boolean = { false },
+    private val onWebPermissionRequest: (PermissionRequest) -> Unit = { it.deny() },
+    private val onGeolocationRequest: (String, GeolocationPermissions.Callback) -> Unit = { _, cb -> cb.invoke("", false, false) },
+    private val isCustomJsDialogsEnabled: () -> Boolean = { false },
+    private val onJsDialog: (JsDialogRequest) -> Unit = {}
+) : WebChromeClient() {
+
+    private var fullscreenExitedAtMs = 0L
+
+    override fun onProgressChanged(view: WebView, newProgress: Int) {
+        super.onProgressChanged(view, newProgress)
+        (view as? FluxGetWebView)?.pageState?.onProgress(newProgress)
+    }
+
+    override fun onReceivedTitle(view: WebView, title: String) {
+        super.onReceivedTitle(view, title)
+        onTitleChanged(title)
+        if (isActive()) onUrlChanged(view.url ?: "")
+    }
+
+    override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+        onFullscreenShow(view, callback)
+    }
+
+    override fun onHideCustomView() {
+        fullscreenExitedAtMs = SystemClock.elapsedRealtime()
+        onFullscreenHide()
+    }
+
+    override fun onShowFileChooser(
+        webView: WebView,
+        filePathCallback: ValueCallback<Array<Uri>>,
+        fileChooserParams: FileChooserParams
+    ): Boolean {
+        return onFileChooser(filePathCallback, fileChooserParams)
+    }
+
+    override fun onPermissionRequest(request: PermissionRequest) {
+        onWebPermissionRequest(request)
+    }
+
+    override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+        onGeolocationRequest(origin, callback)
+    }
+
+    override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean =
+        dispatchJsDialog(JsDialogType.Alert, url, message, "", result)
+
+    override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean =
+        dispatchJsDialog(JsDialogType.Confirm, url, message, "", result)
+
+    override fun onJsPrompt(view: WebView, url: String, message: String, defaultValue: String?, result: JsPromptResult): Boolean =
+        dispatchJsDialog(JsDialogType.Prompt, url, message, defaultValue.orEmpty(), result)
+
+    override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean =
+        dispatchJsDialog(JsDialogType.BeforeUnload, url, message, "", result)
+
+    private fun dispatchJsDialog(type: JsDialogType, url: String, message: String, defaultValue: String, result: JsResult): Boolean {
+        if (!isCustomJsDialogsEnabled()) return false
+        if (!isActive()) {
+            result.cancel()
+            return true
+        }
+        onJsDialog(
+            JsDialogRequest(
+                type = type,
+                url = url,
+                message = message,
+                defaultValue = defaultValue,
+                onConfirm = { value ->
+                    if (result is JsPromptResult) result.confirm(value) else result.confirm()
+                },
+                onCancel = { result.cancel() }
+            )
+        )
+        return true
+    }
+
+    override fun onCreateWindow(
+        view: WebView,
+        isDialog: Boolean,
+        isUserGesture: Boolean,
+        resultMsg: Message?
+    ): Boolean {
+        val hijackedFullscreenExit = SystemClock.elapsedRealtime() - fullscreenExitedAtMs < FULLSCREEN_EXIT_POPUP_GUARD_MS
+        if (resultMsg == null || (!isUserGesture && (isFullscreenActive() || hijackedFullscreenExit))) return false
+        AdBlockManager.recordPopupWindowCreated(view.url)
+        val anchorHitUrl = runCatching {
+            val hit = view.hitTestResult
+            when (hit.type) {
+                WebView.HitTestResult.SRC_ANCHOR_TYPE,
+                WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> hit.extra?.takeIf { it.isNotBlank() }
+                else -> null
+            }
+        }.getOrNull()
+        val helperWebView = WebView(view.context)
+        val openerProfile = WebProfiles.profileOf(view)
+        if (openerProfile != WebProfiles.DEFAULT_ID) WebProfiles.bind(helperWebView, openerProfile)
+        helperWebView.settings.javaScriptEnabled = true
+        helperWebView.settings.domStorageEnabled = true
+        helperWebView.settings.userAgentString = view.settings.userAgentString
+        helperWebView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        helperWebView.settings.javaScriptCanOpenWindowsAutomatically = false
+        val mainHandler = Handler(Looper.getMainLooper())
+        var released = false
+        var dispatched = false
+        // The helper only exists to capture the popup URL. If it is never destroyed it keeps the
+        // opener's profile marked as "in use", which blocks deleting that profile later.
+        val release = Runnable {
+            if (released) return@Runnable
+            released = true
+            helperWebView.stopLoading()
+            helperWebView.webViewClient = WebViewClient()
+            helperWebView.destroy()
+        }
+        fun scheduleRelease() {
+            mainHandler.removeCallbacks(release)
+            mainHandler.post(release)
+        }
+        fun dispatchUrl(url: String) {
+            if (released || dispatched || url.isBlank() || url == "about:blank") return
+            dispatched = true
+            if (AdBlockManager.shouldBlockPopup(view.context.applicationContext, view.url, url)) {
+                scheduleRelease()
+                return
+            }
+            onNewWindowRequest(url, isUserGesture, anchorHitUrl)
+            scheduleRelease()
+        }
+        helperWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(wv: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url.toString()
+                if (url != "about:blank") {
+                    dispatchUrl(url)
+                }
+                return true
+            }
+            override fun onPageStarted(wv: WebView, url: String, favicon: Bitmap?) {
+                if (url != "about:blank") {
+                    wv.stopLoading()
+                    dispatchUrl(url)
+                }
+            }
+        }
+        val transport = resultMsg.obj as? WebView.WebViewTransport
+        if (transport == null) {
+            release.run()
+            return false
+        }
+        mainHandler.postDelayed(release, HELPER_RELEASE_TIMEOUT_MS)
+        transport.webView = helperWebView
+        resultMsg.sendToTarget()
+        return true
+    }
+
+    companion object {
+        private const val FULLSCREEN_EXIT_POPUP_GUARD_MS = 700L
+        private const val HELPER_RELEASE_TIMEOUT_MS = 10_000L
+    }
+}

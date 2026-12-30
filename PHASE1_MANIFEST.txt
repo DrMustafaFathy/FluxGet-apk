@@ -1,0 +1,54 @@
+PHASE 1 CHANGED FILES MANIFEST — Clint Browser (yt-dlp + FFmpeg)
+================================================================
+Baseline files: 887
+Current files:  903
+Modified:       21
+Added:          16
+Deleted:        0
+Export folder:  phase1_changed_files/
+Export archive: phase1_changed_files.zip
+
+MODIFIED FILES (copy over matching repo paths):
+  M  app/build.gradle.kts  (sha256:4c74867b2f3e)
+  M  app/proguard-rules.pro  (sha256:800d17f8fc00)
+  M  app/src/main/AndroidManifest.xml  (sha256:5bcbee008457)
+  M  app/src/main/java/com/jhaiian/clint/app/ClintApplication.kt  (sha256:d7ffd0801c7f)
+  M  app/src/main/java/com/jhaiian/clint/browser/MainActivity.kt  (sha256:b3e8704fdfcd)
+  M  app/src/main/java/com/jhaiian/clint/browser/delegates/MainMediaCaptureDelegate.kt  (sha256:35624124b6c0)
+  M  app/src/main/java/com/jhaiian/clint/downloads/ClintDownloadManager.kt  (sha256:5745a6d37f4b)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadDatabase.kt  (sha256:920145481ec8)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadLifecycle.kt  (sha256:f00547476cd6)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadModels.kt  (sha256:8aa06f84f841)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadPersistence.kt  (sha256:73779386b0af)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadReceiverActivity.kt  (sha256:ccab128ed241)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadsActivity.kt  (sha256:dbb3f7f65458)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadsMenus.kt  (sha256:54b3eb7f30e6)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadsRedownloadHelper.kt  (sha256:73233a02ce75)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadsScreen.kt  (sha256:08473f36fd88)
+  M  app/src/main/java/com/jhaiian/clint/downloads/DownloadsUiState.kt  (sha256:46d63a375d49)
+  M  app/src/main/java/com/jhaiian/clint/grabber/GrabberActivity.kt  (sha256:d39c4bedf687)
+  M  app/src/main/java/com/jhaiian/clint/mediacapture/MediaCaptureDialog.kt  (sha256:67065bec245c)
+  M  app/src/main/java/com/jhaiian/clint/mediacapture/MediaCapturePanels.kt  (sha256:ad08a6d7dd3d)
+  M  app/src/main/java/com/jhaiian/clint/settings/downloads/DownloadSettingsScreen.kt  (sha256:431d80328c9a)
+
+ADDED FILES (copy into matching repo paths):
+  A  .github/workflows/phase1-debug-apk.yml  (sha256:6b000359933c)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/FilenameSanitizer.kt  (sha256:e9c8f758e879)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/FormatBuilder.kt  (sha256:602ece694de8)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpDownloadJob.kt  (sha256:3801a4ac3c48)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpEngine.kt  (sha256:efae33a4a12d)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpEngineUpdateDialog.kt  (sha256:3f136326492a)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpModels.kt  (sha256:a762ee678d26)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpOutputParser.kt  (sha256:aac373480e58)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpQualityPickerDialog.kt  (sha256:47da703541d0)
+  A  app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtFbUrlMatcher.kt  (sha256:c389baa802ec)
+  A  app/src/main/res/values-ar/strings_ytdlp.xml  (sha256:a5ac51e9fa17)
+  A  app/src/main/res/values/strings_ytdlp.xml  (sha256:c5897899f790)
+  A  app/src/test/java/com/jhaiian/clint/downloads/ytdlp/FilenameSanitizerTest.kt  (sha256:a50dd2f7e843)
+  A  app/src/test/java/com/jhaiian/clint/downloads/ytdlp/FormatBuilderTest.kt  (sha256:e178e38ec74b)
+  A  app/src/test/java/com/jhaiian/clint/downloads/ytdlp/YtDlpOutputParserTest.kt  (sha256:84759b6038f8)
+  A  app/src/test/java/com/jhaiian/clint/downloads/ytdlp/YtFbUrlMatcherTest.kt  (sha256:50a4f0cf4ca0)
+
+NOTE: The 15 Repomix-excluded binary files (8 .so, 5 .jpg, 2 .png) remain
+untouched in your GitHub repository. Overlay phase1_changed_files.zip at
+the repository root so all existing native libs and assets stay intact.

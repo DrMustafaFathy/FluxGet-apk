@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="island_shade_title">#FFFFFF</color>
+    <color name="island_shade_subtitle">#CCFFFFFF</color>
+    <color name="island_shade_label">#B8FFFFFF</color>
+    <color name="island_shade_counter">#E6FFFFFF</color>
+    <color name="island_shade_glass_bg">#28FFFFFF</color>
+    <color name="island_shade_glass_stroke">#38FFFFFF</color>
+    <color name="island_shade_icon_tint">#FFFFFF</color>
+    <color name="island_shade_primary_bg">#FFFFFF</color>
+    <color name="island_shade_primary_icon">#0D0F12</color>
+</resources>

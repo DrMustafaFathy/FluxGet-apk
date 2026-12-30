@@ -1,0 +1,6 @@
+{
+  "name": "Clint Browser",
+  "description": "Customizable Layered Internet Navigation Tool — web edition migrated from the Clint Browser Android repository with tabs, profiles, bookmarks, history, download manager, page grabber, website blocker, user scripts, and Material 3 themes.",
+  "requestFramePermissions": [],
+  "capabilities": []
+}

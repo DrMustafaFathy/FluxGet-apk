@@ -1,0 +1,314 @@
+package com.fluxget.manager.settings.shortcutmanager
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddLink
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.BrightnessHigh
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DataSaverOff
+import androidx.compose.material.icons.rounded.DesktopWindows
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Screenshot
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.fluxget.manager.R
+import com.fluxget.manager.settings.common.SettingsPickerOptionBottomSpacing
+import com.fluxget.manager.settings.common.SettingsPickerOptionContentPadding
+import com.fluxget.manager.settings.common.SettingsRow
+import com.fluxget.manager.settings.common.SettingsSection
+import com.fluxget.manager.settings.common.SettingsSectionLabel
+import com.fluxget.manager.shortcuts.ShortcutOrientation
+import com.fluxget.manager.shortcuts.ShortcutOverrides
+import com.fluxget.manager.ui.FluxGetDialog
+import com.fluxget.manager.ui.FluxGetDialogActionFooter
+import com.fluxget.manager.ui.FluxGetOutlinedTextField
+import com.fluxget.manager.ui.FluxGetRadioButton
+import com.fluxget.manager.ui.FluxGetSwitch
+import com.fluxget.manager.ui.SelectableCard
+import com.fluxget.manager.ui.theme.LocalFluxGetColors
+
+private val TEXT_ZOOM_OPTIONS = listOf(75, 90, 110, 125, 150, 175, 200)
+
+private enum class OverrideDialog { DESKTOP, USER_AGENT, ORIENTATION, TEXT_SIZE, THEME, BACKGROUND_PLAYBACK }
+
+@Composable
+internal fun ShortcutOverridesSection(state: ShortcutSettingsUiState) {
+    val colors = LocalFluxGetColors.current
+    val overrides = state.overrides
+    var dialog by rememberSaveable { mutableStateOf<OverrideDialog?>(null) }
+    fun update(transform: ShortcutOverrides.() -> ShortcutOverrides) {
+        state.overrides = state.overrides.transform()
+    }
+
+    SettingsSectionLabel(stringResource(R.string.shortcut_overrides_title), Modifier.padding(top = 8.dp))
+    Text(
+        stringResource(R.string.shortcut_overrides_summary),
+        color = colors.secondaryText,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+    )
+
+    OverrideGroup(stringResource(R.string.shortcut_overrides_group_display)) {
+        ChoiceRow(Icons.Rounded.DesktopWindows, R.string.shortcut_override_desktop_title, desktopLabel(overrides.desktopMode)) { dialog = OverrideDialog.DESKTOP }
+        ChoiceRow(
+            Icons.Rounded.Badge,
+            R.string.shortcut_override_user_agent_title,
+            overrides.userAgent ?: stringResource(R.string.shortcut_override_default)
+        ) { dialog = OverrideDialog.USER_AGENT }
+        ChoiceRow(Icons.Rounded.ScreenRotation, R.string.shortcut_override_orientation_title, orientationLabel(overrides.orientation)) { dialog = OverrideDialog.ORIENTATION }
+        ChoiceRow(Icons.Rounded.FormatSize, R.string.shortcut_override_text_size_title, textSizeLabel(overrides.textZoom)) { dialog = OverrideDialog.TEXT_SIZE }
+        ChoiceRow(Icons.Rounded.DarkMode, R.string.shortcut_override_theme_title, themeLabel(overrides.darkMode)) { dialog = OverrideDialog.THEME }
+        SwitchRow(Icons.Rounded.Fullscreen, R.string.shortcut_override_fullscreen_title, R.string.shortcut_override_fullscreen_summary, overrides.fullscreen) {
+            update { copy(fullscreen = !fullscreen) }
+        }
+        SwitchRow(Icons.Rounded.BrightnessHigh, R.string.shortcut_override_screen_on_title, R.string.shortcut_override_screen_on_summary, overrides.keepScreenOn) {
+            update { copy(keepScreenOn = !keepScreenOn) }
+        }
+        SwitchRow(Icons.Rounded.Image, R.string.shortcut_override_splash_title, R.string.shortcut_override_splash_summary, overrides.splash) {
+            update { copy(splash = !splash) }
+        }
+    }
+
+    OverrideGroup(stringResource(R.string.shortcut_overrides_group_behavior)) {
+        SwitchRow(Icons.Rounded.Home, R.string.shortcut_override_open_at_start_title, R.string.shortcut_override_open_at_start_summary, overrides.openAtStart) {
+            update { copy(openAtStart = !openAtStart) }
+        }
+        SwitchRow(Icons.Rounded.AddLink, R.string.shortcut_override_capture_links_title, R.string.shortcut_override_capture_links_summary, overrides.captureLinks) {
+            update { copy(captureLinks = !captureLinks) }
+        }
+        SwitchRow(Icons.Rounded.Refresh, R.string.shortcut_override_pull_refresh_title, R.string.shortcut_override_pull_refresh_summary, overrides.pullToRefreshOff) {
+            update { copy(pullToRefreshOff = !pullToRefreshOff) }
+        }
+        ChoiceRow(Icons.Rounded.Headphones, R.string.shortcut_override_background_playback_title, onOffLabel(overrides.backgroundPlayback)) {
+            dialog = OverrideDialog.BACKGROUND_PLAYBACK
+        }
+        SwitchRow(Icons.Rounded.Notifications, R.string.shortcut_override_notifications_title, R.string.shortcut_override_notifications_summary, overrides.notificationChannel) {
+            update { copy(notificationChannel = !notificationChannel) }
+        }
+    }
+
+    OverrideGroup(stringResource(R.string.shortcut_overrides_group_privacy)) {
+        SwitchRow(Icons.Rounded.Lock, R.string.shortcut_override_app_lock_title, R.string.shortcut_override_app_lock_summary, overrides.appLock) {
+            update { copy(appLock = !appLock) }
+        }
+        SwitchRow(Icons.Rounded.Screenshot, R.string.shortcut_override_block_screenshots_title, R.string.shortcut_override_block_screenshots_summary, overrides.blockScreenshots) {
+            update { copy(blockScreenshots = !blockScreenshots) }
+        }
+        SwitchRow(Icons.Rounded.Block, R.string.shortcut_override_blocker_off_title, R.string.shortcut_override_blocker_off_summary, overrides.websiteBlockerOff) {
+            update { copy(websiteBlockerOff = !websiteBlockerOff) }
+        }
+        SwitchRow(Icons.Rounded.DataSaverOff, R.string.shortcut_override_data_saver_off_title, R.string.shortcut_override_data_saver_off_summary, overrides.dataSaverOff) {
+            update { copy(dataSaverOff = !dataSaverOff) }
+        }
+    }
+
+    val onDismiss = { dialog = null }
+    when (dialog) {
+        OverrideDialog.DESKTOP -> ChoiceDialog(
+            title = stringResource(R.string.shortcut_override_desktop_title),
+            options = listOf(null, false, true),
+            selected = overrides.desktopMode,
+            label = { desktopLabel(it) },
+            onSelect = { value -> update { copy(desktopMode = value) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        OverrideDialog.USER_AGENT -> UserAgentDialog(
+            current = overrides.userAgent.orEmpty(),
+            onSave = { value -> update { copy(userAgent = value.trim().takeIf { it.isNotEmpty() }) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        OverrideDialog.ORIENTATION -> ChoiceDialog(
+            title = stringResource(R.string.shortcut_override_orientation_title),
+            options = ShortcutOrientation.entries,
+            selected = overrides.orientation,
+            label = { orientationLabel(it) },
+            onSelect = { value -> update { copy(orientation = value) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        OverrideDialog.TEXT_SIZE -> ChoiceDialog(
+            title = stringResource(R.string.shortcut_override_text_size_title),
+            options = listOf<Int?>(null) + TEXT_ZOOM_OPTIONS,
+            selected = overrides.textZoom,
+            label = { textSizeLabel(it) },
+            onSelect = { value -> update { copy(textZoom = value) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        OverrideDialog.THEME -> ChoiceDialog(
+            title = stringResource(R.string.shortcut_override_theme_title),
+            options = listOf(null, true, false),
+            selected = overrides.darkMode,
+            label = { themeLabel(it) },
+            onSelect = { value -> update { copy(darkMode = value) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        OverrideDialog.BACKGROUND_PLAYBACK -> ChoiceDialog(
+            title = stringResource(R.string.shortcut_override_background_playback_title),
+            options = listOf(null, true, false),
+            selected = overrides.backgroundPlayback,
+            label = { onOffLabel(it) },
+            onSelect = { value -> update { copy(backgroundPlayback = value) }; onDismiss() },
+            onDismiss = onDismiss
+        )
+        null -> Unit
+    }
+}
+
+@Composable
+private fun OverrideGroup(label: String, content: @Composable () -> Unit) {
+    val colors = LocalFluxGetColors.current
+    Text(
+        label,
+        color = colors.secondaryText,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+    )
+    SettingsSection(colors.cardBackground, bottomSpacing = 16.dp) { content() }
+}
+
+@Composable
+private fun ChoiceRow(icon: ImageVector, titleRes: Int, value: String, onClick: () -> Unit) {
+    SettingsRow(
+        icon = icon,
+        title = stringResource(titleRes),
+        summary = value,
+        colors = LocalFluxGetColors.current,
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun SwitchRow(icon: ImageVector, titleRes: Int, summaryRes: Int, checked: Boolean, onToggle: () -> Unit) {
+    SettingsRow(
+        icon = icon,
+        title = stringResource(titleRes),
+        summary = stringResource(summaryRes),
+        colors = LocalFluxGetColors.current,
+        onClick = onToggle,
+        trailing = { FluxGetSwitch(checked = checked) }
+    )
+}
+
+@Composable
+private fun desktopLabel(value: Boolean?): String = when (value) {
+    true -> stringResource(R.string.shortcut_override_desktop_desktop)
+    false -> stringResource(R.string.shortcut_override_desktop_mobile)
+    null -> stringResource(R.string.shortcut_override_default)
+}
+
+@Composable
+private fun orientationLabel(value: ShortcutOrientation): String = when (value) {
+    ShortcutOrientation.AUTO -> stringResource(R.string.shortcut_override_orientation_auto)
+    ShortcutOrientation.PORTRAIT -> stringResource(R.string.shortcut_override_orientation_portrait)
+    ShortcutOrientation.LANDSCAPE -> stringResource(R.string.shortcut_override_orientation_landscape)
+    ShortcutOrientation.DEFAULT -> stringResource(R.string.shortcut_override_default)
+}
+
+@Composable
+private fun textSizeLabel(value: Int?): String =
+    if (value == null) stringResource(R.string.shortcut_override_default) else stringResource(R.string.shortcut_override_text_size_value, value)
+
+@Composable
+private fun themeLabel(value: Boolean?): String = when (value) {
+    true -> stringResource(R.string.shortcut_override_theme_dark)
+    false -> stringResource(R.string.shortcut_override_theme_light)
+    null -> stringResource(R.string.shortcut_override_default)
+}
+
+@Composable
+private fun onOffLabel(value: Boolean?): String = when (value) {
+    true -> stringResource(R.string.shortcut_override_on)
+    false -> stringResource(R.string.shortcut_override_off)
+    null -> stringResource(R.string.shortcut_override_default)
+}
+
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = LocalFluxGetColors.current
+    FluxGetDialog(title = title, onDismiss = onDismiss) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            SelectableCard(
+                selected = isSelected,
+                onClick = { onSelect(option) },
+                cardBackground = colors.surfaceVariant,
+                primary = colors.primary,
+                contentPadding = SettingsPickerOptionContentPadding,
+                bottomSpacing = SettingsPickerOptionBottomSpacing
+            ) {
+                FluxGetRadioButton(selected = isSelected)
+                Text(
+                    label(option),
+                    color = colors.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UserAgentDialog(current: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val colors = LocalFluxGetColors.current
+    var value by rememberSaveable { mutableStateOf(current) }
+    FluxGetDialog(
+        title = stringResource(R.string.shortcut_override_user_agent_title),
+        onDismiss = onDismiss,
+        footer = {
+            FluxGetDialogActionFooter(
+                onCancel = onDismiss,
+                positiveLabel = stringResource(R.string.action_save),
+                onPositive = { onSave(value) }
+            )
+        }
+    ) {
+        Text(
+            stringResource(R.string.shortcut_override_user_agent_message),
+            color = colors.secondaryText,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+        )
+        FluxGetOutlinedTextField(
+            value = value,
+            onValueChange = { value = it },
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            label = { Text(stringResource(R.string.shortcut_override_user_agent_hint)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done)
+        )
+    }
+}

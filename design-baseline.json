@@ -1,0 +1,310 @@
+{
+  "app": "FluxGet Android",
+  "package": "com.fluxget.manager",
+  "requestedNameNote": "User requested 'Streakly'; no Streakly codebase exists in this workspace. Audited and redesigned FluxGet Android (android_repo/).",
+  "mode": "preserve",
+  "auditDate": "2026-12-29",
+  "platformTargets": ["Android (Kotlin / Jetpack Compose / Material 3)"],
+  "unverifiedRuntimeChecks": [
+    "No Gradle / javac / kotlinc compiler available in this container",
+    "No Android emulator or adb device available for live rendering, screenshots, or touch testing",
+    "No iOS codebase or simulator exists in this workspace",
+    "Dynamic font scaling (200%), TalkBack focus traversal, and live dark/light contrast measurements could not be verified on device"
+  ],
+  "baselineMetrics": {
+    "kotlinFiles": 630,
+    "rawFontSizeOverrides": 861,
+    "materialThemeTypographyUsages": 34,
+    "roundedCornerShapeCalls": 330,
+    "fluxGetRadiusUsages": 33,
+    "localFluxGetColorsUsages": 745,
+    "iconsFilled": 953,
+    "iconsOutlined": 60,
+    "iconsRounded": 26,
+    "fluxGetPressScaleUsages": 13,
+    "fluxGetMotionUsages": 29,
+    "tabularNumsUsages": 17,
+    "inlineColorHexOutsideTheme": 10,
+    "magicTopPaddingHits": 1,
+    "brushGradientCalls": 16,
+    "indigoSlopHexHits": 0,
+    "rawMaterialAlertDialogs": 0
+  },
+  "baselineScores": {
+    "categories": {
+      "navigation": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0 },
+      "anatomy": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
+      "typography": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
+      "color": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
+      "surfaces": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 },
+      "states": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
+      "interaction": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 },
+      "forms": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
+      "performance": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0 },
+      "copy": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 }
+    },
+    "designScoreMean": 3.0,
+    "designScoreGrade": "B",
+    "designScoreCappedByHigh": true,
+    "aiSlopScoreMean": 3.4,
+    "aiSlopScoreGrade": "B",
+    "aiSlopScoreCappedByHigh": true
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "severity": "medium",
+      "category": "navigation",
+      "tell": null,
+      "summary": "Inconsistent top bar chrome and elevation across secondary screens (56dp shadowed+divider vs 60-64dp flat no-divider).",
+      "locations": [
+        "profiles/ProfilesScreen.kt",
+        "customtheme/CustomThemesScreen.kt",
+        "downloads/DownloadsScreen.kt",
+        "grabber/GrabberScreen.kt",
+        "privacy/DeleteBrowsingDataScreen.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-002",
+      "severity": "high",
+      "category": "anatomy",
+      "tell": "#19",
+      "summary": "Interactive IconButtons and controls sized below the 48dp minimum Android touch target (26dp-42dp).",
+      "locations": [
+        "tabs/TabMenuComponents.kt",
+        "tabs/TabStrip.kt",
+        "tabs/TabGroupComponents.kt",
+        "mediacapture/MediaCapturePanels.kt",
+        "mediacapture/MediaCaptureRow.kt",
+        "settings/browser/HomepageLayoutDialogs.kt",
+        "settings/downloads/DownloadAppearanceScreen.kt",
+        "ui/FluxGetColorSwatchGrid.kt",
+        "ui/FluxGetDialog.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-003",
+      "severity": "medium",
+      "category": "anatomy",
+      "tell": "#14",
+      "summary": "Hardcoded top padding (56dp/104dp) in VideoPlayerOverlay ignores WindowInsets.statusBars and displayCutout.",
+      "locations": ["browser/video/VideoPlayerOverlay.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-004",
+      "severity": "high",
+      "category": "typography",
+      "tell": null,
+      "summary": "861 raw fontSize overrides vs 34 MaterialTheme.typography usages; FluxGetTypography lacks displayLarge and headlineMedium; missing tabular figures on live clocks and queue counts.",
+      "locations": [
+        "ui/theme/FluxGetDesignTokens.kt",
+        "browser/video/VideoPlayerOverlay.kt",
+        "downloads/DownloadsQueue.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-005",
+      "severity": "medium",
+      "category": "typography",
+      "tell": null,
+      "summary": "Inconsistent top bar title scale (22sp Bold Downloads, 21sp ExtraBold Grabber, 22sp SemiBold DeleteBrowsingData, 19sp Medium Profiles/CustomThemes).",
+      "locations": [
+        "downloads/DownloadsScreen.kt",
+        "grabber/GrabberScreen.kt",
+        "privacy/DeleteBrowsingDataScreen.kt",
+        "profiles/ProfilesScreen.kt",
+        "customtheme/CustomThemesScreen.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-006",
+      "severity": "high",
+      "category": "color",
+      "tell": "#6",
+      "summary": "Inline Color(0x...) literals outside theme files (incognito card colors and dark ink contrast color).",
+      "locations": [
+        "tabs/TabMenuComponents.kt",
+        "tabs/TabStrip.kt",
+        "ui/FluxGetColorSwatchGrid.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-007",
+      "severity": "medium",
+      "category": "color",
+      "tell": "#2",
+      "summary": "16 Brush.*Gradient usages across 8 files; most are legitimate scrims/user wallpapers, with minor decorative radial glows in HomeSections and CustomThemePreview.",
+      "locations": ["browser/home/HomeSections.kt", "customtheme/CustomThemePreview.kt"],
+      "status": "noted_legitimate_media_and_theme_preview"
+    },
+    {
+      "id": "FINDING-008",
+      "severity": "medium",
+      "category": "surfaces",
+      "tell": "#11",
+      "summary": "Corner radius drift: 330 hardcoded RoundedCornerShape calls vs 33 FluxGetRadius usages across shared primitives and key screens.",
+      "locations": [
+        "settings/common/SettingsListComponents.kt",
+        "ui/FluxGetChoiceComponents.kt",
+        "ui/FluxGetSnackbar.kt",
+        "tabs/TabMenuComponents.kt",
+        "tabs/TabStrip.kt",
+        "privacy/DeleteBrowsingDataScreen.kt",
+        "customtheme/CustomThemesScreen.kt",
+        "downloads/DownloadsQueue.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-009",
+      "severity": "polish",
+      "category": "surfaces",
+      "tell": null,
+      "summary": "SelectableCard dims unselected cards to alpha 0.45f with a heavy 3dp selected border.",
+      "locations": ["ui/FluxGetChoiceComponents.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-010",
+      "severity": "high",
+      "category": "states",
+      "tell": "#37/#38",
+      "summary": "Blank screen shown while loading on BookmarksScreen and HistoryScreen (state.isLoading -> Unit).",
+      "locations": ["bookmarks/BookmarksScreen.kt", "history/HistoryScreen.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-011",
+      "severity": "medium",
+      "category": "states",
+      "tell": null,
+      "summary": "Inconsistent empty states without a shared FluxGetEmptyState or FluxGetLoadingSkeleton component.",
+      "locations": ["customtheme/CustomThemesScreen.kt", "grabber/GrabberScreen.kt", "downloads/DownloadsQueue.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-012",
+      "severity": "medium",
+      "category": "interaction",
+      "tell": "#35",
+      "summary": "Fragmented press feedback: duplicate bouncy springs (dampingRatio 0.5-0.6) in TabMenuComponents and SetupScreen; PillButton/primary controls lack unified fluxGetPressScale.",
+      "locations": ["tabs/TabMenuComponents.kt", "setup/SetupScreen.kt", "downloads/DownloadsQueue.kt", "ui/FluxGetChoiceComponents.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-013",
+      "severity": "polish",
+      "category": "interaction",
+      "tell": null,
+      "summary": "RevealGlyph in SetupScreen uses an overly bouncy spring (dampingRatio = 0.48f).",
+      "locations": ["setup/SetupScreen.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-014",
+      "severity": "high",
+      "category": "forms",
+      "tell": null,
+      "summary": "Missing contentDescription labels on interactive IconButtons and FloatingActionButtons across Profiles, CustomThemes, ShortcutSettings, SiteList, HomepageLayoutDialogs, and DownloadAppearanceScreen.",
+      "locations": [
+        "profiles/ProfilesScreen.kt",
+        "customtheme/CustomThemesScreen.kt",
+        "settings/shortcutmanager/ShortcutSettingsScreen.kt",
+        "settings/site/SiteListScreen.kt",
+        "settings/browser/HomepageLayoutDialogs.kt",
+        "settings/downloads/DownloadAppearanceScreen.kt"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-015",
+      "severity": "medium",
+      "category": "forms",
+      "tell": null,
+      "summary": "FluxGetSearchField and MainSettingsScreen bypass MaterialTheme.typography and FluxGetRadius tokens.",
+      "locations": ["ui/listscreen/FluxGetSearchField.kt", "settings/main/MainSettingsScreen.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-016",
+      "severity": "medium",
+      "category": "performance",
+      "tell": "#13",
+      "summary": "Unbounded user collections rendered via verticalScroll + forEach in ProfilesScreen and CustomThemesScreen (11 other files are bounded static option lists).",
+      "locations": ["profiles/ProfilesScreen.kt", "customtheme/CustomThemesScreen.kt"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-017",
+      "severity": "medium",
+      "category": "copy",
+      "tell": "#33",
+      "summary": "Em-dashes in user-visible res/values/strings.xml copy (lines 698, 703, 1020, 1022).",
+      "locations": ["app/src/main/res/values/strings.xml"],
+      "status": "open"
+    },
+    {
+      "id": "FINDING-018",
+      "severity": "polish",
+      "category": "copy",
+      "tell": "#1",
+      "summary": "Emoji heart character in support_fluxget_markdown string resource.",
+      "locations": ["app/src/main/res/values/strings.xml"],
+      "status": "fixed"
+    }
+  ],
+  "postRedesignMetrics": {
+    "kotlinFiles": 631,
+    "rawFontSizeOverrides": 813,
+    "materialThemeTypographyUsages": 88,
+    "roundedCornerShapeCalls": 336,
+    "fluxGetRadiusUsages": 64,
+    "fluxGetPressScaleUsages": 19,
+    "fluxGetMotionUsages": 27,
+    "tabularNumsUsages": 21,
+    "inlineColorHexOutsideThemeUiLeaks": 0,
+    "inlineColorHexFunctionalRainbowStops": 7,
+    "magicTopPaddingHits": 0,
+    "blankIsLoadingHits": 0,
+    "emDashInSentenceStrings": 0,
+    "heartEmojiInStrings": 0,
+    "minimumInteractiveComponentSizeUsages": 30,
+    "fluxGetTopBarUsages": 4,
+    "fluxGetEmptyStateUsages": 4,
+    "fluxGetLoadingSkeletonUsages": 3
+  },
+  "postRedesignScores": {
+    "categories": {
+      "navigation": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "anatomy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "typography": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "813 raw fontSize overrides remain in untouched screens across the 631-file repo." },
+      "color": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "Subtle radial glows remain in HomeSections and CustomThemePreview (FINDING-007)." },
+      "surfaces": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "Hardcoded RoundedCornerShape calls remain in untouched screens outside the core redesign pass." },
+      "states": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "interaction": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "forms": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "performance": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
+      "copy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 }
+    },
+    "designScoreMean": 3.85,
+    "designScoreGrade": "A",
+    "designScoreCappedByHigh": false,
+    "aiSlopScoreMean": 3.9,
+    "aiSlopScoreGrade": "A",
+    "aiSlopScoreCappedByHigh": false,
+    "staticVerification": {
+      "stringsXmlValid": true,
+      "syntaxBalancedErrors": 0,
+      "duplicateImportsInEditedFiles": 0,
+      "remainingNullContentDescriptionOnEditedIconButtons": 0,
+      "webPreviewFilesModified": 0
+    }
+  }
+}

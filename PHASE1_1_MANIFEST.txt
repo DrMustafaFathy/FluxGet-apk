@@ -1,0 +1,35 @@
+# Phase 1.1 Patch Manifest
+# Total files: 32 (27 MODIFIED, 5 ADDED)
+
+MODIFIED .github/workflows/phase1-debug-apk.yml
+MODIFIED app/src/main/assets/JavaScript/media_scanner.js
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/AddressBarComposables.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/MainActivity.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/delegates/MainMediaCaptureDelegate.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/delegates/MainTabDelegate.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/delegates/MainTabSession.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/delegates/MainWebViewDelegate.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/browser/webview/ClintWebViewClient.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/DownloadsActivity.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpDownloadJob.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpEngine.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpModels.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpOutputParser.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpQualityPickerDialog.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/grabber/GrabberActivity.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaCaptureDetector.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaCaptureDialog.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaCaptureModels.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaCapturePanels.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaCaptureStore.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/MediaScanBridge.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/mediacapture/SubtitleFileProbe.kt
+MODIFIED app/src/main/java/com/jhaiian/clint/setup/SetupActivity.kt
+MODIFIED app/src/main/res/values/strings_ytdlp.xml
+MODIFIED app/src/main/res/values-ar/strings_ytdlp.xml
+MODIFIED app/src/test/java/com/jhaiian/clint/downloads/ytdlp/YtDlpOutputParserTest.kt
+ADDED app/src/main/java/com/jhaiian/clint/downloads/ytdlp/YtDlpPrefetchManager.kt
+ADDED app/src/main/java/com/jhaiian/clint/mediacapture/FacebookMediaFilter.kt
+ADDED app/src/main/java/com/jhaiian/clint/mediacapture/PageMediaIdentity.kt
+ADDED app/src/test/java/com/jhaiian/clint/mediacapture/FacebookMediaFilterTest.kt
+ADDED app/src/test/java/com/jhaiian/clint/mediacapture/PageMediaIdentityTest.kt
