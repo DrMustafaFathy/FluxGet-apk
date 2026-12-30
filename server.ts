@@ -1,365 +1,395 @@
-import express from 'express';
 import dns from 'node:dns/promises';
+import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import express from 'express';
+import type { Request, Response } from 'express';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
 
-const PORT = Number(process.env.PORT || 3000);
-const HOST = '0.0.0.0';
-const MAX_HTML_BYTES = 2 * 1024 * 1024; // 2 MB cap
-const FETCH_TIMEOUT_MS = 10000;
+const FETCH_TIMEOUT_MS = 10_000;
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+const MAX_GRAB_PAGES = 4;
 
 function isPrivateIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const parts = ip.split('.').map(Number);
-    if (parts[0] === 10) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] >= 224) return true;
+    if (parts.length !== 4) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
     return false;
   }
   if (net.isIPv6(ip)) {
-    const lower = ip.toLowerCase();
-    if (lower === '::1' || lower === '::') return true;
-    if (lower.startsWith('fc') || lower.startsWith('fd')) return true;
-    if (lower.startsWith('fe80:')) return true;
-    if (lower.startsWith('::ffff:')) {
-      return isPrivateIp(lower.replace('::ffff:', ''));
+    const norm = ip.toLowerCase();
+    if (norm === '::1' || norm === '::') return true;
+    if (norm.startsWith('fc') || norm.startsWith('fd') || norm.startsWith('fe80')) return true;
+    if (norm.startsWith('::ffff:')) {
+      return isPrivateIp(norm.slice('::ffff:'.length));
     }
     return false;
   }
   return true;
 }
 
-async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
+async function assertPublicHttpUrl(rawUrl: string): Promise<URL> {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error('Invalid URL');
+    throw new Error('Invalid URL format.');
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('Only HTTP and HTTPS URLs are allowed');
+    throw new Error('Only HTTP and HTTPS URLs are allowed.');
   }
-  const hostname = parsed.hostname.toLowerCase();
-  if (hostname === 'localhost' || hostname.endsWith('.local') || hostname.endsWith('.internal')) {
-    throw new Error('Private or local hostnames are blocked');
+  const host = parsed.hostname.toLowerCase();
+  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Local or private hosts are blocked.');
   }
-  if (net.isIP(hostname)) {
-    if (isPrivateIp(hostname)) throw new Error('Private IP addresses are blocked');
+  if (net.isIP(host)) {
+    if (isPrivateIp(host)) {
+      throw new Error('Private IP addresses are blocked.');
+    }
     return parsed;
   }
-  const records = await dns.lookup(hostname, { all: true });
-  if (!records.length) {
-    throw new Error('Hostname could not be resolved');
-  }
-  for (const r of records) {
-    if (isPrivateIp(r.address)) {
-      throw new Error('Resolved IP is private and blocked');
-    }
+  const records = await dns.lookup(host, { all: true, verbatim: true });
+  if (!records.length || records.some((r) => isPrivateIp(r.address))) {
+    throw new Error('Host resolves to a blocked private address.');
   }
   return parsed;
 }
 
-async function fetchHtmlSafely(rawUrl: string): Promise<{ url: string; html: string; contentType: string }> {
-  const safeUrl = await assertSafePublicUrl(rawUrl);
+async function fetchPublicText(rawUrl: string): Promise<{ finalUrl: string; html: string; contentType: string }> {
+  const safeUrl = await assertPublicHttpUrl(rawUrl);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const resp = await fetch(safeUrl.toString(), {
+    const response = await fetch(safeUrl.toString(), {
       signal: controller.signal,
-      redirect: 'manual',
+      redirect: 'follow',
       headers: {
-        'User-Agent': 'ClintBrowser-Web/1.3 (+https://github.com/jhaiian/ClintBrowser)',
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'FluxGetWeb/1.0 (+https://github.com/DrMustafaFathy/FluxGet-apk)',
+        Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
       },
     });
-    if (resp.status >= 300 && resp.status < 400) {
-      const loc = resp.headers.get('location');
-      if (loc) {
-        const nextUrl = new URL(loc, safeUrl).toString();
-        const checked = await assertSafePublicUrl(nextUrl);
-        const follow = await fetch(checked.toString(), {
-          signal: controller.signal,
-          redirect: 'error',
-          headers: {
-            'User-Agent': 'ClintBrowser-Web/1.3',
-            Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
-          },
-        });
-        const buf = await follow.arrayBuffer();
-        const slice = buf.byteLength > MAX_HTML_BYTES ? buf.slice(0, MAX_HTML_BYTES) : buf;
-        return {
-          url: checked.toString(),
-          html: new TextDecoder('utf-8', { fatal: false }).decode(slice),
-          contentType: follow.headers.get('content-type') || 'text/html',
-        };
+    if (!response.ok) {
+      throw new Error(`Remote server returned HTTP ${response.status}.`);
+    }
+    const finalUrl = response.url || safeUrl.toString();
+    await assertPublicHttpUrl(finalUrl);
+    const contentType = response.headers.get('content-type') || 'text/html';
+    const reader = response.body?.getReader();
+    if (!reader) {
+      return { finalUrl, html: await response.text(), contentType };
+    }
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > MAX_HTML_BYTES) break;
+        chunks.push(value);
       }
     }
-    if (!resp.ok) {
-      throw new Error(`Upstream returned HTTP ${resp.status}`);
-    }
-    const buf = await resp.arrayBuffer();
-    const slice = buf.byteLength > MAX_HTML_BYTES ? buf.slice(0, MAX_HTML_BYTES) : buf;
-    return {
-      url: safeUrl.toString(),
-      html: new TextDecoder('utf-8', { fatal: false }).decode(slice),
-      contentType: resp.headers.get('content-type') || 'text/html',
-    };
+    const merged = Buffer.concat(chunks);
+    return { finalUrl, html: merged.toString('utf-8'), contentType };
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timer);
   }
 }
 
-const EXT_SETS = {
-  subtitle: new Set(['srt', 'vtt', 'ass', 'sub', 'ssa', 'sbv', 'smi']),
-  video: new Set(['mp4', 'mkv', 'webm', 'avi', 'mov', 'wmv', 'flv', 'm4v', '3gp', 'mpg', 'mpeg', 'ts', 'ogv', 'm3u8']),
-  audio: new Set(['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'wma', 'opus', 'mid', 'midi', 'aiff', 'alac']),
-  image: new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'svg', 'tiff', 'tif', 'ico', 'avif']),
-  document: new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'csv', 'epub', 'md', 'json', 'xml']),
-  compressed: new Set(['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'iso', 'zst', 'tgz']),
-  program: new Set(['apk', 'apks', 'xapk', 'exe', 'msi', 'dmg', 'deb', 'rpm', 'appimage']),
-  torrent: new Set(['torrent']),
-};
-
-function classifyExt(ext: string): string | null {
-  const e = ext.toLowerCase();
-  if (EXT_SETS.subtitle.has(e)) return 'subtitle';
-  if (EXT_SETS.video.has(e)) return 'video';
-  if (EXT_SETS.audio.has(e)) return 'audio';
-  if (EXT_SETS.image.has(e)) return 'image';
-  if (EXT_SETS.document.has(e)) return 'document';
-  if (EXT_SETS.compressed.has(e)) return 'compressed';
-  if (EXT_SETS.program.has(e)) return 'program';
-  if (EXT_SETS.torrent.has(e)) return 'torrent';
-  return null;
-}
-
-function decodeHtmlEntities(str: string): string {
-  return str
+function decodeEntities(text: string): string {
+  return text
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
-function extractReaderContent(html: string, baseUrl: string) {
+function stripTags(html: string): string {
+  return decodeEntities(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
+function extractMeta(html: string, names: string[]): string {
+  for (const name of names) {
+    const patternA = new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=["']([^"']+)["']`, 'i');
+    const patternB = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']${name}["']`, 'i');
+    const match = html.match(patternA) || html.match(patternB);
+    if (match?.[1]) return decodeEntities(match[1].trim());
+  }
+  return '';
+}
+
+function extractReaderContent(html: string, pageUrl: string) {
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const title = titleMatch ? decodeHtmlEntities(titleMatch[1].replace(/\s+/g, ' ').trim()) : baseUrl;
+  const title =
+    extractMeta(html, ['og:title', 'twitter:title']) ||
+    (titleMatch ? stripTags(titleMatch[1]) : '') ||
+    pageUrl;
+  const siteName = extractMeta(html, ['og:site_name']) || new URL(pageUrl).hostname.replace(/^www\./, '');
+  const byline = extractMeta(html, ['author', 'article:author']);
+  const excerpt = extractMeta(html, ['description', 'og:description']);
 
-  const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i);
-  const description = descMatch ? decodeHtmlEntities(descMatch[1].trim()) : '';
+  const mainRegion =
+    html.match(/<article[\s\S]*?<\/article>/i)?.[0] ||
+    html.match(/<main[\s\S]*?<\/main>/i)?.[0] ||
+    html.match(/<body[\s\S]*?<\/body>/i)?.[0] ||
+    html;
 
-  const cleaned = html
+  const cleaned = mainRegion
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
-    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
+    .replace(/<nav[\s\S]*?<\/nav>/gi, '')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, '')
+    .replace(/<aside[\s\S]*?<\/aside>/gi, '')
+    .replace(/<header[\s\S]*?<\/header>/gi, '');
 
-  const blocks: { kind: 'h1' | 'h2' | 'h3' | 'p' | 'li'; text: string }[] = [];
-  const blockRegex = /<(h1|h2|h3|p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
-  let m: RegExpExecArray | null;
-  while ((m = blockRegex.exec(cleaned)) !== null && blocks.length < 180) {
-    const kind = m[1].toLowerCase() as 'h1' | 'h2' | 'h3' | 'p' | 'li';
-    const text = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-    if (text.length >= (kind === 'p' ? 25 : 4)) {
-      blocks.push({ kind, text });
+  const blocks: Array<{ kind: 'heading' | 'paragraph' | 'quote'; text: string }> = [];
+  const blockRegex = /<(h1|h2|h3|p|blockquote|li)[^>]*>([\s\S]*?)<\/\1>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = blockRegex.exec(cleaned)) !== null && blocks.length < 180) {
+    const tag = match[1].toLowerCase();
+    const text = stripTags(match[2]);
+    if (!text || text.length < 12) continue;
+    if (tag.startsWith('h')) {
+      blocks.push({ kind: 'heading', text });
+    } else if (tag === 'blockquote') {
+      blocks.push({ kind: 'quote', text });
+    } else {
+      blocks.push({ kind: 'paragraph', text });
     }
   }
 
-  const links: { text: string; url: string }[] = [];
-  const seenLinks = new Set<string>();
-  const linkRegex = /<a[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-  while ((m = linkRegex.exec(cleaned)) !== null && links.length < 25) {
-    const rawHref = m[1].trim();
-    const label = decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-    if (!label || label.length > 90 || rawHref.startsWith('javascript:')) continue;
-    try {
-      const resolved = new URL(rawHref, baseUrl).toString();
-      if ((resolved.startsWith('http://') || resolved.startsWith('https://')) && !seenLinks.has(resolved)) {
-        seenLinks.add(resolved);
-        links.push({ text: label, url: resolved });
-      }
-    } catch {
-      // ignore invalid URLs
-    }
-  }
+  const wordCount = blocks.reduce((acc, b) => acc + b.text.split(/\s+/).length, 0);
+  const readingMinutes = Math.max(1, Math.round(wordCount / 220));
 
-  return { title, description, blocks, links };
+  return {
+    url: pageUrl,
+    title,
+    siteName,
+    byline,
+    excerpt,
+    wordCount,
+    readingMinutes,
+    blocks: blocks.length
+      ? blocks
+      : [{ kind: 'paragraph' as const, text: excerpt || stripTags(cleaned).slice(0, 1200) || 'No readable text found.' }],
+  };
 }
 
-function extractGrabberFiles(html: string, sourceUrl: string) {
-  const seen = new Set<string>();
-  const files: {
-    url: string;
-    filename: string;
-    extension: string;
-    type: string;
-    sourcePage: string;
-    sizeBytes: number | null;
-  }[] = [];
+const CATEGORY_MAP: Record<string, string[]> = {
+  Videos: ['mp4', 'webm', 'mkv', 'mov', 'avi', 'm3u8', 'mpd', 'flv', 'm4v', 'ogv'],
+  Subtitles: ['srt', 'vtt', 'ass', 'ssa', 'sub'],
+  Audio: ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'opus'],
+  Images: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif', 'bmp', 'ico'],
+  Documents: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'md', 'csv', 'epub', 'json'],
+  Compressed: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
+  Programs: ['apk', 'exe', 'msi', 'dmg', 'pkg', 'deb', 'rpm', 'appimage', 'iso'],
+  Torrents: ['torrent'],
+};
 
-  const attrRegex = /(?:href|src|data-src|poster)=["']([^"'#]+)["']/gi;
-  let m: RegExpExecArray | null;
-  while ((m = attrRegex.exec(html)) !== null && files.length < 300) {
-    const raw = m[1].trim();
-    if (!raw || raw.startsWith('data:') || raw.startsWith('javascript:')) continue;
-    let abs: URL;
+function classifyExtension(ext: string): string {
+  const lower = ext.toLowerCase();
+  for (const [category, list] of Object.entries(CATEGORY_MAP)) {
+    if (list.includes(lower)) return category;
+  }
+  return 'Other';
+}
+
+function extractLinksFromHtml(html: string, baseUrl: string) {
+  const origin = new URL(baseUrl).origin;
+  const assetRegex = /(?:href|src|data-src|poster)=["']([^"'#]+)["']/gi;
+  const found: Array<{ url: string; filename: string; extension: string; category: string; sourcePage: string }> = [];
+  const pageLinks: string[] = [];
+  const seen = new Set<string>();
+
+  let match: RegExpExecArray | null;
+  while ((match = assetRegex.exec(html)) !== null) {
+    const raw = decodeEntities(match[1].trim());
+    if (!raw || raw.startsWith('data:') || raw.startsWith('javascript:') || raw.startsWith('mailto:')) continue;
+    let resolved: URL;
     try {
-      abs = new URL(raw, sourceUrl);
+      resolved = new URL(raw, baseUrl);
     } catch {
       continue;
     }
-    if (abs.protocol !== 'http:' && abs.protocol !== 'https:') continue;
-    const urlStr = abs.toString();
-    if (seen.has(urlStr)) continue;
+    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') continue;
+    const href = resolved.toString();
+    if (seen.has(href)) continue;
+    seen.add(href);
 
-    const seg = decodeURIComponent(abs.pathname.split('/').pop() || '');
-    const dot = seg.lastIndexOf('.');
-    const ext = dot !== -1 && dot < seg.length - 1 ? seg.slice(dot + 1).toLowerCase() : '';
-    const detected = classifyExt(ext);
-    if (!detected) continue;
+    const pathname = resolved.pathname;
+    const lastSegment = pathname.split('/').pop() || '';
+    const dotIndex = lastSegment.lastIndexOf('.');
+    const ext = dotIndex > 0 ? lastSegment.slice(dotIndex + 1).toLowerCase() : '';
+    const isKnownExt = ext && /^[a-z0-9]{2,8}$/.test(ext);
+    const category = isKnownExt ? classifyExtension(ext) : 'Other';
 
-    seen.add(urlStr);
-    files.push({
-      url: urlStr,
-      filename: seg || abs.hostname,
-      extension: ext,
-      type: detected,
-      sourcePage: sourceUrl,
-      sizeBytes: null,
-    });
-  }
-
-  const sameHostLinks: string[] = [];
-  const host = new URL(sourceUrl).hostname;
-  const linkRegex = /<a[^>]+href=["']([^"'#]+)["']/gi;
-  const seenPages = new Set<string>([sourceUrl]);
-  while ((m = linkRegex.exec(html)) !== null && sameHostLinks.length < 6) {
-    try {
-      const next = new URL(m[1].trim(), sourceUrl);
-      if (
-        (next.protocol === 'http:' || next.protocol === 'https:') &&
-        next.hostname === host &&
-        !seenPages.has(next.toString())
-      ) {
-        const ext = (next.pathname.split('.').pop() || '').toLowerCase();
-        if (!classifyExt(ext)) {
-          seenPages.add(next.toString());
-          sameHostLinks.push(next.toString());
-        }
-      }
-    } catch {
-      // ignore invalid
+    if (category !== 'Other') {
+      found.push({
+        url: href,
+        filename: decodeURIComponent(lastSegment || `asset.${ext}`),
+        extension: ext,
+        category,
+        sourcePage: baseUrl,
+      });
+    } else if (resolved.origin === origin && (!ext || ext === 'html' || ext === 'htm' || ext === 'php')) {
+      pageLinks.push(href);
     }
   }
 
-  return { files, sameHostLinks };
+  return { found, pageLinks };
 }
 
-async function startServer() {
+async function createServer() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', app: 'clint-browser-web' });
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, app: 'FluxGet Web Edition' });
   });
 
-  app.get('/api/reader', async (req, res) => {
+  app.get('/api/reader', async (req: Request, res: Response) => {
     const rawUrl = String(req.query.url || '').trim();
     if (!rawUrl) {
-      res.status(400).json({ error: 'Missing url query parameter' });
+      res.status(400).json({ error: 'Missing url query parameter.' });
       return;
     }
     try {
-      const { url, html } = await fetchHtmlSafely(rawUrl);
-      const parsed = extractReaderContent(html, url);
-      res.json({ url, ...parsed });
+      const { finalUrl, html } = await fetchPublicText(rawUrl);
+      const article = extractReaderContent(html, finalUrl);
+      res.json(article);
     } catch (err) {
-      res.status(502).json({ error: err instanceof Error ? err.message : 'Unable to fetch page' });
+      const message = err instanceof Error ? err.message : 'Unable to fetch page.';
+      res.status(502).json({ error: message });
     }
   });
 
-  app.get('/api/grab', async (req, res) => {
+  app.get('/api/grab', async (req: Request, res: Response) => {
     const rawUrl = String(req.query.url || '').trim();
-    const depth = Math.min(2, Math.max(1, Number(req.query.depth || 1)));
+    const depth = Math.min(2, Math.max(1, Number(req.query.depth) || 1));
     if (!rawUrl) {
-      res.status(400).json({ error: 'Missing url query parameter' });
+      res.status(400).json({ error: 'Missing url query parameter.' });
       return;
     }
     try {
-      const root = await fetchHtmlSafely(rawUrl);
-      const firstPass = extractGrabberFiles(root.html, root.url);
-      const combinedMap = new Map<string, (typeof firstPass.files)[number]>();
-      for (const f of firstPass.files) {
-        combinedMap.set(f.url, f);
-      }
-      let pagesScanned = 1;
-      if (depth >= 2 && firstPass.sameHostLinks.length > 0) {
-        const subLinks = firstPass.sameHostLinks.slice(0, 4);
-        const results = await Promise.allSettled(subLinks.map((u) => fetchHtmlSafely(u)));
-        for (const r of results) {
-          if (r.status === 'fulfilled') {
-            pagesScanned++;
-            const sub = extractGrabberFiles(r.value.html, r.value.url);
-            for (const f of sub.files) {
-              if (!combinedMap.has(f.url)) combinedMap.set(f.url, f);
+      const visited = new Set<string>();
+      const queue: Array<{ url: string; level: number }> = [{ url: rawUrl, level: 1 }];
+      const itemsByUrl = new Map<
+        string,
+        { url: string; filename: string; extension: string; category: string; sourcePage: string }
+      >();
+
+      while (queue.length > 0 && visited.size < MAX_GRAB_PAGES) {
+        const current = queue.shift();
+        if (!current || visited.has(current.url)) continue;
+        visited.add(current.url);
+
+        try {
+          const { finalUrl, html } = await fetchPublicText(current.url);
+          const { found, pageLinks } = extractLinksFromHtml(html, finalUrl);
+          for (const item of found) {
+            if (!itemsByUrl.has(item.url)) itemsByUrl.set(item.url, item);
+          }
+          if (current.level < depth) {
+            for (const link of pageLinks.slice(0, MAX_GRAB_PAGES)) {
+              if (!visited.has(link)) queue.push({ url: link, level: current.level + 1 });
             }
           }
+        } catch {
+          if (visited.size === 1) throw new Error('Unable to scan the requested URL.');
         }
       }
+
       res.json({
-        url: root.url,
-        pagesScanned,
-        files: Array.from(combinedMap.values()),
+        scannedUrl: rawUrl,
+        pagesScanned: visited.size,
+        count: itemsByUrl.size,
+        items: Array.from(itemsByUrl.values()).slice(0, 200),
       });
     } catch (err) {
-      res.status(502).json({ error: err instanceof Error ? err.message : 'Unable to scan page' });
+      const message = err instanceof Error ? err.message : 'Scan failed.';
+      res.status(502).json({ error: message });
     }
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  } else {
+  app.get('/api/proxy-download', async (req: Request, res: Response) => {
+    const rawUrl = String(req.query.url || '').trim();
+    if (!rawUrl) {
+      res.status(400).json({ error: 'Missing url query parameter.' });
+      return;
+    }
+    try {
+      const safeUrl = await assertPublicHttpUrl(rawUrl);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      const upstream = await fetch(safeUrl.toString(), {
+        signal: controller.signal,
+        redirect: 'follow',
+      });
+      clearTimeout(timer);
+      if (!upstream.ok || !upstream.body) {
+        res.status(502).json({ error: `Upstream returned HTTP ${upstream.status}.` });
+        return;
+      }
+      await assertPublicHttpUrl(upstream.url || safeUrl.toString());
+      const filename = path.basename(safeUrl.pathname) || 'download';
+      const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/[^a-zA-Z0-9._-]/g, '_')}"`);
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      res.send(buffer);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Download failed.';
+      res.status(502).json({ error: message });
+    }
+  });
+
+  if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: false,
-        watch: {
-          ignored: [
-            '**/android_repo/**',
-            '**/phase1_changed_files/**',
-            '**/phase1_changed_files.zip',
-            '**/repomix-output-*.md',
-          ],
-        },
-      },
+      server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);
+  } else {
+    const distPath = path.join(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', async (_req: Request, res: Response) => {
+      const html = await fs.readFile(path.join(distPath, 'index.html'), 'utf-8');
+      res.setHeader('Content-Type', 'text/html').send(html);
+    });
   }
 
-  app.listen(PORT, HOST, () => {
-    console.log(`Clint Browser Web listening on http://${HOST}:${PORT}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`FluxGet web server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
+createServer().catch((err) => {
+  console.error('Failed to start FluxGet server:', err);
   process.exit(1);
 });

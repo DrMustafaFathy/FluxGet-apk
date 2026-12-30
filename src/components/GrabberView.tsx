@@ -1,296 +1,323 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  CheckSquare,
-  Download,
-  Grid,
-  List,
-  Loader2,
-  Magnet,
-  Search,
-  Square,
-} from 'lucide-react';
-import type { GrabbedFile, GrabberFileType } from '../types';
-import { formatBytes } from '../utils/browser';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { Download, Grid, List, Magnet, Search } from 'lucide-react';
+import type { GrabbedItem } from '../types';
 
 interface GrabberViewProps {
   initialUrl: string;
-  onSendToDownloads: (files: GrabbedFile[], startPaused: boolean) => void;
+  onQueueBatch: (items: GrabbedItem[]) => void;
 }
 
-const TYPE_FILTERS: ('all' | GrabberFileType)[] = [
-  'all',
-  'video',
-  'subtitle',
-  'audio',
-  'image',
-  'document',
-  'compressed',
-  'program',
-  'torrent',
-  'other',
+const FILE_CATEGORIES = [
+  'All',
+  'Videos',
+  'Subtitles',
+  'Audio',
+  'Images',
+  'Documents',
+  'Compressed',
+  'Programs',
+  'Torrents',
+  'Other',
 ];
 
-export function GrabberView({ initialUrl, onSendToDownloads }: GrabberViewProps) {
-  const [urlInput, setUrlInput] = useState(initialUrl);
+export function GrabberView({ initialUrl, onQueueBatch }: GrabberViewProps) {
+  const [url, setUrl] = useState(initialUrl || 'https://example.com');
   const [depth, setDepth] = useState<1 | 2>(1);
-  const [loading, setLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
-  const [files, setFiles] = useState<GrabbedFile[]>([]);
+  const [items, setItems] = useState<GrabbedItem[]>([]);
   const [pagesScanned, setPagesScanned] = useState(0);
-  const [selectedUrls, setSelectedUrls] = useState<Set<string>>(new Set());
-  const [typeFilter, setTypeFilter] = useState<'all' | GrabberFileType>('all');
+  const [category, setCategory] = useState('All');
   const [extFilter, setExtFilter] = useState('');
   const [search, setSearch] = useState('');
   const [layout, setLayout] = useState<'list' | 'grid'>('list');
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (initialUrl) setUrlInput(initialUrl);
+    if (initialUrl) setUrl(initialUrl);
   }, [initialUrl]);
 
-  const handleScan = async (e: React.FormEvent) => {
+  const handleScan = async (e: FormEvent) => {
     e.preventDefault();
-    const raw = urlInput.trim();
-    if (!raw) return;
-    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-    setLoading(true);
+    const target = url.trim();
+    if (!target) return;
+    const normalized = /^https?:\/\//i.test(target) ? target : `https://${target}`;
+    setUrl(normalized);
+    setScanning(true);
     setError('');
-    setSelectedUrls(new Set());
+    setSelected(new Set());
     try {
-      const res = await fetch(
-        `/api/grab?url=${encodeURIComponent(normalized)}&depth=${depth}`,
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
-      setFiles(Array.isArray(json.files) ? json.files : []);
-      setPagesScanned(Number(json.pagesScanned || 1));
+      const res = await fetch(`/api/grab?url=${encodeURIComponent(normalized)}&depth=${depth}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Scan failed');
+      setItems(data.items || []);
+      setPagesScanned(data.pagesScanned || 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to scan page');
-      setFiles([]);
-      setPagesScanned(0);
+      setItems([]);
+      setError(err instanceof Error ? err.message : 'Unable to scan URL.');
     } finally {
-      setLoading(false);
+      setScanning(false);
     }
   };
 
   const filtered = useMemo(() => {
-    const ext = extFilter.trim().toLowerCase().replace(/^\./, '');
     const q = search.trim().toLowerCase();
-    return files.filter((f) => {
-      if (typeFilter !== 'all' && f.type !== typeFilter) return false;
-      if (ext && f.extension.toLowerCase() !== ext) return false;
-      if (q && !f.filename.toLowerCase().includes(q) && !f.url.toLowerCase().includes(q)) {
-        return false;
-      }
+    const exts = extFilter
+      .split(',')
+      .map((s) => s.trim().replace(/^\./, '').toLowerCase())
+      .filter(Boolean);
+    return items.filter((item) => {
+      if (category !== 'All' && item.category !== category) return false;
+      if (exts.length > 0 && !exts.includes(item.extension.toLowerCase())) return false;
+      if (q && !item.filename.toLowerCase().includes(q) && !item.url.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [files, typeFilter, extFilter, search]);
+  }, [items, category, extFilter, search]);
 
-  const toggleSelect = (url: string) => {
-    setSelectedUrls((prev) => {
+  const toggleItem = (itemUrl: string) => {
+    setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(url)) next.delete(url);
-      else next.add(url);
+      if (next.has(itemUrl)) next.delete(itemUrl);
+      else next.add(itemUrl);
       return next;
     });
   };
 
-  const toggleSelectAll = () => {
-    if (selectedUrls.size === filtered.length && filtered.length > 0) {
-      setSelectedUrls(new Set());
+  const toggleAllFiltered = () => {
+    if (filtered.length > 0 && filtered.every((i) => selected.has(i.url))) {
+      setSelected(new Set());
     } else {
-      setSelectedUrls(new Set(filtered.map((f) => f.url)));
+      setSelected(new Set(filtered.map((i) => i.url)));
     }
   };
 
-  const selectedFiles = files.filter((f) => selectedUrls.has(f.url));
+  const handleQueueSelected = () => {
+    const chosen = items.filter((i) => selected.has(i.url));
+    if (chosen.length === 0) return;
+    onQueueBatch(chosen);
+    setSelected(new Set());
+  };
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Magnet size={20} style={{ color: 'var(--cb-primary)' }} />
-            <h1 className="text-xl font-bold">Page Grabber</h1>
-          </div>
-          {pagesScanned > 0 && (
-            <span className="text-xs cb-text-muted">
-              Scanned {pagesScanned} page{pagesScanned === 1 ? '' : 's'} · Found {files.length} files
-            </span>
-          )}
+    <div className="max-w-5xl mx-auto px-6 py-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Grabber
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Scan any public webpage for downloadable videos, images, audio, documents, and archives.
+        </p>
+      </div>
+
+      <form
+        onSubmit={handleScan}
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] p-4 flex flex-wrap items-center gap-3 mb-6"
+      >
+        <input
+          type="text"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://example.com"
+          className="flex-1 min-w-[220px] px-3.5 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+        />
+        <select
+          value={depth}
+          onChange={(e) => setDepth(Number(e.target.value) as 1 | 2)}
+          aria-label="Scan depth"
+          className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+        >
+          <option value={1}>Depth 1</option>
+          <option value={2}>Depth 2</option>
+        </select>
+        <button
+          type="submit"
+          disabled={scanning}
+          className="px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 whitespace-nowrap"
+          style={{ backgroundColor: 'var(--fg-primary)' }}
+        >
+          {scanning ? 'Scanning...' : 'Scan page'}
+        </button>
+      </form>
+
+      {error && (
+        <div className="mb-5 p-3.5 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-sm text-rose-700 dark:text-rose-300">
+          {error}
         </div>
+      )}
 
-        <form onSubmit={handleScan} className="grid gap-2 rounded-2xl cb-card p-3 sm:grid-cols-[1fr_120px_auto]">
-          <input
-            type="text"
-            value={urlInput}
-            onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="https://example.com/gallery"
-            required
-            className="rounded-xl cb-input px-3 py-2 text-xs outline-none"
-          />
-          <select
-            value={depth}
-            onChange={(e) => setDepth(Number(e.target.value) === 2 ? 2 : 1)}
-            className="rounded-xl cb-input px-3 py-2 text-xs outline-none"
-            aria-label="Scan depth"
-          >
-            <option value={1}>Depth: 1</option>
-            <option value={2}>Depth: 2</option>
-          </select>
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cb-btn-primary"
-          >
-            {loading && <Loader2 size={14} className="animate-spin" />}
-            Scan Page
-          </button>
-        </form>
+      {items.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 overflow-x-auto max-w-full">
+              {FILE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
+                    category === cat
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-        {error && (
-          <div
-            className="rounded-2xl border p-3 text-xs"
-            style={{ borderColor: 'var(--cb-danger)', color: 'var(--cb-danger)' }}
-          >
-            {error}
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={extFilter}
+                onChange={(e) => setExtFilter(e.target.value)}
+                placeholder="Ext: pdf, jpg"
+                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171922] text-slate-900 dark:text-slate-100 w-28"
+              />
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search files"
+                  className="pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171922] text-slate-900 dark:text-slate-100 w-36"
+                />
+              </div>
+              <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171922]">
+                <button
+                  type="button"
+                  onClick={() => setLayout('list')}
+                  className={`p-1.5 rounded ${layout === 'list' ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
+                  title="List view"
+                >
+                  <List className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayout('grid')}
+                  className={`p-1.5 rounded ${layout === 'grid' ? 'bg-slate-100 dark:bg-slate-800' : ''}`}
+                  title="Grid view"
+                >
+                  <Grid className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
-        )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {TYPE_FILTERS.map((t) => {
-            const active = typeFilter === t;
-            return (
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-3">
               <button
-                key={t}
                 type="button"
-                onClick={() => setTypeFilter(t)}
-                className="rounded-xl border px-2.5 py-1 text-xs font-medium capitalize"
-                style={{
-                  borderColor: active ? 'var(--cb-primary)' : 'var(--cb-border)',
-                  backgroundColor: active ? 'var(--cb-primary-soft)' : 'transparent',
-                  color: active ? 'var(--cb-primary)' : 'var(--cb-text-muted)',
-                }}
+                onClick={toggleAllFiltered}
+                className="font-medium hover:underline text-slate-700 dark:text-slate-200"
               >
-                {t}
+                {filtered.length > 0 && filtered.every((i) => selected.has(i.url))
+                  ? 'Clear selection'
+                  : 'Select all'}
               </button>
+              <span className="tabular-nums">
+                {filtered.length} shown · {pagesScanned} page{pagesScanned === 1 ? '' : 's'} scanned
+              </span>
+            </div>
+
+            {selected.size > 0 && (
+              <button
+                type="button"
+                onClick={handleQueueSelected}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-lg"
+                style={{ backgroundColor: 'var(--fg-primary)' }}
+              >
+                <Download className="w-3.5 h-3.5" />
+                Send {selected.size} to Downloads
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {items.length === 0 && !scanning ? (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] p-12 text-center">
+          <Magnet className="w-8 h-8 mx-auto text-slate-400 mb-3" />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Ready to scan a page
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Enter a public webpage URL above to discover downloadable media and files.
+          </p>
+        </div>
+      ) : layout === 'grid' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filtered.map((item) => {
+            const checked = selected.has(item.url);
+            return (
+              <div
+                key={item.url}
+                onClick={() => toggleItem(item.url)}
+                className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                  checked
+                    ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {item.filename}
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => {}}
+                    aria-label={`Select ${item.filename}`}
+                    className="mt-0.5"
+                  />
+                </div>
+                <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {item.category} · {item.extension.toUpperCase()}
+                </div>
+                <div className="mt-2 text-xs text-slate-400 truncate">{item.url}</div>
+              </div>
             );
           })}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl cb-input px-3 py-2">
-            <Search size={14} className="cb-text-muted" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter filenames"
-              className="w-full bg-transparent text-xs outline-none"
-            />
-          </div>
-          <input
-            type="text"
-            value={extFilter}
-            onChange={(e) => setExtFilter(e.target.value)}
-            placeholder="Ext (e.g. mp4)"
-            className="w-28 rounded-xl cb-input px-3 py-2 text-xs outline-none"
-          />
-          <div className="flex items-center rounded-xl border cb-border p-0.5">
-            <button
-              type="button"
-              onClick={() => setLayout('list')}
-              className="rounded-lg p-1.5"
-              style={layout === 'list' ? { backgroundColor: 'var(--cb-primary-soft)', color: 'var(--cb-primary)' } : undefined}
-              title="List view"
-            >
-              <List size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayout('grid')}
-              className="rounded-lg p-1.5"
-              style={layout === 'grid' ? { backgroundColor: 'var(--cb-primary-soft)', color: 'var(--cb-primary)' } : undefined}
-              title="Grid view"
-            >
-              <Grid size={14} />
-            </button>
-          </div>
-        </div>
-
-        {filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl cb-card p-3">
-            <button
-              type="button"
-              onClick={toggleSelectAll}
-              className="inline-flex items-center gap-1.5 text-xs font-medium"
-            >
-              {selectedUrls.size === filtered.length ? (
-                <CheckSquare size={15} style={{ color: 'var(--cb-primary)' }} />
-              ) : (
-                <Square size={15} className="cb-text-muted" />
-              )}
-              Select all ({selectedUrls.size}/{filtered.length})
-            </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={selectedFiles.length === 0}
-                onClick={() => onSendToDownloads(selectedFiles, true)}
-                className="rounded-xl border cb-border px-3 py-1.5 text-xs font-medium cb-btn-ghost disabled:opacity-40"
+      ) : filtered.length > 0 ? (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] divide-y divide-slate-200 dark:divide-slate-800">
+          {filtered.map((item) => {
+            const checked = selected.has(item.url);
+            return (
+              <div
+                key={item.url}
+                onClick={() => toggleItem(item.url)}
+                className="px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40"
               >
-                Add Paused
-              </button>
-              <button
-                type="button"
-                disabled={selectedFiles.length === 0}
-                onClick={() => onSendToDownloads(selectedFiles, false)}
-                className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold cb-btn-primary"
-              >
-                <Download size={13} />
-                Download Selected
-              </button>
-            </div>
-          </div>
-        )}
-
-        {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed cb-border p-10 text-center text-sm cb-text-muted">
-            {loading
-              ? 'Scanning page for downloadable links and media...'
-              : 'Enter a public page URL above and click Scan Page to discover media, archives, and documents.'}
-          </div>
-        ) : (
-          <div className={layout === 'grid' ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-2'}>
-            {filtered.map((file) => {
-              const checked = selectedUrls.has(file.url);
-              return (
-                <button
-                  key={file.url}
-                  type="button"
-                  onClick={() => toggleSelect(file.url)}
-                  className="flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition"
-                  style={{
-                    backgroundColor: checked ? 'var(--cb-primary-soft)' : 'var(--cb-card)',
-                    borderColor: checked ? 'var(--cb-primary)' : 'var(--cb-border)',
-                  }}
-                >
-                  {checked ? (
-                    <CheckSquare size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--cb-primary)' }} />
-                  ) : (
-                    <Square size={16} className="mt-0.5 shrink-0 cb-text-muted" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-semibold">{file.filename}</div>
-                    <div className="mt-0.5 text-[11px] cb-text-muted capitalize">
-                      {file.type} · .{file.extension} · {formatBytes(file.sizeBytes)}
-                    </div>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => {}}
+                  aria-label={`Select ${item.filename}`}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                    {item.filename}
                   </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {item.category} · {item.extension.toUpperCase()} · {item.url}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onQueueBatch([item]);
+                  }}
+                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                >
+                  Queue
                 </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

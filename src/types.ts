@@ -1,92 +1,35 @@
-export type AppView =
-  | 'browser'
-  | 'grabber'
-  | 'downloads'
-  | 'bookmarks'
-  | 'history'
-  | 'blocker'
-  | 'scripts'
-  | 'settings';
+export type NavView = 'browser' | 'downloads' | 'grabber' | 'library' | 'settings';
 
-export type BuiltInSearchEngineKey = 'duckduckgo' | 'brave' | 'ecosia' | 'google';
+export type SearchEngineKey = 'google' | 'duckduckgo' | 'brave' | 'ecosia';
 
-export type TabRenderMode = 'reader' | 'embed';
-
-export type DownloadCategory =
-  | 'Videos'
-  | 'Images'
-  | 'Audio'
-  | 'Documents'
-  | 'Archives'
-  | 'Apps'
-  | 'Others';
-
-export type DownloadStatus = 'QUEUED' | 'DOWNLOADING' | 'PAUSED' | 'COMPLETE' | 'FAILED';
-
-export type GrabberFileType =
-  | 'video'
-  | 'subtitle'
-  | 'audio'
-  | 'image'
-  | 'document'
-  | 'compressed'
-  | 'program'
-  | 'torrent'
-  | 'other';
-
-export type BlockerCategoryId =
-  | 'gambling'
-  | 'malware'
-  | 'piracy'
-  | 'porn'
-  | 'scam'
-  | 'social';
-
-export interface BrowserProfile {
-  id: string;
-  name: string;
-  color: string;
+export interface SearchEngineDef {
+  key: SearchEngineKey;
+  label: string;
+  homeUrl: string;
+  queryPrefix: string;
 }
+
+export const SEARCH_ENGINES: SearchEngineDef[] = [
+  { key: 'google', label: 'Google', homeUrl: 'https://www.google.com', queryPrefix: 'https://www.google.com/search?q=' },
+  { key: 'duckduckgo', label: 'DuckDuckGo', homeUrl: 'https://duckduckgo.com', queryPrefix: 'https://duckduckgo.com/?q=' },
+  { key: 'brave', label: 'Brave', homeUrl: 'https://search.brave.com', queryPrefix: 'https://search.brave.com/search?q=' },
+  { key: 'ecosia', label: 'Ecosia', homeUrl: 'https://www.ecosia.org', queryPrefix: 'https://www.ecosia.org/search?q=' },
+];
+
+export type BrowseMode = 'reader' | 'embed';
 
 export interface BrowserTab {
   id: string;
   title: string;
   url: string;
-  isIncognito: boolean;
-  isPinned: boolean;
-  profileId: string;
+  incognito: boolean;
+  mode: BrowseMode;
   history: string[];
   historyIndex: number;
-  renderMode: TabRenderMode;
-  lastActiveAt: number;
 }
 
-export interface HomeSiteTile {
-  id: string;
-  title: string;
-  url: string;
-}
-
-export interface BookmarkFolder {
-  id: string;
-  name: string;
-}
-
-export interface BookmarkItem {
-  id: string;
-  title: string;
-  url: string;
-  addedAt: number;
-  folderId: string | null;
-}
-
-export interface HistoryItem {
-  id: string;
-  url: string;
-  title: string;
-  visitedAt: number;
-  profileId: string;
-}
+export type DownloadCategory = 'Videos' | 'Audio' | 'Images' | 'Documents' | 'Archives' | 'Apps' | 'Others';
+export type DownloadStatus = 'active' | 'paused' | 'completed' | 'error';
 
 export interface DownloadItem {
   id: string;
@@ -94,43 +37,86 @@ export interface DownloadItem {
   url: string;
   category: DownloadCategory;
   status: DownloadStatus;
-  sizeBytes: number | null;
   progress: number;
-  createdAt: number;
-  sourcePage?: string;
+  totalBytes: number;
+  downloadedBytes: number;
+  speedBps: number;
+  addedAt: number;
 }
 
-export interface GrabbedFile {
+export interface GrabbedItem {
   url: string;
   filename: string;
   extension: string;
-  type: GrabberFileType;
+  category: string;
   sourcePage: string;
-  sizeBytes: number | null;
 }
 
-export interface WebsiteBlockerCategory {
-  id: BlockerCategoryId;
-  label: string;
-  description: string;
-  isEnabled: boolean;
-  sampleDomains: string[];
+export interface ReaderArticle {
+  url: string;
+  title: string;
+  siteName: string;
+  byline: string;
+  excerpt: string;
+  wordCount: number;
+  readingMinutes: number;
+  blocks: Array<{ kind: 'heading' | 'paragraph' | 'quote'; text: string }>;
 }
 
-export interface BlockedUrlInfo {
-  blocked: boolean;
-  reason: string;
-  domain: string;
+export interface QuickTile {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface BookmarkItem {
+  id: string;
+  title: string;
+  url: string;
+  folder: string;
+  createdAt: number;
+}
+
+export interface HistoryEntry {
+  id: string;
+  title: string;
+  url: string;
+  visitedAt: number;
 }
 
 export interface UserScriptItem {
   id: string;
   name: string;
   version: string;
-  description: string;
-  matches: string[];
-  grants: string[];
-  code: string;
+  match: string;
   enabled: boolean;
-  updatedAt: number;
+  code: string;
 }
+
+export interface BrowserProfile {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface BlockerCategoryState {
+  id: string;
+  label: string;
+  description: string;
+  enabled: boolean;
+  sampleDomains: string[];
+}
+
+export type AccentKey =
+  | 'default'
+  | 'indigo'
+  | 'teal'
+  | 'azure'
+  | 'emerald'
+  | 'amber'
+  | 'crimson'
+  | 'slate'
+  | 'violet'
+  | 'coral'
+  | 'forest'
+  | 'cyan';
