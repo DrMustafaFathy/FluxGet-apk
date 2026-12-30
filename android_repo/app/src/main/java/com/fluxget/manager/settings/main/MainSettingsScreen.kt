@@ -17,13 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
@@ -56,9 +56,11 @@ import com.fluxget.manager.downloads.SPEED_LIMIT_UNIT_MB
 import com.fluxget.manager.downloads.uriToDisplayPath
 import com.fluxget.manager.settings.SettingsDestination
 import com.fluxget.manager.settings.common.RowDivider
+import com.fluxget.manager.settings.common.SettingsInfoIcon
 import com.fluxget.manager.settings.common.SettingsScreenScaffold
 import com.fluxget.manager.settings.common.SettingsSection
 import com.fluxget.manager.settings.common.SettingsSectionLabel
+import com.fluxget.manager.settings.common.SettingsValueBadge
 import com.fluxget.manager.settings.downloads.DownloadSettingsKeys
 import com.fluxget.manager.settings.downloads.DownloadSettingsUiState
 import com.fluxget.manager.settings.downloads.SpeedLimitDialog
@@ -201,10 +203,27 @@ fun MainSettingsScreen(
     ) {
         SettingsSearchPill(onClick = onSearchClick)
 
-        SettingsSectionLabel(stringResource(R.string.settings_section_quick))
-        SettingsSection(colors.cardBackground, bottomSpacing = 12.dp) {
+        SettingsSectionLabel(stringResource(R.string.pref_category_appearance))
+        SettingsSection(colors.cardBackground) {
             MainSettingsRow(
-                icon = Icons.Outlined.Folder,
+                icon = Icons.Rounded.Palette,
+                title = stringResource(R.string.pref_app_theme_title),
+                valueLabel = themeSummary,
+                onClick = { openDialog = QuickDialog.THEME }
+            )
+            RowDivider(colors.divider)
+            MainSettingsRow(
+                icon = Icons.Rounded.Language,
+                title = stringResource(R.string.pref_language_title),
+                valueLabel = languageSummaryText(language),
+                onClick = { openDialog = QuickDialog.LANGUAGE }
+            )
+        }
+
+        SettingsSectionLabel(stringResource(R.string.settings_section_quick))
+        SettingsSection(colors.cardBackground) {
+            MainSettingsRow(
+                icon = Icons.Rounded.Folder,
                 title = stringResource(R.string.download_location_label),
                 summary = locationSummary,
                 onClick = { openDialog = QuickDialog.LOCATION }
@@ -213,21 +232,22 @@ fun MainSettingsScreen(
             MainSettingsRow(
                 icon = Icons.Rounded.Speed,
                 title = stringResource(R.string.download_total_speed_limit_title),
-                summary = totalSpeedSummary,
+                valueLabel = totalSpeedSummary,
                 onClick = { openDialog = QuickDialog.TOTAL_SPEED_LIMIT }
             )
             RowDivider(colors.divider)
             MainSettingsRow(
                 icon = Icons.Rounded.HourglassBottom,
                 title = stringResource(R.string.download_concurrent_title),
-                summary = concurrentSummary,
+                valueLabel = concurrentSummary,
+                infoDescription = stringResource(R.string.download_concurrent_desc),
                 onClick = { openDialog = QuickDialog.CONCURRENT }
             )
             RowDivider(colors.divider)
             MainSettingsRow(
                 icon = Icons.Rounded.Wifi,
                 title = stringResource(R.string.download_unmetered_only_title),
-                summary = stringResource(R.string.download_unmetered_only_summary),
+                infoDescription = stringResource(R.string.download_unmetered_only_summary),
                 onClick = { downloadState.unmeteredOnly = !downloadState.unmeteredOnly },
                 trailing = { FluxGetSwitch(checked = downloadState.unmeteredOnly) }
             )
@@ -236,37 +256,21 @@ fun MainSettingsScreen(
                 MainSettingsRow(
                     icon = Icons.Rounded.Bolt,
                     title = stringResource(R.string.download_appearance_notif_live_title),
-                    summary = stringResource(R.string.download_appearance_notif_live_summary),
+                    infoDescription = stringResource(R.string.download_appearance_notif_live_summary),
                     onClick = onToggleLiveUpdates,
                     trailing = { FluxGetSwitch(checked = notifLiveUpdate) }
                 )
                 if (notifLiveUpdate && !canPostLiveUpdates) {
                     RowDivider(colors.divider)
                     MainSettingsRow(
-                        icon = Icons.Outlined.Notifications,
+                        icon = Icons.Rounded.Notifications,
                         title = stringResource(R.string.download_appearance_notif_live_blocked_title),
-                        summary = stringResource(R.string.download_appearance_notif_live_blocked_summary),
+                        infoDescription = stringResource(R.string.download_appearance_notif_live_blocked_summary),
                         onClick = onOpenLiveUpdatesSettings,
                         showChevron = true
                     )
                 }
             }
-        }
-
-        SettingsSection(colors.cardBackground) {
-            MainSettingsRow(
-                icon = Icons.Rounded.Palette,
-                title = stringResource(R.string.pref_app_theme_title),
-                summary = themeSummary,
-                onClick = { openDialog = QuickDialog.THEME }
-            )
-            RowDivider(colors.divider)
-            MainSettingsRow(
-                icon = Icons.Rounded.Language,
-                title = stringResource(R.string.pref_language_title),
-                summary = languageSummaryText(language),
-                onClick = { openDialog = QuickDialog.LANGUAGE }
-            )
         }
 
         SettingsSectionLabel(stringResource(R.string.settings_section_general))
@@ -306,12 +310,12 @@ private fun MainSettingsGroup(
     SettingsSection(colors.cardBackground) {
         destinations.forEachIndexed { index, destination ->
             if (index > 0) RowDivider(colors.divider)
+            val infoText = if (destination.summaryShowsVersion) null else destination.summary?.let { stringResource(it) }
             MainSettingsRow(
                 icon = destination.icon,
                 title = stringResource(destination.title),
-                summary = destination.summary?.let { summaryRes ->
-                    if (destination.summaryShowsVersion) stringResource(summaryRes, versionName) else stringResource(summaryRes)
-                }.orEmpty(),
+                valueLabel = if (destination.summaryShowsVersion) versionName else null,
+                infoDescription = infoText,
                 selected = destination == selected,
                 showChevron = true,
                 onClick = { onDestinationClick(destination) }
@@ -324,58 +328,77 @@ private fun MainSettingsGroup(
 private fun MainSettingsRow(
     icon: ImageVector,
     title: String,
-    summary: String,
+    summary: String = "",
+    valueLabel: String? = null,
+    infoDescription: String? = null,
     onClick: () -> Unit,
     selected: Boolean = false,
     showChevron: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalFluxGetColors.current
+    val hasSubtitle = summary.isNotEmpty()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (selected) Modifier.background(colors.primary.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = onClick)
-            .heightIn(min = 68.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .heightIn(min = if (hasSubtitle) 64.dp else 58.dp)
+            .padding(horizontal = 16.dp, vertical = if (hasSubtitle) 12.dp else 10.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(40.dp)
+                .size(38.dp)
                 .clip(CircleShape)
-                .background(colors.primary.copy(alpha = 0.14f))
+                .background(colors.primary.copy(alpha = 0.12f))
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier.size(21.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 16.dp, end = 10.dp)
+                .padding(start = 14.dp, end = 8.dp)
         ) {
-            Text(
-                text = title,
-                color = colors.onSurface,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (summary.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    color = colors.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (!infoDescription.isNullOrBlank()) {
+                    SettingsInfoIcon(
+                        title = title,
+                        description = infoDescription,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
+            }
+            if (hasSubtitle) {
                 Text(
                     text = summary,
                     color = colors.secondaryText,
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
+        }
+        if (!valueLabel.isNullOrEmpty()) {
+            SettingsValueBadge(
+                text = valueLabel,
+                modifier = Modifier.padding(end = if (trailing != null || showChevron) 8.dp else 0.dp)
+            )
         }
         if (trailing != null) {
             trailing()
@@ -415,7 +438,7 @@ private fun QuickDownloadLocationDialog(
                 primary = colors.primary,
                 bottomSpacing = 8.dp
             ) {
-                Icon(Icons.Outlined.Folder, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Folder, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                     Text(
                         stringResource(R.string.download_location_option_default),
@@ -490,7 +513,7 @@ private fun QuickDownloadLocationDialog(
                         )
                         IconButton(onClick = { state.removeSavedLocation(uri) }) {
                             Icon(
-                                Icons.Outlined.Delete,
+                                Icons.Rounded.Delete,
                                 contentDescription = stringResource(R.string.download_location_remove),
                                 tint = colors.iconTint,
                                 modifier = Modifier.size(20.dp)

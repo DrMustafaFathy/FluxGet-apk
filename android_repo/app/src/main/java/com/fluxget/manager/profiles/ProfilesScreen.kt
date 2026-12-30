@@ -22,13 +22,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +117,7 @@ fun ProfilesScreen(
                             item(key = "unsupported_banner") {
                                 SettingsSection(colors.cardBackground, bottomSpacing = 12.dp) {
                                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
-                                        Icon(Icons.Filled.Warning, contentDescription = null, tint = colors.colorError, modifier = Modifier.size(24.dp))
+                                        Icon(Icons.Rounded.Warning, contentDescription = null, tint = colors.colorError, modifier = Modifier.size(24.dp))
                                         Column(Modifier.padding(start = 16.dp)) {
                                             Text(
                                                 stringResource(R.string.profiles_unsupported_title),
@@ -203,7 +203,7 @@ fun ProfilesScreen(
                                         Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceVariant),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(Icons.Filled.Add, contentDescription = null, tint = colors.primary)
+                                        Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.primary)
                                     }
                                     Text(
                                         stringResource(R.string.profiles_add),
@@ -320,7 +320,7 @@ private fun ProfileRow(
             }
         }
         if (selected) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(horizontal = 8.dp).size(22.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(horizontal = 8.dp).size(22.dp))
         }
         menu?.invoke()
     }
@@ -333,7 +333,7 @@ private fun ProfileMenu(onEdit: () -> Unit, onClear: () -> Unit, onDelete: () ->
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
-                Icons.Filled.MoreVert,
+                Icons.Rounded.MoreVert,
                 contentDescription = stringResource(R.string.downloads_overflow_menu_desc),
                 tint = colors.iconTint
             )
@@ -342,13 +342,13 @@ private fun ProfileMenu(onEdit: () -> Unit, onClear: () -> Unit, onDelete: () ->
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            ListMenuItem(Icons.Filled.Edit, stringResource(R.string.action_edit), checked = false) {
+            ListMenuItem(Icons.Rounded.Edit, stringResource(R.string.action_edit), checked = false) {
                 expanded = false; onEdit()
             }
-            ListMenuItem(Icons.Filled.CleaningServices, stringResource(R.string.profiles_menu_clear_data), checked = false) {
+            ListMenuItem(Icons.Rounded.CleaningServices, stringResource(R.string.profiles_menu_clear_data), checked = false) {
                 expanded = false; onClear()
             }
-            ListMenuItem(Icons.Filled.Delete, stringResource(R.string.action_delete), checked = false) {
+            ListMenuItem(Icons.Rounded.Delete, stringResource(R.string.action_delete), checked = false) {
                 expanded = false; onDelete()
             }
         }

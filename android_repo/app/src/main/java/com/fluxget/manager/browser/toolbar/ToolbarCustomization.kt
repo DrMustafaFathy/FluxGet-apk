@@ -5,7 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
@@ -96,7 +96,7 @@ fun BottomBarAction.icon(): ImageVector = when (this) {
     BottomBarAction.FORWARD -> Icons.AutoMirrored.Rounded.ArrowForward
     BottomBarAction.HOME -> Icons.Rounded.Home
     BottomBarAction.RELOAD -> Icons.Rounded.Refresh
-    BottomBarAction.BOOKMARK -> Icons.Outlined.BookmarkBorder
+    BottomBarAction.BOOKMARK -> Icons.Rounded.BookmarkBorder
     BottomBarAction.SHARE -> Icons.Rounded.Share
     BottomBarAction.NEW_TAB -> Icons.Rounded.Add
     BottomBarAction.TABS -> Icons.Rounded.Tab

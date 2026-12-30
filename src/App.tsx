@@ -1,954 +1,628 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  Clock,
-  Download,
-  EyeOff,
-  FileCode2,
-  Home,
-  Layers,
-  Magnet,
-  Moon,
-  Plus,
-  RotateCw,
-  Settings,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  Star,
-  Sun,
-  X,
-} from 'lucide-react';
-import { BlockerView } from './components/BlockerView';
-import { BookmarksView } from './components/BookmarksView';
-import { BrowserViewport } from './components/BrowserViewport';
-import { ClintHome } from './components/ClintHome';
-import { ClintLogo } from './components/ClintLogo';
-import { DownloadsView } from './components/DownloadsView';
-import { GrabberView } from './components/GrabberView';
-import { HistoryView } from './components/HistoryView';
-import { SettingsView } from './components/SettingsView';
-import { TabDrawer } from './components/TabDrawer';
-import { UserScriptsView } from './components/UserScriptsView';
-import {
-  DEFAULT_BLOCKER_CATEGORIES,
-  DEFAULT_BOOKMARK_FOLDERS,
-  DEFAULT_BOOKMARKS,
-  DEFAULT_HOME_TILES,
-  DEFAULT_PROFILES,
-  DEFAULT_USER_SCRIPTS,
-} from './store/defaults';
-import { applyClintTheme, type SurfaceIntensity, type ThemeMode } from './theme/palettes';
+import { FormEvent, useEffect, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import type {
-  AppView,
-  BlockerCategoryId,
-  BookmarkFolder,
+  AccentKey,
+  BlockerCategoryState,
   BookmarkItem,
   BrowserProfile,
   BrowserTab,
-  BuiltInSearchEngineKey,
   DownloadItem,
-  GrabbedFile,
-  HistoryItem,
-  HomeSiteTile,
-  TabRenderMode,
+  GrabbedItem,
+  HistoryEntry,
+  NavView,
+  QuickTile,
+  SearchEngineKey,
   UserScriptItem,
-  WebsiteBlockerCategory,
 } from './types';
+import { SEARCH_ENGINES } from './types';
 import {
-  checkBlockedUrl,
-  classifyDownloadCategory,
-  createId,
-  getDisplayHost,
-  getFilenameFromUrl,
-  resolveNavigationInput,
-} from './utils/browser';
+  DEFAULT_BLOCKER_CATEGORIES,
+  FLUXGET_PALETTES,
+  extractFilename,
+  getHost,
+  inferCategoryFromUrl,
+} from './theme';
+import { FluxGetLogo } from './components/FluxGetLogo';
+import { BrowserView } from './components/BrowserView';
+import { DownloadsView } from './components/DownloadsView';
+import { GrabberView } from './components/GrabberView';
+import { LibraryView } from './components/LibraryView';
+import { SettingsView } from './components/SettingsView';
 
-const STORAGE_KEY = 'clint_browser_web_state_v1';
+const STORAGE_KEY = 'fluxget_web_state_v1';
 
 interface PersistedState {
-  themeMode: ThemeMode;
-  accentKey: string;
-  surfaceIntensity: SurfaceIntensity;
-  searchEngine: BuiltInSearchEngineKey;
+  darkMode: boolean;
+  accent: AccentKey;
+  searchEngine: SearchEngineKey;
+  quickTiles: QuickTile[];
+  bookmarks: BookmarkItem[];
+  history: HistoryEntry[];
+  downloads: DownloadItem[];
+  blockerCategories: BlockerCategoryState[];
+  customBlockedDomains: string[];
+  scripts: UserScriptItem[];
   profiles: BrowserProfile[];
   activeProfileId: string;
-  homeTiles: HomeSiteTile[];
-  bookmarks: BookmarkItem[];
-  folders: BookmarkFolder[];
-  history: HistoryItem[];
-  downloads: DownloadItem[];
-  speedLimitKbps: number;
-  quiverGuardEnabled: boolean;
-  blockerCategories: WebsiteBlockerCategory[];
-  customBlockedDomains: string[];
-  userScripts: UserScriptItem[];
 }
 
-function loadPersisted(): PersistedState {
+const DEFAULT_STATE: PersistedState = {
+  darkMode: false,
+  accent: 'default',
+  searchEngine: 'duckduckgo',
+  quickTiles: [
+    { id: 't1', title: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Main_Page' },
+    { id: 't2', title: 'MDN Docs', url: 'https://developer.mozilla.org/en-US/' },
+    { id: 't3', title: 'GitHub', url: 'https://github.com/DrMustafaFathy/FluxGet-apk' },
+    { id: 't4', title: 'Example', url: 'https://example.com' },
+  ],
+  bookmarks: [
+    {
+      id: 'b1',
+      title: 'FluxGet Repository',
+      url: 'https://github.com/DrMustafaFathy/FluxGet-apk',
+      folder: 'Projects',
+      createdAt: Date.now() - 86_400_000,
+    },
+    {
+      id: 'b2',
+      title: 'MDN Web Docs',
+      url: 'https://developer.mozilla.org/en-US/',
+      folder: 'Reference',
+      createdAt: Date.now() - 43_200_000,
+    },
+  ],
+  history: [],
+  downloads: [],
+  blockerCategories: DEFAULT_BLOCKER_CATEGORIES,
+  customBlockedDomains: [],
+  scripts: [],
+  profiles: [{ id: 'p1', name: 'Personal', color: '#4F46E5' }],
+  activeProfileId: 'p1',
+};
+
+function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      return {
-        themeMode: parsed.themeMode === 'dark' ? 'dark' : 'light',
-        accentKey: typeof parsed.accentKey === 'string' ? parsed.accentKey : 'purple',
-        surfaceIntensity: parsed.surfaceIntensity ?? 'soft_tint',
-        searchEngine: parsed.searchEngine ?? 'duckduckgo',
-        profiles: Array.isArray(parsed.profiles) && parsed.profiles.length ? parsed.profiles : DEFAULT_PROFILES,
-        activeProfileId: parsed.activeProfileId || 'default',
-        homeTiles: Array.isArray(parsed.homeTiles) ? parsed.homeTiles : DEFAULT_HOME_TILES,
-        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : DEFAULT_BOOKMARKS,
-        folders: Array.isArray(parsed.folders) ? parsed.folders : DEFAULT_BOOKMARK_FOLDERS,
-        history: Array.isArray(parsed.history) ? parsed.history : [],
-        downloads: Array.isArray(parsed.downloads) ? parsed.downloads : [],
-        speedLimitKbps: typeof parsed.speedLimitKbps === 'number' ? parsed.speedLimitKbps : 0,
-        quiverGuardEnabled: typeof parsed.quiverGuardEnabled === 'boolean' ? parsed.quiverGuardEnabled : true,
-        blockerCategories:
-          Array.isArray(parsed.blockerCategories) && parsed.blockerCategories.length
-            ? parsed.blockerCategories
-            : DEFAULT_BLOCKER_CATEGORIES,
-        customBlockedDomains: Array.isArray(parsed.customBlockedDomains) ? parsed.customBlockedDomains : [],
-        userScripts: Array.isArray(parsed.userScripts) ? parsed.userScripts : DEFAULT_USER_SCRIPTS,
-      };
-    }
+    if (!raw) return DEFAULT_STATE;
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    return { ...DEFAULT_STATE, ...parsed };
   } catch {
-    // ignore storage errors
+    return DEFAULT_STATE;
   }
-  return {
-    themeMode: 'dark',
-    accentKey: 'purple',
-    surfaceIntensity: 'soft_tint',
-    searchEngine: 'duckduckgo',
-    profiles: DEFAULT_PROFILES,
-    activeProfileId: 'default',
-    homeTiles: DEFAULT_HOME_TILES,
-    bookmarks: DEFAULT_BOOKMARKS,
-    folders: DEFAULT_BOOKMARK_FOLDERS,
-    history: [],
-    downloads: [],
-    speedLimitKbps: 0,
-    quiverGuardEnabled: true,
-    blockerCategories: DEFAULT_BLOCKER_CATEGORIES,
-    customBlockedDomains: [],
-    userScripts: DEFAULT_USER_SCRIPTS,
-  };
 }
 
-function createTab(profileId: string, isIncognito = false, url = ''): BrowserTab {
+function makeTab(incognito = false, url = ''): BrowserTab {
   return {
-    id: createId(),
-    title: isIncognito ? 'Incognito Tab' : url ? getDisplayHost(url) : 'New Tab',
+    id: crypto.randomUUID(),
+    title: url ? getHost(url) || url : incognito ? 'Private Tab' : 'New Tab',
     url,
-    isIncognito,
-    isPinned: false,
-    profileId,
+    incognito,
+    mode: 'reader',
     history: [url],
     historyIndex: 0,
-    renderMode: 'reader',
-    lastActiveAt: Date.now(),
   };
 }
 
-const NAV_ITEMS: { view: AppView; label: string; icon: React.ReactNode }[] = [
-  { view: 'browser', label: 'Browser', icon: <Home size={16} /> },
-  { view: 'grabber', label: 'Grabber', icon: <Magnet size={16} /> },
-  { view: 'downloads', label: 'Downloads', icon: <Download size={16} /> },
-  { view: 'bookmarks', label: 'Bookmarks', icon: <Bookmark size={16} /> },
-  { view: 'history', label: 'History', icon: <Clock size={16} /> },
-  { view: 'blocker', label: 'Shields', icon: <Shield size={16} /> },
-  { view: 'scripts', label: 'Scripts', icon: <FileCode2 size={16} /> },
-  { view: 'settings', label: 'Settings', icon: <Settings size={16} /> },
+function resolveUserInputToUrl(raw: string, engineKey: SearchEngineKey): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (!trimmed.includes(' ') && trimmed.includes('.')) return `https://${trimmed}`;
+  const engine = SEARCH_ENGINES.find((e) => e.key === engineKey) || SEARCH_ENGINES[0];
+  return engine.queryPrefix + encodeURIComponent(trimmed);
+}
+
+const NAV_ITEMS: Array<{ key: NavView; label: string }> = [
+  { key: 'browser', label: 'Browser' },
+  { key: 'downloads', label: 'Downloads' },
+  { key: 'grabber', label: 'Grabber' },
+  { key: 'library', label: 'Library' },
+  { key: 'settings', label: 'Settings' },
 ];
 
 export default function App() {
-  const initial = useMemo(() => loadPersisted(), []);
-
-  const [themeMode, setThemeMode] = useState<ThemeMode>(initial.themeMode);
-  const [accentKey, setAccentKey] = useState<string>(initial.accentKey);
-  const [surfaceIntensity, setSurfaceIntensity] = useState<SurfaceIntensity>(initial.surfaceIntensity);
-  const [searchEngine, setSearchEngine] = useState<BuiltInSearchEngineKey>(initial.searchEngine);
-  const [profiles, setProfiles] = useState<BrowserProfile[]>(initial.profiles);
-  const [activeProfileId, setActiveProfileId] = useState<string>(initial.activeProfileId);
-  const [homeTiles, setHomeTiles] = useState<HomeSiteTile[]>(initial.homeTiles);
-  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>(initial.bookmarks);
-  const [folders, setFolders] = useState<BookmarkFolder[]>(initial.folders);
-  const [history, setHistory] = useState<HistoryItem[]>(initial.history);
-  const [downloads, setDownloads] = useState<DownloadItem[]>(initial.downloads);
-  const [speedLimitKbps, setSpeedLimitKbps] = useState<number>(initial.speedLimitKbps);
-  const [quiverGuardEnabled, setQuiverGuardEnabled] = useState<boolean>(initial.quiverGuardEnabled);
-  const [blockerCategories, setBlockerCategories] = useState<WebsiteBlockerCategory[]>(initial.blockerCategories);
-  const [customBlockedDomains, setCustomBlockedDomains] = useState<string[]>(initial.customBlockedDomains);
-  const [userScripts, setUserScripts] = useState<UserScriptItem[]>(initial.userScripts);
-
-  const [tabs, setTabs] = useState<BrowserTab[]>(() => [createTab(initial.activeProfileId)]);
+  const [persisted, setPersisted] = useState<PersistedState>(loadState);
+  const [view, setView] = useState<NavView>('browser');
+  const [tabs, setTabs] = useState<BrowserTab[]>(() => [makeTab(false, '')]);
   const [activeTabId, setActiveTabId] = useState<string>(() => '');
-  const [activeView, setActiveView] = useState<AppView>('browser');
-  const [addressInput, setAddressInput] = useState('');
-  const [tabDrawerOpen, setTabDrawerOpen] = useState(false);
-  const [reloadToken, setReloadToken] = useState(0);
-  const [grabberInitialUrl, setGrabberInitialUrl] = useState('');
-  const [tempAllowedDomains, setTempAllowedDomains] = useState<Set<string>>(new Set());
-
-  const activeTab = useMemo(
-    () => tabs.find((t) => t.id === activeTabId) ?? tabs[0],
-    [tabs, activeTabId],
-  );
+  const [grabberUrl, setGrabberUrl] = useState('');
+  const [speedLimitMbps, setSpeedLimitMbps] = useState(0);
+  const [addDownloadOpen, setAddDownloadOpen] = useState(false);
+  const [downloadUrlInput, setDownloadUrlInput] = useState('');
 
   useEffect(() => {
-    if (!activeTabId && tabs[0]) {
-      setActiveTabId(tabs[0].id);
-    }
+    if (!activeTabId && tabs[0]) setActiveTabId(tabs[0].id);
   }, [activeTabId, tabs]);
 
   useEffect(() => {
-    setAddressInput(activeTab?.url || '');
-  }, [activeTab?.id, activeTab?.url]);
-
-  useEffect(() => {
-    applyClintTheme(accentKey, themeMode, surfaceIntensity);
-  }, [accentKey, themeMode, surfaceIntensity]);
-
-  useEffect(() => {
-    const state: PersistedState = {
-      themeMode,
-      accentKey,
-      surfaceIntensity,
-      searchEngine,
-      profiles,
-      activeProfileId,
-      homeTiles,
-      bookmarks,
-      folders,
-      history,
-      downloads,
-      speedLimitKbps,
-      quiverGuardEnabled,
-      blockerCategories,
-      customBlockedDomains,
-      userScripts,
-    };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch {
-      // ignore quota issues
+      // Ignore storage quota issues
     }
-  }, [
-    themeMode,
-    accentKey,
-    surfaceIntensity,
-    searchEngine,
-    profiles,
-    activeProfileId,
-    homeTiles,
-    bookmarks,
-    folders,
-    history,
-    downloads,
-    speedLimitKbps,
-    quiverGuardEnabled,
-    blockerCategories,
-    customBlockedDomains,
-    userScripts,
-  ]);
+  }, [persisted]);
 
-  const navigateActiveTab = useCallback(
-    (rawInput: string, targetTabId?: string) => {
-      const resolved = resolveNavigationInput(rawInput, searchEngine);
-      const id = targetTabId ?? activeTab?.id;
-      if (!id) return;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (persisted.darkMode) root.classList.add('dark');
+    else root.classList.remove('dark');
 
-      setTabs((prev) =>
-        prev.map((tab) => {
-          if (tab.id !== id) return tab;
-          const nextHistory = tab.history.slice(0, tab.historyIndex + 1);
-          nextHistory.push(resolved);
-          const nextTitle = resolved ? getDisplayHost(resolved) : tab.isIncognito ? 'Incognito Tab' : 'New Tab';
-          if (resolved && !tab.isIncognito) {
-            setHistory((h) => [
-              {
-                id: createId(),
-                url: resolved,
-                title: nextTitle,
-                visitedAt: Date.now(),
-                profileId: tab.profileId,
-              },
-              ...h.filter((entry) => entry.url !== resolved).slice(0, 199),
-            ]);
-          }
+    const palette =
+      FLUXGET_PALETTES.find((p) => p.key === persisted.accent) || FLUXGET_PALETTES[0];
+    root.style.setProperty('--fg-primary', persisted.darkMode ? palette.darkPrimary : palette.lightPrimary);
+    root.style.setProperty('--fg-bg', persisted.darkMode ? palette.darkBg : palette.lightBg);
+    root.style.setProperty('--fg-surface', persisted.darkMode ? palette.darkSurface : palette.lightSurface);
+    root.style.setProperty('--fg-bar', persisted.darkMode ? palette.darkBar : palette.lightBar);
+  }, [persisted.darkMode, persisted.accent]);
+
+  // Simulate progressive queue updates for active downloads in the web preview
+  useEffect(() => {
+    const hasActive = persisted.downloads.some((d) => d.status === 'active');
+    if (!hasActive) return;
+    const capBps = speedLimitMbps > 0 ? speedLimitMbps * 1024 * 1024 : 8 * 1024 * 1024;
+    const timer = setInterval(() => {
+      setPersisted((prev) => ({
+        ...prev,
+        downloads: prev.downloads.map((item) => {
+          if (item.status !== 'active') return item;
+          const step = Math.min(capBps, Math.max(512_000, item.totalBytes * 0.08));
+          const nextBytes = Math.min(item.totalBytes, item.downloadedBytes + step);
+          const nextProgress = (nextBytes / item.totalBytes) * 100;
           return {
-            ...tab,
-            url: resolved,
-            title: nextTitle,
-            history: nextHistory,
-            historyIndex: nextHistory.length - 1,
-            lastActiveAt: Date.now(),
+            ...item,
+            downloadedBytes: nextBytes,
+            progress: nextProgress,
+            speedBps: nextBytes >= item.totalBytes ? 0 : step,
+            status: nextBytes >= item.totalBytes ? 'completed' : 'active',
           };
         }),
-      );
-      setActiveView('browser');
-    },
-    [activeTab?.id, searchEngine],
-  );
+      }));
+    }, 650);
+    return () => clearInterval(timer);
+  }, [persisted.downloads, speedLimitMbps]);
 
-  const openUrl = useCallback(
-    (url: string, inNewTab = false) => {
-      if (inNewTab) {
-        const created = createTab(activeProfileId, false, url);
-        setTabs((prev) => [...prev, created]);
-        setActiveTabId(created.id);
-        setActiveView('browser');
-        setHistory((h) => [
-          {
-            id: createId(),
-            url,
-            title: getDisplayHost(url),
-            visitedAt: Date.now(),
-            profileId: activeProfileId,
-          },
-          ...h.filter((entry) => entry.url !== url).slice(0, 199),
-        ]);
-      } else {
-        navigateActiveTab(url);
+  const getBlockReason = (url: string): string | null => {
+    const host = getHost(url);
+    if (!host) return null;
+    for (const rule of persisted.customBlockedDomains) {
+      if (host === rule || host.endsWith(`.${rule}`)) return `Custom rule (${rule})`;
+    }
+    for (const cat of persisted.blockerCategories) {
+      if (!cat.enabled) continue;
+      for (const sample of cat.sampleDomains) {
+        if (host === sample || host.endsWith(`.${sample}`)) return `${cat.label} filter`;
       }
-    },
-    [activeProfileId, navigateActiveTab],
-  );
-
-  const handleNewTab = (isIncognito = false) => {
-    const tab = createTab(activeProfileId, isIncognito);
-    setTabs((prev) => [...prev, tab]);
-    setActiveTabId(tab.id);
-    setActiveView('browser');
+    }
+    return null;
   };
 
-  const handleCloseTab = (id: string) => {
-    setTabs((prev) => {
-      if (prev.length === 1) {
-        const fresh = createTab(activeProfileId);
-        setActiveTabId(fresh.id);
-        return [fresh];
-      }
-      const next = prev.filter((t) => t.id !== id);
-      if (activeTabId === id) {
-        setActiveTabId(next[next.length - 1].id);
-      }
-      return next;
-    });
-  };
-
-  const handleBack = () => {
-    if (!activeTab || activeTab.historyIndex <= 0) return;
-    const nextIdx = activeTab.historyIndex - 1;
-    const nextUrl = activeTab.history[nextIdx];
+  const navigateTab = (tabId: string, rawInput: string) => {
+    const resolved = rawInput.trim()
+      ? resolveUserInputToUrl(rawInput, persisted.searchEngine)
+      : '';
     setTabs((prev) =>
-      prev.map((t) =>
-        t.id === activeTab.id
-          ? {
-              ...t,
-              historyIndex: nextIdx,
-              url: nextUrl,
-              title: nextUrl ? getDisplayHost(nextUrl) : 'New Tab',
-            }
-          : t,
-      ),
+      prev.map((tab) => {
+        if (tab.id !== tabId) return tab;
+        const nextHistory = tab.history.slice(0, tab.historyIndex + 1);
+        nextHistory.push(resolved);
+        return {
+          ...tab,
+          url: resolved,
+          title: resolved ? getHost(resolved) || resolved : tab.incognito ? 'Private Tab' : 'New Tab',
+          history: nextHistory,
+          historyIndex: nextHistory.length - 1,
+        };
+      })
     );
-    setActiveView('browser');
-  };
-
-  const handleForward = () => {
-    if (!activeTab || activeTab.historyIndex >= activeTab.history.length - 1) return;
-    const nextIdx = activeTab.historyIndex + 1;
-    const nextUrl = activeTab.history[nextIdx];
-    setTabs((prev) =>
-      prev.map((t) =>
-        t.id === activeTab.id
-          ? {
-              ...t,
-              historyIndex: nextIdx,
-              url: nextUrl,
-              title: nextUrl ? getDisplayHost(nextUrl) : 'New Tab',
-            }
-          : t,
-      ),
-    );
-    setActiveView('browser');
-  };
-
-  const handleAddressSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigateActiveTab(addressInput);
-  };
-
-  const isCurrentBookmarked = useMemo(
-    () => Boolean(activeTab?.url && bookmarks.some((b) => b.url === activeTab.url)),
-    [activeTab?.url, bookmarks],
-  );
-
-  const toggleCurrentBookmark = () => {
-    if (!activeTab?.url) return;
-    if (isCurrentBookmarked) {
-      setBookmarks((prev) => prev.filter((b) => b.url !== activeTab.url));
-    } else {
-      setBookmarks((prev) => [
-        {
-          id: createId(),
-          title: activeTab.title || getDisplayHost(activeTab.url),
-          url: activeTab.url,
-          addedAt: Date.now(),
-          folderId: null,
-        },
+    const targetTab = tabs.find((t) => t.id === tabId);
+    if (resolved && targetTab && !targetTab.incognito && !getBlockReason(resolved)) {
+      setPersisted((prev) => ({
         ...prev,
-      ]);
+        history: [
+          { id: crypto.randomUUID(), title: getHost(resolved) || resolved, url: resolved, visitedAt: Date.now() },
+          ...prev.history.slice(0, 199),
+        ],
+      }));
     }
   };
 
-  const blockedInfo = useMemo(() => {
-    if (!activeTab?.url) return { blocked: false, reason: '', domain: '' };
-    const info = checkBlockedUrl(activeTab.url, blockerCategories, customBlockedDomains);
-    if (info.blocked && tempAllowedDomains.has(info.domain)) {
-      return { blocked: false, reason: '', domain: info.domain };
-    }
-    return info;
-  }, [activeTab?.url, blockerCategories, customBlockedDomains, tempAllowedDomains]);
-
-  const handleSendToDownloads = (files: GrabbedFile[], startPaused: boolean) => {
-    const newItems: DownloadItem[] = files.map((f) => ({
-      id: createId(),
-      filename: f.filename || getFilenameFromUrl(f.url),
-      url: f.url,
-      category: classifyDownloadCategory(f.url),
-      status: startPaused ? 'PAUSED' : 'COMPLETE',
-      sizeBytes: f.sizeBytes,
-      progress: startPaused ? 0 : 100,
-      createdAt: Date.now(),
-      sourcePage: f.sourcePage,
-    }));
-    setDownloads((prev) => [...newItems, ...prev]);
-    setActiveView('downloads');
+  const queueDownloadUrl = (rawUrl: string, customName?: string) => {
+    const clean = rawUrl.trim();
+    if (!clean) return;
+    const normalized = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+    const filename = customName || extractFilename(normalized);
+    const category = inferCategoryFromUrl(filename || normalized);
+    const totalBytes = 12 * 1024 * 1024 + (filename.length % 15) * 4 * 1024 * 1024;
+    const entry: DownloadItem = {
+      id: crypto.randomUUID(),
+      filename,
+      url: normalized,
+      category,
+      status: 'active',
+      progress: 0,
+      totalBytes,
+      downloadedBytes: 0,
+      speedBps: 0,
+      addedAt: Date.now(),
+    };
+    setPersisted((prev) => ({ ...prev, downloads: [entry, ...prev.downloads] }));
+    setView('downloads');
   };
 
-  const handleAddManualDownload = (url: string) => {
-    setDownloads((prev) => [
-      {
-        id: createId(),
-        filename: getFilenameFromUrl(url),
-        url,
-        category: classifyDownloadCategory(url),
-        status: 'QUEUED',
-        sizeBytes: null,
+  const handleBatchGrab = (items: GrabbedItem[]) => {
+    const newEntries: DownloadItem[] = items.map((item) => {
+      const totalBytes = 8 * 1024 * 1024 + (item.filename.length % 10) * 3 * 1024 * 1024;
+      return {
+        id: crypto.randomUUID(),
+        filename: item.filename,
+        url: item.url,
+        category: inferCategoryFromUrl(item.filename),
+        status: 'active',
         progress: 0,
-        createdAt: Date.now(),
-      },
-      ...prev,
-    ]);
+        totalBytes,
+        downloadedBytes: 0,
+        speedBps: 0,
+        addedAt: Date.now(),
+      };
+    });
+    setPersisted((prev) => ({ ...prev, downloads: [...newEntries, ...prev.downloads] }));
+    setView('downloads');
   };
 
-  const handleClearAllData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setBookmarks(DEFAULT_BOOKMARKS);
-    setFolders(DEFAULT_BOOKMARK_FOLDERS);
-    setHistory([]);
-    setDownloads([]);
-    setHomeTiles(DEFAULT_HOME_TILES);
-    setBlockerCategories(DEFAULT_BLOCKER_CATEGORIES);
-    setCustomBlockedDomains([]);
-    setUserScripts(DEFAULT_USER_SCRIPTS);
-    setProfiles(DEFAULT_PROFILES);
-    setActiveProfileId('default');
-    setTempAllowedDomains(new Set());
+  const handleAddDownloadSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!downloadUrlInput.trim()) return;
+    queueDownloadUrl(downloadUrlInput.trim());
+    setDownloadUrlInput('');
+    setAddDownloadOpen(false);
   };
-
-  const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? profiles[0];
-  const enabledBlockerCount = blockerCategories.filter((c) => c.isEnabled).length + customBlockedDomains.length;
-  const activeDownloadsCount = downloads.filter((d) => d.status === 'QUEUED' || d.status === 'DOWNLOADING').length;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden" style={{ backgroundColor: 'var(--cb-background)' }}>
-      {/* Top Tab Strip */}
+    <div className="flex flex-col h-screen overflow-hidden" style={{ backgroundColor: 'var(--fg-bg)' }}>
+      {/* Top Bar Contract: Brand — Nav Links — Primary Action */}
       <header
-        className="flex shrink-0 items-center gap-2 border-b cb-border px-2 pt-2 pb-1.5 sm:px-3"
-        style={{ backgroundColor: 'var(--cb-surface)' }}
+        className="flex items-center justify-between gap-8 px-5 h-14 border-b border-slate-200 dark:border-slate-800 shrink-0"
+        style={{ backgroundColor: 'var(--fg-surface)' }}
       >
         <button
           type="button"
-          onClick={() => setActiveView('browser')}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1 cb-btn-ghost"
-          title="Clint Browser"
+          onClick={() => setView('browser')}
+          className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
         >
-          <ClintLogo size={22} />
-          <span className="hidden text-xs font-bold tracking-tight sm:inline">Clint</span>
+          <FluxGetLogo size={24} />
+          <span>FluxGet</span>
         </button>
 
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5">
-          {tabs.map((tab) => {
-            const active = activeView === 'browser' && tab.id === activeTab?.id;
-            const profile = profiles.find((p) => p.id === tab.profileId);
-            return (
-              <div
-                key={tab.id}
-                className={`group flex max-w-[180px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs transition ${
-                  active ? 'shadow-sm' : 'opacity-75 hover:opacity-100'
-                }`}
-                style={{
-                  backgroundColor: active ? 'var(--cb-card)' : 'transparent',
-                  border: active ? '1px solid var(--cb-border)' : '1px solid transparent',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTabId(tab.id);
-                    setActiveView('browser');
-                  }}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-                >
-                  {tab.isIncognito ? (
-                    <EyeOff size={12} className="shrink-0 cb-text-muted" />
-                  ) : (
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: profile?.color || 'var(--cb-primary)' }}
-                    />
-                  )}
-                  <span className="truncate font-medium">{tab.title || 'New Tab'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCloseTab(tab.id)}
-                  className="rounded p-0.5 cb-text-muted hover:text-red-500"
-                  aria-label="Close tab"
-                >
-                  <X size={11} />
-                </button>
-              </div>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => handleNewTab(false)}
-            title="New Tab"
-            className="shrink-0 rounded-xl p-1.5 cb-text-muted cb-btn-ghost"
-          >
-            <Plus size={15} />
-          </button>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveView('settings')}
-            className="hidden items-center gap-1.5 rounded-xl px-2 py-1 text-xs font-medium cb-btn-ghost sm:inline-flex"
-            title="Switch profile"
-          >
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: activeProfile?.color || 'var(--cb-primary)' }}
-            />
-            <span>{activeProfile?.name}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setThemeMode((m) => (m === 'dark' ? 'light' : 'dark'))}
-            className="rounded-xl p-1.5 cb-text-muted cb-btn-ghost"
-            title="Toggle Light / Dark theme"
-          >
-            {themeMode === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-        </div>
-      </header>
-
-      {/* Address Bar Toolbar */}
-      <div
-        className="flex shrink-0 items-center gap-1.5 border-b cb-border px-2 py-2 sm:gap-2 sm:px-3"
-        style={{ backgroundColor: 'var(--cb-card)' }}
-      >
-        <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={handleBack}
-            disabled={!activeTab || activeTab.historyIndex <= 0}
-            className="rounded-xl p-2 cb-btn-ghost disabled:opacity-35"
-            title="Back"
-          >
-            <ArrowLeft size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={handleForward}
-            disabled={!activeTab || activeTab.historyIndex >= activeTab.history.length - 1}
-            className="rounded-xl p-2 cb-btn-ghost disabled:opacity-35"
-            title="Forward"
-          >
-            <ArrowRight size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setReloadToken((n) => n + 1);
-              setActiveView('browser');
-            }}
-            className="rounded-xl p-2 cb-btn-ghost"
-            title="Reload"
-          >
-            <RotateCw size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateActiveTab('')}
-            className="rounded-xl p-2 cb-btn-ghost"
-            title="Home"
-          >
-            <Home size={16} />
-          </button>
-        </div>
-
-        <form onSubmit={handleAddressSubmit} className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl cb-input px-3 py-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveView('blocker')}
-            title="Quiver Guard & Website Blocker"
-            className="shrink-0"
-            style={{
-              color: blockedInfo.blocked
-                ? 'var(--cb-danger)'
-                : quiverGuardEnabled
-                  ? 'var(--cb-primary)'
-                  : 'var(--cb-text-muted)',
-            }}
-          >
-            {blockedInfo.blocked ? (
-              <ShieldAlert size={15} />
-            ) : quiverGuardEnabled ? (
-              <ShieldCheck size={15} />
-            ) : (
-              <Shield size={15} />
-            )}
-          </button>
-          <input
-            type="text"
-            value={addressInput}
-            onChange={(e) => setAddressInput(e.target.value)}
-            placeholder="Search or enter website address"
-            className="w-full min-w-0 bg-transparent text-sm outline-none"
-          />
-          {activeTab?.url && (
-            <button
-              type="button"
-              onClick={toggleCurrentBookmark}
-              title={isCurrentBookmarked ? 'Remove bookmark' : 'Bookmark this page'}
-              className="shrink-0"
-              style={{ color: isCurrentBookmarked ? 'var(--cb-primary)' : 'var(--cb-text-muted)' }}
-            >
-              <Star size={15} fill={isCurrentBookmarked ? 'currentColor' : 'none'} />
-            </button>
-          )}
-        </form>
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setTabDrawerOpen(true)}
-            className="inline-flex h-8 min-w-[32px] items-center justify-center rounded-xl border cb-border px-2 text-xs font-bold cb-btn-ghost"
-            title="Open tabs"
-          >
-            <Layers size={13} className="mr-1" />
-            {tabs.length}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleNewTab(true)}
-            className="hidden rounded-xl p-2 cb-text-muted cb-btn-ghost sm:inline-flex"
-            title="New Incognito Tab"
-          >
-            <EyeOff size={15} />
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Desktop Side Rail */}
-        <nav
-          className="hidden w-16 shrink-0 flex-col items-center gap-1 border-r cb-border py-3 md:flex"
-          style={{ backgroundColor: 'var(--cb-card-subtle)' }}
-        >
+        <nav className="flex items-center gap-5 overflow-x-auto">
           {NAV_ITEMS.map((item) => {
-            const active = activeView === item.view;
+            const active = view === item.key;
             return (
               <button
-                key={item.view}
+                key={item.key}
                 type="button"
-                onClick={() => {
-                  if (item.view === 'grabber' && activeTab?.url) {
-                    setGrabberInitialUrl(activeTab.url);
-                  }
-                  setActiveView(item.view);
-                }}
-                className={`flex w-13 flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-medium transition ${
-                  active ? '' : 'cb-text-muted cb-btn-ghost'
-                }`}
-                style={
+                onClick={() => setView(item.key)}
+                className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                   active
-                    ? { backgroundColor: 'var(--cb-surface)', color: 'var(--cb-primary)' }
-                    : undefined
-                }
-                title={item.label}
+                    ? 'text-slate-900 dark:text-slate-100 border-current'
+                    : 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+                style={active ? { borderBottomColor: 'var(--fg-primary)' } : undefined}
               >
-                {item.icon}
-                <span>{item.label}</span>
+                {item.label}
               </button>
             );
           })}
         </nav>
 
-        <main className="min-w-0 flex-1 overflow-hidden">
-          {activeView === 'browser' && activeTab && (
-            activeTab.url ? (
-              <BrowserViewport
-                tab={activeTab}
-                blockedInfo={blockedInfo}
-                reloadToken={reloadToken}
-                onChangeRenderMode={(mode: TabRenderMode) =>
-                  setTabs((prev) =>
-                    prev.map((t) => (t.id === activeTab.id ? { ...t, renderMode: mode } : t)),
-                  )
-                }
-                onNavigate={(url) => navigateActiveTab(url)}
-                onTitleUpdate={(title) =>
-                  setTabs((prev) =>
-                    prev.map((t) => (t.id === activeTab.id ? { ...t, title } : t)),
-                  )
-                }
-                onOpenGrabber={(url) => {
-                  setGrabberInitialUrl(url);
-                  setActiveView('grabber');
-                }}
-                onAllowDomainTemporarily={(domain) =>
-                  setTempAllowedDomains((prev) => new Set(prev).add(domain))
-                }
-              />
-            ) : (
-              <ClintHome
-                isIncognito={activeTab.isIncognito}
-                searchEngine={searchEngine}
-                onChangeSearchEngine={setSearchEngine}
-                onNavigate={(input) => navigateActiveTab(input)}
-                tiles={homeTiles}
-                onAddTile={(title, url) =>
-                  setHomeTiles((prev) => [...prev, { id: createId(), title, url }])
-                }
-                onRemoveTile={(id) =>
-                  setHomeTiles((prev) => prev.filter((t) => t.id !== id))
-                }
-                onOpenView={(view) => setActiveView(view)}
-                enabledBlockerCount={enabledBlockerCount}
-                activeDownloadsCount={activeDownloadsCount}
-                bookmarksCount={bookmarks.length}
-                quiverGuardEnabled={quiverGuardEnabled}
-              />
-            )
-          )}
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => setAddDownloadOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+            style={{ backgroundColor: 'var(--fg-primary)' }}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Download
+          </button>
+        </div>
+      </header>
 
-          {activeView === 'bookmarks' && (
-            <BookmarksView
-              bookmarks={bookmarks}
-              folders={folders}
-              onAddBookmark={(title, url, folderId) =>
-                setBookmarks((prev) => [
-                  { id: createId(), title, url, addedAt: Date.now(), folderId },
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto min-h-0">
+        {view === 'browser' && (
+          <BrowserView
+            tabs={tabs}
+            activeTabId={activeTabId}
+            searchEngine={persisted.searchEngine}
+            quickTiles={persisted.quickTiles}
+            bookmarks={persisted.bookmarks}
+            onSelectTab={setActiveTabId}
+            onNewTab={(incognito = false) => {
+              const t = makeTab(incognito, '');
+              setTabs((prev) => [...prev, t]);
+              setActiveTabId(t.id);
+            }}
+            onCloseTab={(id) => {
+              setTabs((prev) => {
+                if (prev.length <= 1) return prev;
+                const next = prev.filter((t) => t.id !== id);
+                if (activeTabId === id && next[0]) setActiveTabId(next[0].id);
+                return next;
+              });
+            }}
+            onNavigate={navigateTab}
+            onBack={(id) =>
+              setTabs((prev) =>
+                prev.map((t) => {
+                  if (t.id !== id || t.historyIndex <= 0) return t;
+                  const idx = t.historyIndex - 1;
+                  const url = t.history[idx];
+                  return { ...t, historyIndex: idx, url, title: url ? getHost(url) : 'New Tab' };
+                })
+              )
+            }
+            onForward={(id) =>
+              setTabs((prev) =>
+                prev.map((t) => {
+                  if (t.id !== id || t.historyIndex >= t.history.length - 1) return t;
+                  const idx = t.historyIndex + 1;
+                  const url = t.history[idx];
+                  return { ...t, historyIndex: idx, url, title: url ? getHost(url) : 'New Tab' };
+                })
+              )
+            }
+            onModeChange={(id, mode) =>
+              setTabs((prev) => prev.map((t) => (t.id === id ? { ...t, mode } : t)))
+            }
+            onSearchEngineChange={(searchEngine) =>
+              setPersisted((prev) => ({ ...prev, searchEngine }))
+            }
+            onAddQuickTile={(title, url) =>
+              setPersisted((prev) => ({
+                ...prev,
+                quickTiles: [...prev.quickTiles, { id: crypto.randomUUID(), title, url }],
+              }))
+            }
+            onRemoveQuickTile={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                quickTiles: prev.quickTiles.filter((t) => t.id !== id),
+              }))
+            }
+            onToggleBookmark={(title, url) =>
+              setPersisted((prev) => {
+                const exists = prev.bookmarks.some((b) => b.url === url);
+                if (exists) {
+                  return { ...prev, bookmarks: prev.bookmarks.filter((b) => b.url !== url) };
+                }
+                return {
                   ...prev,
-                ])
+                  bookmarks: [
+                    { id: crypto.randomUUID(), title, url, folder: 'General', createdAt: Date.now() },
+                    ...prev.bookmarks,
+                  ],
+                };
+              })
+            }
+            onSendToGrabber={(url) => {
+              setGrabberUrl(url);
+              setView('grabber');
+            }}
+            onOpenDownload={(url) => {
+              setDownloadUrlInput(url);
+              setAddDownloadOpen(true);
+            }}
+            getBlockReason={getBlockReason}
+          />
+        )}
+
+        {view === 'downloads' && (
+          <DownloadsView
+            items={persisted.downloads}
+            speedLimitMbps={speedLimitMbps}
+            onSpeedLimitChange={setSpeedLimitMbps}
+            onTogglePause={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                downloads: prev.downloads.map((item) =>
+                  item.id === id
+                    ? { ...item, status: item.status === 'active' ? 'paused' : 'active', speedBps: 0 }
+                    : item
+                ),
+              }))
+            }
+            onRetry={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                downloads: prev.downloads.map((item) =>
+                  item.id === id ? { ...item, status: 'active', progress: 0, downloadedBytes: 0 } : item
+                ),
+              }))
+            }
+            onRemove={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                downloads: prev.downloads.filter((item) => item.id !== id),
+              }))
+            }
+            onClearCompleted={() =>
+              setPersisted((prev) => ({
+                ...prev,
+                downloads: prev.downloads.filter((item) => item.status !== 'completed'),
+              }))
+            }
+            onOpenAddModal={() => setAddDownloadOpen(true)}
+          />
+        )}
+
+        {view === 'grabber' && (
+          <GrabberView initialUrl={grabberUrl} onQueueBatch={handleBatchGrab} />
+        )}
+
+        {view === 'library' && (
+          <LibraryView
+            bookmarks={persisted.bookmarks}
+            history={persisted.history}
+            onOpenUrl={(url) => {
+              const id = activeTabId || tabs[0]?.id;
+              if (id) {
+                navigateTab(id, url);
+                setView('browser');
               }
-              onDeleteBookmark={(id) =>
-                setBookmarks((prev) => prev.filter((b) => b.id !== id))
-              }
-              onAddFolder={(name) =>
-                setFolders((prev) => [...prev, { id: createId(), name }])
-              }
-              onDeleteFolder={(id) => {
-                setFolders((prev) => prev.filter((f) => f.id !== id));
-                setBookmarks((prev) =>
-                  prev.map((b) => (b.folderId === id ? { ...b, folderId: null } : b)),
-                );
-              }}
-              onOpenUrl={openUrl}
+            }}
+            onAddBookmark={(title, url, folder) =>
+              setPersisted((prev) => ({
+                ...prev,
+                bookmarks: [
+                  { id: crypto.randomUUID(), title, url, folder, createdAt: Date.now() },
+                  ...prev.bookmarks,
+                ],
+              }))
+            }
+            onRemoveBookmark={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                bookmarks: prev.bookmarks.filter((b) => b.id !== id),
+              }))
+            }
+            onClearHistory={() => setPersisted((prev) => ({ ...prev, history: [] }))}
+            onRemoveHistoryItem={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                history: prev.history.filter((h) => h.id !== id),
+              }))
+            }
+          />
+        )}
+
+        {view === 'settings' && (
+          <SettingsView
+            darkMode={persisted.darkMode}
+            accent={persisted.accent}
+            blockerCategories={persisted.blockerCategories}
+            customBlockedDomains={persisted.customBlockedDomains}
+            scripts={persisted.scripts}
+            profiles={persisted.profiles}
+            activeProfileId={persisted.activeProfileId}
+            onToggleDarkMode={() => setPersisted((prev) => ({ ...prev, darkMode: !prev.darkMode }))}
+            onSelectAccent={(accent) => setPersisted((prev) => ({ ...prev, accent }))}
+            onToggleBlockerCategory={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                blockerCategories: prev.blockerCategories.map((c) =>
+                  c.id === id ? { ...c, enabled: !c.enabled } : c
+                ),
+              }))
+            }
+            onAddBlockedDomain={(domain) =>
+              setPersisted((prev) => ({
+                ...prev,
+                customBlockedDomains: prev.customBlockedDomains.includes(domain)
+                  ? prev.customBlockedDomains
+                  : [...prev.customBlockedDomains, domain],
+              }))
+            }
+            onRemoveBlockedDomain={(domain) =>
+              setPersisted((prev) => ({
+                ...prev,
+                customBlockedDomains: prev.customBlockedDomains.filter((d) => d !== domain),
+              }))
+            }
+            onAddScript={(script) =>
+              setPersisted((prev) => ({
+                ...prev,
+                scripts: [{ ...script, id: crypto.randomUUID() }, ...prev.scripts],
+              }))
+            }
+            onToggleScript={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                scripts: prev.scripts.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)),
+              }))
+            }
+            onRemoveScript={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                scripts: prev.scripts.filter((s) => s.id !== id),
+              }))
+            }
+            onAddProfile={(name) =>
+              setPersisted((prev) => {
+                const colors = ['#4F46E5', '#0D9488', '#D97706', '#DC2626', '#7C3AED'];
+                const next: BrowserProfile = {
+                  id: crypto.randomUUID(),
+                  name,
+                  color: colors[prev.profiles.length % colors.length],
+                };
+                return { ...prev, profiles: [...prev.profiles, next], activeProfileId: next.id };
+              })
+            }
+            onSelectProfile={(activeProfileId) => setPersisted((prev) => ({ ...prev, activeProfileId }))}
+            onRemoveProfile={(id) =>
+              setPersisted((prev) => {
+                if (prev.profiles.length <= 1) return prev;
+                const next = prev.profiles.filter((p) => p.id !== id);
+                return {
+                  ...prev,
+                  profiles: next,
+                  activeProfileId: prev.activeProfileId === id ? next[0].id : prev.activeProfileId,
+                };
+              })
+            }
+          />
+        )}
+      </main>
+
+      {/* Add Download Modal */}
+      {addDownloadOpen && (
+        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleAddDownloadSubmit}
+            className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] p-6"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Add Download
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAddDownloadOpen(false)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              File URL
+            </label>
+            <input
+              type="text"
+              autoFocus
+              value={downloadUrlInput}
+              onChange={(e) => setDownloadUrlInput(e.target.value)}
+              placeholder="https://example.com/archive.zip"
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100"
             />
-          )}
-
-          {activeView === 'history' && (
-            <HistoryView
-              history={history}
-              onOpenUrl={openUrl}
-              onDeleteItem={(id) => setHistory((prev) => prev.filter((h) => h.id !== id))}
-              onClearAll={() => setHistory([])}
-            />
-          )}
-
-          {activeView === 'downloads' && (
-            <DownloadsView
-              downloads={downloads}
-              speedLimitKbps={speedLimitKbps}
-              onChangeSpeedLimit={setSpeedLimitKbps}
-              onAddManualDownload={handleAddManualDownload}
-              onTogglePause={(id) =>
-                setDownloads((prev) =>
-                  prev.map((d) =>
-                    d.id === id
-                      ? { ...d, status: d.status === 'PAUSED' ? 'QUEUED' : 'PAUSED' }
-                      : d,
-                  ),
-                )
-              }
-              onRemoveDownload={(id) =>
-                setDownloads((prev) => prev.filter((d) => d.id !== id))
-              }
-              onClearCompleted={() =>
-                setDownloads((prev) => prev.filter((d) => d.status !== 'COMPLETE'))
-              }
-            />
-          )}
-
-          {activeView === 'grabber' && (
-            <GrabberView
-              initialUrl={grabberInitialUrl || activeTab?.url || ''}
-              onSendToDownloads={handleSendToDownloads}
-            />
-          )}
-
-          {activeView === 'blocker' && (
-            <BlockerView
-              quiverGuardEnabled={quiverGuardEnabled}
-              onToggleQuiverGuard={() => setQuiverGuardEnabled((v) => !v)}
-              categories={blockerCategories}
-              onToggleCategory={(id: BlockerCategoryId) =>
-                setBlockerCategories((prev) =>
-                  prev.map((c) => (c.id === id ? { ...c, isEnabled: !c.isEnabled } : c)),
-                )
-              }
-              customBlockedDomains={customBlockedDomains}
-              onAddCustomDomain={(domain) =>
-                setCustomBlockedDomains((prev) =>
-                  prev.includes(domain) ? prev : [...prev, domain],
-                )
-              }
-              onRemoveCustomDomain={(domain) =>
-                setCustomBlockedDomains((prev) => prev.filter((d) => d !== domain))
-              }
-            />
-          )}
-
-          {activeView === 'scripts' && (
-            <UserScriptsView
-              scripts={userScripts}
-              onSaveScript={(script, existingId) => {
-                if (existingId) {
-                  setUserScripts((prev) =>
-                    prev.map((s) =>
-                      s.id === existingId ? { ...s, ...script, updatedAt: Date.now() } : s,
-                    ),
-                  );
-                } else {
-                  setUserScripts((prev) => [
-                    { ...script, id: createId(), updatedAt: Date.now() },
-                    ...prev,
-                  ]);
-                }
-              }}
-              onToggleScript={(id) =>
-                setUserScripts((prev) =>
-                  prev.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)),
-                )
-              }
-              onDeleteScript={(id) =>
-                setUserScripts((prev) => prev.filter((s) => s.id !== id))
-              }
-            />
-          )}
-
-          {activeView === 'settings' && (
-            <SettingsView
-              themeMode={themeMode}
-              onChangeThemeMode={setThemeMode}
-              accentKey={accentKey}
-              onChangeAccentKey={setAccentKey}
-              surfaceIntensity={surfaceIntensity}
-              onChangeSurfaceIntensity={setSurfaceIntensity}
-              searchEngine={searchEngine}
-              onChangeSearchEngine={setSearchEngine}
-              profiles={profiles}
-              activeProfileId={activeProfileId}
-              onSelectProfile={setActiveProfileId}
-              onCreateProfile={(name, color) => {
-                const p: BrowserProfile = { id: createId(), name, color };
-                setProfiles((prev) => [...prev, p]);
-                setActiveProfileId(p.id);
-              }}
-              onDeleteProfile={(id) => {
-                if (profiles.length <= 1) return;
-                setProfiles((prev) => {
-                  const next = prev.filter((p) => p.id !== id);
-                  if (activeProfileId === id) setActiveProfileId(next[0].id);
-                  return next;
-                });
-              }}
-              onClearAllData={handleClearAllData}
-            />
-          )}
-        </main>
-      </div>
-
-      {/* Mobile Bottom Navigation */}
-      <nav
-        className="flex shrink-0 items-center justify-around border-t cb-border px-1 py-1.5 md:hidden"
-        style={{ backgroundColor: 'var(--cb-card)' }}
-      >
-        {NAV_ITEMS.slice(0, 6).map((item) => {
-          const active = activeView === item.view;
-          return (
-            <button
-              key={item.view}
-              type="button"
-              onClick={() => setActiveView(item.view)}
-              className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium"
-              style={{ color: active ? 'var(--cb-primary)' : 'var(--cb-text-muted)' }}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setActiveView('settings')}
-          className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium"
-          style={{ color: activeView === 'settings' ? 'var(--cb-primary)' : 'var(--cb-text-muted)' }}
-        >
-          <Settings size={16} />
-          <span>More</span>
-        </button>
-      </nav>
-
-      <TabDrawer
-        open={tabDrawerOpen}
-        onClose={() => setTabDrawerOpen(false)}
-        tabs={tabs}
-        activeTabId={activeTab?.id ?? ''}
-        profiles={profiles}
-        onSelectTab={(id) => {
-          setActiveTabId(id);
-          setActiveView('browser');
-        }}
-        onCloseTab={handleCloseTab}
-        onTogglePin={(id) =>
-          setTabs((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, isPinned: !t.isPinned } : t)),
-          )
-        }
-        onNewTab={handleNewTab}
-      />
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAddDownloadOpen(false)}
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 text-xs font-semibold text-white rounded-lg"
+                style={{ backgroundColor: 'var(--fg-primary)' }}
+              >
+                Start Download
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

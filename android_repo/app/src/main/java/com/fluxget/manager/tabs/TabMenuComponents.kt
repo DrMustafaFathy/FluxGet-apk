@@ -38,13 +38,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.MoreVert
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import androidx.compose.material3.Card
 import androidx.compose.material3.Button
@@ -191,7 +190,7 @@ internal fun TabMenuCard(
                         Image(favicon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(16.dp))
                     } else {
                         Icon(
-                            if (preview.isIncognito) Icons.Outlined.VisibilityOff else Icons.Rounded.Public,
+                            if (preview.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
                             contentDescription = null,
                             tint = if (preview.isIncognito) IncognitoAccent else onCardSecondary,
                             modifier = Modifier.size(16.dp)
@@ -265,7 +264,7 @@ internal fun TabMenuCard(
                     )
                 } else {
                     Icon(
-                        if (preview.isIncognito) Icons.Outlined.VisibilityOff else Icons.Rounded.Public,
+                        if (preview.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
                         contentDescription = null,
                         tint = onCardSecondary,
                         modifier = Modifier.size(36.dp).align(Alignment.Center)
@@ -305,7 +304,7 @@ internal fun TabMenuCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Outlined.VisibilityOff,
+                            Icons.Rounded.VisibilityOff,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(13.dp)
@@ -405,7 +404,7 @@ internal fun TabMenuListRow(
                 Image(favicon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(20.dp))
             } else {
                 Icon(
-                    if (preview.isIncognito) Icons.Outlined.VisibilityOff else Icons.Rounded.Public,
+                    if (preview.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
                     contentDescription = null,
                     tint = if (preview.isIncognito) IncognitoAccent else onRowSecondary,
                     modifier = Modifier.size(18.dp)
@@ -505,7 +504,7 @@ private fun TabPinMenuButton(
             onDismissRequest = { expanded = false }
         ) {
             ListMenuItem(
-                if (pinned) Icons.Outlined.PushPin else Icons.Rounded.PushPin,
+                if (pinned) Icons.Rounded.PushPin else Icons.Rounded.PushPin,
                 stringResource(if (pinned) R.string.tab_menu_unpin_tab else R.string.tab_menu_pin_tab),
                 checked = false
             ) {
@@ -627,7 +626,7 @@ internal fun TabMenuSectionHeader(isIncognitoSection: Boolean, modifier: Modifie
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            if (isIncognitoSection) Icons.Outlined.VisibilityOff else Icons.Rounded.Public,
+            if (isIncognitoSection) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
             contentDescription = null,
             tint = if (isIncognitoSection) IncognitoAccent else colors.secondaryText,
             modifier = Modifier.size(14.dp)

@@ -191,7 +191,8 @@ fun ShortcutSettingsScreen(
                             SettingsRow(
                                 icon = Icons.AutoMirrored.Rounded.OpenInNew,
                                 title = stringResource(R.string.frameless_shortcut_title),
-                                summary = stringResource(R.string.frameless_shortcut_summary),
+                                summary = "",
+                                infoDescription = stringResource(R.string.frameless_shortcut_summary),
                                 colors = colors,
                                 onClick = { state.frameless = !state.frameless },
                                 trailing = { FluxGetSwitch(checked = state.frameless) }
@@ -201,7 +202,8 @@ fun ShortcutSettingsScreen(
                                     SettingsRow(
                                         icon = Icons.Rounded.Layers,
                                         title = stringResource(R.string.shortcut_separate_app_title),
-                                        summary = stringResource(R.string.shortcut_separate_app_summary),
+                                        summary = "",
+                                        infoDescription = stringResource(R.string.shortcut_separate_app_summary),
                                         colors = colors,
                                         onClick = { state.separateApp = !state.separateApp },
                                         trailing = { FluxGetSwitch(checked = state.separateApp) }
@@ -209,7 +211,8 @@ fun ShortcutSettingsScreen(
                                     SettingsRow(
                                         icon = Icons.Rounded.Link,
                                         title = stringResource(R.string.shortcut_link_scope_title),
-                                        summary = stringResource(R.string.shortcut_link_scope_summary),
+                                        summary = "",
+                                        infoDescription = stringResource(R.string.shortcut_link_scope_summary),
                                         colors = colors,
                                         onClick = { state.linkScope = !state.linkScope },
                                         trailing = { FluxGetSwitch(checked = state.linkScope) }

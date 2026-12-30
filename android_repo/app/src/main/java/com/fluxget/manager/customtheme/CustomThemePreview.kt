@@ -28,31 +28,31 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.Contrast
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -205,7 +205,7 @@ private fun ErrorScreenMock(palette: CustomPalette) {
             Modifier.fillMaxWidth().background(colors.colorErrorContainer).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.Warning, null, tint = colors.colorError, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.Warning, null, tint = colors.colorError, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(R.string.custom_theme_preview_error_banner),
                 color = colors.colorOnErrorContainer,
@@ -255,7 +255,7 @@ private fun MockErrorField() {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(Icons.Filled.Warning, null, tint = colors.colorError, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.Warning, null, tint = colors.colorError, modifier = Modifier.size(20.dp))
         }
         Text(
             stringResource(R.string.shortcut_manager_url_invalid),
@@ -275,7 +275,7 @@ private fun MockSslCard() {
                 Modifier.padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Filled.Warning, null, tint = colors.colorError, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Warning, null, tint = colors.colorError, modifier = Modifier.size(22.dp))
                 Text(
                     stringResource(R.string.ssl_warning_title),
                     color = colors.onSurface,
@@ -334,7 +334,7 @@ private fun MockDeleteRow() {
             Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.Delete, null, tint = colors.colorError, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Delete, null, tint = colors.colorError, modifier = Modifier.size(22.dp))
             Text(
                 stringResource(R.string.action_delete),
                 color = colors.colorError,
@@ -405,11 +405,11 @@ private fun MockStatusStrip(bar: Color) {
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
-        Icon(Icons.Filled.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(13.dp))
+        Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(13.dp))
         Spacer(Modifier.width(4.dp))
-        Icon(Icons.Filled.Wifi, null, tint = ink, modifier = Modifier.size(13.dp))
+        Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(13.dp))
         Spacer(Modifier.width(4.dp))
-        Icon(Icons.Filled.BatteryFull, null, tint = ink, modifier = Modifier.size(13.dp))
+        Icon(Icons.Rounded.BatteryFull, null, tint = ink, modifier = Modifier.size(13.dp))
     }
 }
 
@@ -459,7 +459,7 @@ private fun MockAddressBarRow() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.padding(end = 6.dp).size(40.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Home, null, tint = colors.iconTint, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Home, null, tint = colors.iconTint, modifier = Modifier.size(22.dp))
         }
         Surface(
             color = colors.addressBarColor,
@@ -467,7 +467,7 @@ private fun MockAddressBarRow() {
             modifier = Modifier.weight(1f).height(48.dp)
         ) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Search, null, tint = colors.iconTint, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Search, null, tint = colors.iconTint, modifier = Modifier.size(20.dp))
                 Text(
                     hint,
                     color = colors.secondaryText,
@@ -488,7 +488,7 @@ private fun MockAddressBarRow() {
             Text("1", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
         Box(Modifier.padding(start = 4.dp).size(40.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.MoreVert, null, tint = colors.iconTint)
+            Icon(Icons.Rounded.MoreVert, null, tint = colors.iconTint)
         }
     }
 }
@@ -585,7 +585,7 @@ private fun MockSearchPill() {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 18.dp, end = 6.dp)
         ) {
-            Icon(Icons.Filled.Search, null, tint = colors.primary, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Search, null, tint = colors.primary, modifier = Modifier.size(22.dp))
             Text(
                 hint,
                 color = colors.secondaryText,
@@ -595,7 +595,7 @@ private fun MockSearchPill() {
                 modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)
             )
             IconButton(onClick = {}) {
-                Icon(Icons.Filled.Mic, null, tint = colors.iconTint)
+                Icon(Icons.Rounded.Mic, null, tint = colors.iconTint)
             }
         }
     }
@@ -605,10 +605,10 @@ private fun MockSearchPill() {
 private fun MockQuickActions() {
     val colors = LocalFluxGetColors.current
     val actions = listOf(
-        Icons.Filled.Bookmark to R.string.menu_bookmarks,
-        Icons.Filled.History to R.string.menu_history,
-        Icons.Filled.Download to R.string.menu_downloads,
-        Icons.Filled.VisibilityOff to R.string.incognito
+        Icons.Rounded.Bookmark to R.string.menu_bookmarks,
+        Icons.Rounded.History to R.string.menu_history,
+        Icons.Rounded.Download to R.string.menu_downloads,
+        Icons.Rounded.VisibilityOff to R.string.incognito
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         actions.forEach { (icon, labelRes) ->
@@ -664,7 +664,7 @@ private fun MockEmptyFavorites() {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)
         ) {
-            Icon(Icons.Filled.Bookmark, null, tint = colors.primary, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Bookmark, null, tint = colors.primary, modifier = Modifier.size(24.dp))
             Text(
                 stringResource(R.string.home_favorites_empty),
                 color = colors.secondaryText,
@@ -759,11 +759,11 @@ private fun MockMenu() {
                 .height(52.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MockMenuNavIcon(Icons.AutoMirrored.Filled.ArrowBack, true)
-            MockMenuNavIcon(Icons.AutoMirrored.Filled.ArrowForward, false)
-            MockMenuNavIcon(Icons.Filled.Home, true)
-            MockMenuNavIcon(Icons.Filled.Refresh, true)
-            MockMenuNavIcon(Icons.Filled.BookmarkBorder, true)
+            MockMenuNavIcon(Icons.AutoMirrored.Rounded.ArrowBack, true)
+            MockMenuNavIcon(Icons.AutoMirrored.Rounded.ArrowForward, false)
+            MockMenuNavIcon(Icons.Rounded.Home, true)
+            MockMenuNavIcon(Icons.Rounded.Refresh, true)
+            MockMenuNavIcon(Icons.Rounded.BookmarkBorder, true)
         }
         MockMenuDivider()
         MockMenuItem(CustomizableMenuItem.NEW_TAB.icon(), stringResource(CustomizableMenuItem.NEW_TAB.titleRes()), false)
@@ -780,7 +780,7 @@ private fun MockMenu() {
             true
         )
         MockMenuDivider()
-        MockMenuItem(Icons.Filled.Settings, stringResource(R.string.settings), false)
+        MockMenuItem(Icons.Rounded.Settings, stringResource(R.string.settings), false)
     }
 }
 
@@ -826,7 +826,7 @@ private fun MockMenuItem(icon: ImageVector, label: String, checked: Boolean) {
             modifier = Modifier.weight(1f).padding(start = 14.dp)
         )
         if (checked) {
-            Icon(Icons.Filled.Check, null, tint = colors.popupCheck, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Check, null, tint = colors.popupCheck, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -843,7 +843,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.onSurface)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = colors.onSurface)
                     }
                     Text(
                         stringResource(R.string.settings),
@@ -857,7 +857,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
             Column(Modifier.weight(1f).fillMaxWidth().clipToBounds().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
                 SettingsSection(colors.cardBackground) {
                     SettingsRow(
-                        icon = Icons.Filled.Palette,
+                        icon = Icons.Rounded.Palette,
                         title = stringResource(R.string.pref_accent_color_title),
                         summary = stringResource(R.string.accent_material_you),
                         colors = colors,
@@ -865,7 +865,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                     )
                     MockRowDivider()
                     SettingsRow(
-                        icon = Icons.Filled.ColorLens,
+                        icon = Icons.Rounded.ColorLens,
                         title = stringResource(R.string.custom_themes_title),
                         summary = stringResource(R.string.custom_themes_row_summary),
                         colors = colors,
@@ -873,7 +873,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                     )
                     MockRowDivider()
                     SettingsRow(
-                        icon = Icons.Filled.Contrast,
+                        icon = Icons.Rounded.Contrast,
                         title = stringResource(R.string.custom_color_picker_title),
                         summary = stringResource(R.string.custom_color_picker_summary),
                         colors = colors,
@@ -883,7 +883,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                 }
                 SettingsSection(colors.cardBackground) {
                     SettingsRow(
-                        icon = Icons.Filled.Code,
+                        icon = Icons.Rounded.Code,
                         title = stringResource(R.string.custom_js_dialogs_title),
                         summary = stringResource(R.string.custom_js_dialogs_summary),
                         colors = colors,
@@ -892,7 +892,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                     )
                     MockRowDivider()
                     SettingsRow(
-                        icon = Icons.Filled.Security,
+                        icon = Icons.Rounded.Security,
                         title = stringResource(R.string.custom_ssl_warnings_title),
                         summary = stringResource(R.string.custom_ssl_warnings_summary),
                         colors = colors,
@@ -901,7 +901,7 @@ private fun SettingsScreenMock(palette: CustomPalette, showDialog: Boolean) {
                     )
                     MockRowDivider()
                     SettingsRow(
-                        icon = Icons.Filled.VpnKey,
+                        icon = Icons.Rounded.VpnKey,
                         title = stringResource(R.string.custom_http_auth_title),
                         summary = stringResource(R.string.custom_http_auth_summary),
                         colors = colors,

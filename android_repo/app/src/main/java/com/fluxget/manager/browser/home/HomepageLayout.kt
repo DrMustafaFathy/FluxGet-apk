@@ -3,7 +3,7 @@ package com.fluxget.manager.browser.home
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Download
@@ -266,7 +266,7 @@ fun homepageActionIcon(key: String): ImageVector = when (key) {
     HOMEPAGE_ACTION_DOWNLOADS -> Icons.Rounded.Download
     HOMEPAGE_ACTION_SETTINGS -> Icons.Rounded.Settings
     HOMEPAGE_ACTION_PROFILES -> Icons.Rounded.AccountCircle
-    else -> Icons.Outlined.VisibilityOff
+    else -> Icons.Rounded.VisibilityOff
 }
 
 fun homepageActionLabel(key: String): Int = when (key) {

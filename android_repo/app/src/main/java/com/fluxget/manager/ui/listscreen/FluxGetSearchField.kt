@@ -1,6 +1,6 @@
 package com.fluxget.manager.ui.listscreen
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -64,7 +64,7 @@ fun RowScope.FluxGetSearchField(
     )
     IconButton(onClick = onClose) {
         Icon(
-            Icons.Filled.Close,
+            Icons.Rounded.Close,
             contentDescription = stringResource(R.string.action_close_search),
             tint = colors.iconTint
         )

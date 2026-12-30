@@ -22,14 +22,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tab
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -97,7 +97,7 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                         .background(colors.surfaceVariant)
                         .padding(horizontal = 10.dp)
                 ) {
-                    Icon(Icons.Outlined.Lock, null, tint = primary, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Lock, null, tint = primary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(8.dp))
                     SkeletonLine(0.7f, line, shimmer.value)
                 }
@@ -107,7 +107,7 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                         .size(22.dp)
                         .border(2.dp, colors.secondaryText, RoundedCornerShape(6.dp))
                 )
-                Icon(Icons.Outlined.MoreVert, null, tint = colors.secondaryText, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.MoreVert, null, tint = colors.secondaryText, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.height(6.dp))
             Box(
@@ -157,8 +157,8 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
-                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = colors.secondaryText.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = colors.secondaryText.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -166,10 +166,10 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                         .clip(CircleShape)
                         .background(primary)
                 ) {
-                    Icon(Icons.Outlined.Home, null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Home, null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
                 }
-                Icon(Icons.Outlined.Tab, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
-                Icon(Icons.Outlined.Settings, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Tab, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Settings, null, tint = colors.secondaryText, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -184,7 +184,7 @@ internal fun LayoutPreviewHero(addressBarPosition: String, menuStyle: String, hi
     val springSpec = spring<Float>(dampingRatio = 0.72f, stiffness = 260f)
     val topVisible by animateFloatAsState(if (addressBarPosition != "bottom") 1f else 0f, springSpec, label = "layout_top")
     val bottomAddress by animateFloatAsState(if (addressBarPosition == "bottom") 1f else 0f, springSpec, label = "layout_bottom")
-    val bottomNav by animateFloatAsState(if (addressBarPosition == "split") 1f else 0f, springSpec, label = "layout_nav")
+    val bottomNav by animateFloatAsState(if (addressBarPosition == "split" || addressBarPosition == "floating") 1f else 0f, springSpec, label = "layout_nav")
     val hideFactor by animateFloatAsState(if (hideOnScroll) 1f else 0f, tween(420), label = "layout_hide")
     val sheet by animateFloatAsState(if (menuStyle == "bottom_sheet") 1f else 0f, tween(360), label = "layout_sheet")
     val background = colors.background
@@ -370,7 +370,7 @@ internal fun SearchHero(engineName: String, engineUrl: String, modifier: Modifie
                     .border(2.dp, primary, CircleShape)
                     .padding(start = 16.dp, end = 8.dp)
             ) {
-                Icon(Icons.Outlined.Search, null, tint = primary, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Search, null, tint = primary, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -431,7 +431,7 @@ internal fun SearchHero(engineName: String, engineUrl: String, modifier: Modifie
                                 translationX = (1f - v) * 24.dp.toPx()
                             }
                     ) {
-                        Icon(Icons.Outlined.Search, null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Search, null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(12.dp))
                         Box(
                             Modifier

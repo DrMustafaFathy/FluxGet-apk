@@ -8,9 +8,9 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ChromeReaderMode
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Block
@@ -118,7 +118,7 @@ fun MenuNavSlot.icon(): ImageVector = when (this) {
     MenuNavSlot.FORWARD -> Icons.AutoMirrored.Rounded.ArrowForward
     MenuNavSlot.HOME -> Icons.Rounded.Home
     MenuNavSlot.RELOAD -> Icons.Rounded.Refresh
-    MenuNavSlot.BOOKMARK -> Icons.Outlined.BookmarkBorder
+    MenuNavSlot.BOOKMARK -> Icons.Rounded.BookmarkBorder
     MenuNavSlot.SHARE -> Icons.Rounded.Share
     MenuNavSlot.NEW_TAB -> Icons.Rounded.Add
 }
@@ -149,7 +149,7 @@ data class BrowserMenuLayout(
 
 fun CustomizableMenuItem.icon(): ImageVector = when (this) {
     CustomizableMenuItem.NEW_TAB -> Icons.Rounded.Add
-    CustomizableMenuItem.NEW_INCOGNITO_TAB -> Icons.Outlined.VisibilityOff
+    CustomizableMenuItem.NEW_INCOGNITO_TAB -> Icons.Rounded.VisibilityOff
     CustomizableMenuItem.NEW_PROFILE_TAB -> Icons.Rounded.AccountCircle
     CustomizableMenuItem.SHARE -> Icons.Rounded.Share
     CustomizableMenuItem.OPEN_IN_APP -> Icons.AutoMirrored.Rounded.OpenInNew
@@ -160,9 +160,9 @@ fun CustomizableMenuItem.icon(): ImageVector = when (this) {
     CustomizableMenuItem.MEDIA_CAPTURE -> Icons.Rounded.VideoLibrary
     CustomizableMenuItem.GRABBER -> Icons.Rounded.TravelExplore
     CustomizableMenuItem.USER_SCRIPTS -> Icons.Rounded.Code
-    CustomizableMenuItem.WEBSITE_BLOCKER -> Icons.Outlined.Shield
+    CustomizableMenuItem.WEBSITE_BLOCKER -> Icons.Rounded.Shield
     CustomizableMenuItem.AD_BLOCKER -> Icons.Rounded.Block
-    CustomizableMenuItem.BOOKMARKS -> Icons.Outlined.BookmarkBorder
+    CustomizableMenuItem.BOOKMARKS -> Icons.Rounded.BookmarkBorder
     CustomizableMenuItem.HISTORY -> Icons.Rounded.History
     CustomizableMenuItem.READER_MODE -> Icons.AutoMirrored.Rounded.ChromeReaderMode
     CustomizableMenuItem.FIND_IN_PAGE -> Icons.Rounded.FindInPage

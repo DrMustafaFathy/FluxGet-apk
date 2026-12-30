@@ -1,5 +1,7 @@
 package com.fluxget.manager.downloads
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -45,17 +47,23 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Deselect
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import kotlin.math.abs
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -89,6 +97,8 @@ import android.content.Context
 import android.widget.Toast
 import com.fluxget.manager.R
 import com.fluxget.manager.downloads.torrent.TorrentFilesDialog
+import com.fluxget.manager.downloads.torrent.TorrentLinkParser
+import com.fluxget.manager.downloads.torrent.TorrentPreviewRequest
 import com.fluxget.manager.ui.FluxGlassActionItem
 import com.fluxget.manager.ui.FluxGlassActionOverlay
 import com.fluxget.manager.ui.FluxGlassMeshBackground
@@ -108,8 +118,6 @@ import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.ui.theme.tabular
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -224,8 +232,59 @@ fun DownloadsScreen(
         }
     }
 
-    val bottomMode = if (state.isInSelectionMode) BottomBarMode.SELECTION else BottomBarMode.DOCK
     var quickAddOpen by remember { mutableStateOf(false) }
+    var dockVisibleByScroll by remember { mutableStateOf(true) }
+    val activeGridState = if (state.section == DownloadsSection.QUEUE) queueGridState else libraryGridState
+
+    LaunchedEffect(state.section, state.isInSelectionMode, quickAddOpen) {
+        dockVisibleByScroll = true
+    }
+    LaunchedEffect(activeGridState.canScrollBackward) {
+        if (!activeGridState.canScrollBackward) dockVisibleByScroll = true
+    }
+
+    val dockScrollConnection = remember(state.section, queueGridState, libraryGridState) {
+        object : NestedScrollConnection {
+            private var downAccumulated = 0f
+            private var upAccumulated = 0f
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.UserInput) return Offset.Zero
+                if (abs(available.y) <= abs(available.x)) return Offset.Zero
+                val currentGrid = if (state.section == DownloadsSection.QUEUE) queueGridState else libraryGridState
+                if (available.y < 0f && currentGrid.canScrollForward) {
+                    upAccumulated = 0f
+                    downAccumulated += -available.y
+                    if (downAccumulated > 24f && dockVisibleByScroll) {
+                        dockVisibleByScroll = false
+                    }
+                } else if (available.y > 0f) {
+                    downAccumulated = 0f
+                    upAccumulated += available.y
+                    if (upAccumulated > 6f && !dockVisibleByScroll) {
+                        dockVisibleByScroll = true
+                    }
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    val bottomMode = when {
+        state.isInSelectionMode -> BottomBarMode.SELECTION
+        dockVisibleByScroll || quickAddOpen -> BottomBarMode.DOCK
+        else -> BottomBarMode.HIDDEN
+    }
+
+    val torrentFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            state.torrentPreviewRequest = TorrentPreviewRequest(
+                sourceUri = uri.toString(),
+                contentUri = uri.toString()
+            )
+        }
+    }
 
     fun clipboardUrlPreview(): String? {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
@@ -239,9 +298,9 @@ fun DownloadsScreen(
 
     val quickAddLabel = stringResource(R.string.downloads_dock_add)
     val quickPasteLabel = stringResource(R.string.address_bar_paste)
-    val quickBrowserLabel = stringResource(R.string.downloads_dock_browser)
-    val quickSettingsLabel = stringResource(R.string.settings)
+    val quickTorrentLabel = stringResource(R.string.download_manual_pick_torrent)
     val quickCloseLabel = stringResource(R.string.action_cancel)
+    val clipboardEmptyMessage = stringResource(R.string.downloads_clipboard_empty)
 
     Box(
         Modifier
@@ -290,7 +349,7 @@ fun DownloadsScreen(
                     }
                 }
 
-                Box(Modifier.weight(1f).fillMaxWidth()) {
+                Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(dockScrollConnection)) {
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
@@ -370,6 +429,7 @@ fun DownloadsScreen(
                                 onAddClick = { quickAddOpen = true },
                                 onDownloadSettingsClick = onDownloadSettingsClick
                             )
+                            BottomBarMode.HIDDEN -> Spacer(Modifier.size(1.dp))
                         }
                     }
                 }
@@ -377,44 +437,42 @@ fun DownloadsScreen(
         }
 
         val clipboardPreview = remember(quickAddOpen) { if (quickAddOpen) clipboardUrlPreview() else null }
-        val overlayActions = buildList {
-            add(
-                FluxGlassActionItem(
-                    label = quickSettingsLabel,
-                    icon = Icons.Rounded.Settings,
-                    onClick = onDownloadSettingsClick
-                )
-            )
-            add(
-                FluxGlassActionItem(
-                    label = quickBrowserLabel,
-                    icon = Icons.Rounded.Language,
-                    onClick = onOpenBrowser
-                )
-            )
-            if (clipboardPreview != null) {
-                add(
-                    FluxGlassActionItem(
-                        label = quickPasteLabel,
-                        subtitle = clipboardPreview.removePrefix("https://").removePrefix("http://").take(36),
-                        icon = Icons.Rounded.ContentPaste,
-                        onClick = {
-                            state.manualDownloadPrefillUrl = clipboardPreview
+        val overlayActions = listOf(
+            FluxGlassActionItem(
+                label = quickTorrentLabel,
+                icon = Icons.Rounded.FolderOpen,
+                onClick = {
+                    torrentFileLauncher.launch(
+                        arrayOf("application/x-bittorrent", "application/octet-stream", "*/*")
+                    )
+                }
+            ),
+            FluxGlassActionItem(
+                label = quickPasteLabel,
+                subtitle = clipboardPreview?.removePrefix("https://")?.removePrefix("http://")?.take(36),
+                icon = Icons.Rounded.ContentPaste,
+                onClick = {
+                    val clip = clipboardUrlPreview()
+                    when {
+                        clip == null -> Toast.makeText(context, clipboardEmptyMessage, Toast.LENGTH_SHORT).show()
+                        TorrentLinkParser.isMagnetUri(clip) || TorrentLinkParser.isTorrentUrl(clip) -> {
+                            state.torrentPreviewRequest = TorrentPreviewRequest(sourceUri = clip)
+                        }
+                        else -> {
+                            state.manualDownloadPrefillUrl = clip
                             state.manualDownloadSession = null
                             state.manualDownloadDialogOpen = true
                         }
-                    )
-                )
-            }
-            add(
-                FluxGlassActionItem(
-                    label = quickAddLabel,
-                    icon = Icons.Rounded.Add,
-                    emphasized = true,
-                    onClick = onAddClick
-                )
+                    }
+                }
+            ),
+            FluxGlassActionItem(
+                label = quickAddLabel,
+                icon = Icons.Rounded.Add,
+                emphasized = true,
+                onClick = onAddClick
             )
-        }
+        )
         FluxGlassActionOverlay(
             visible = quickAddOpen,
             actions = overlayActions,
@@ -538,7 +596,7 @@ fun DownloadsScreen(
     }
 }
 
-private enum class BottomBarMode { DOCK, SELECTION }
+private enum class BottomBarMode { DOCK, SELECTION, HIDDEN }
 
 @Composable
 private fun DownloadsSelectionCapsule(
@@ -764,7 +822,7 @@ private fun FloatingDownloadsDock(
 ) {
     val colors = LocalFluxGetColors.current
     FluxGetFloatingCapsule(
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
@@ -775,12 +833,12 @@ private fun FloatingDownloadsDock(
             tint = colors.onSurface,
             onClick = onOpenBrowser
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(24.dp))
         DockPrimaryAddButton(
             contentDescription = stringResource(R.string.downloads_dock_add),
             onClick = onAddClick
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(24.dp))
         DockIconButton(
             icon = Icons.Rounded.Settings,
             contentDescription = stringResource(R.string.settings),

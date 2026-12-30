@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -223,14 +223,14 @@ fun SettingsInfoIcon(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(26.dp)
+                .size(28.dp)
                 .clip(CircleShape)
                 .clickable { expanded = true }
         ) {
             Icon(
-                imageVector = Icons.Outlined.Info,
+                imageVector = Icons.Rounded.Info,
                 contentDescription = "$title: $description",
-                tint = colors.primary.copy(alpha = 0.85f),
+                tint = colors.primary.copy(alpha = 0.78f),
                 modifier = Modifier.size(16.dp)
             )
         }

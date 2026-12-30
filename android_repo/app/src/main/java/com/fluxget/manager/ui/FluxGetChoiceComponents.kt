@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -40,7 +40,6 @@ import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import android.view.View
-import androidx.compose.material.icons.rounded.Check
 
 @Composable
 fun SelectableCard(

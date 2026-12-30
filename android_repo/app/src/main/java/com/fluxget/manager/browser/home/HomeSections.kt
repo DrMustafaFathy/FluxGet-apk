@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Search
@@ -46,12 +46,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.layer.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +59,6 @@ import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 
 @Composable
@@ -130,12 +126,7 @@ internal fun HomeHero(isIncognito: Boolean, showGlow: Boolean, compact: Boolean,
             )
         } else if (showText) {
             Text(
-                text = buildAnnotatedString {
-                    append(title)
-                    withStyle(SpanStyle(color = colors.accentStroke)) {
-                        append("\u2022")
-                    }
-                },
+                text = title,
                 color = colors.onSurface,
                 fontSize = if (compact) 28.sp else 36.sp,
                 fontWeight = FontWeight.Bold,
@@ -473,16 +464,7 @@ internal fun HomeDesktopHero(isIncognito: Boolean, showGlow: Boolean, compact: B
             if (showLogo && showText) Spacer(Modifier.width(8.dp))
             if (showText) Column {
                 Text(
-                    text = if (isIncognito) {
-                        buildAnnotatedString { append(stringResource(R.string.incognito)) }
-                    } else {
-                        buildAnnotatedString {
-                            append(title)
-                            withStyle(SpanStyle(color = colors.accentStroke)) {
-                                append("\u2022")
-                            }
-                        }
-                    },
+                    text = if (isIncognito) stringResource(R.string.incognito) else title,
                     color = colors.onSurface,
                     fontSize = if (compact) 32.sp else 44.sp,
                     fontWeight = FontWeight.Bold,

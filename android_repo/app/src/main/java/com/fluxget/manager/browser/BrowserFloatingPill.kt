@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -59,7 +60,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
 import com.fluxget.manager.R
+import com.fluxget.manager.downloads.DownloadStatus
+import com.fluxget.manager.downloads.FluxGetDownloadManager
 import com.fluxget.manager.downloads.ytdlp.YtDlpPrefetchManager
 import com.fluxget.manager.downloads.ytdlp.YtDlpPrefetchState
 import com.fluxget.manager.mediacapture.FacebookMediaFilter
@@ -136,6 +138,11 @@ internal fun BrowserFloatingPill(
     val ytPrefetchReady = currentYtVideoId != null &&
         (ytPrefetchState as? YtDlpPrefetchState.Ready)?.videoId == currentYtVideoId
     val hasMediaSignal = mediaCaptureCount > 0 || ytPrefetchReady
+    val allDownloads by FluxGetDownloadManager.downloadsFlow.collectAsState()
+    val downloadsActiveCount = remember(allDownloads) {
+        allDownloads.count { it.status in DownloadStatus.RUNNING_OR_QUEUED }
+    }
+    val hasEdgeSignal = hasMediaSignal || downloadsActiveCount > 0
 
     var onRightEdge by remember { mutableStateOf(prefs.getBoolean(PREF_PILL_SIDE_RIGHT, true)) }
     var offsetYFrac by remember { mutableFloatStateOf(prefs.getFloat(PREF_PILL_OFFSET_Y_FRAC, 0f).coerceIn(0f, 1f)) }
@@ -443,25 +450,51 @@ internal fun BrowserFloatingPill(
                     }
 
                     val downloadsInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .fluxGetPressScale(downloadsInteraction)
-                            .clip(CircleShape)
-                            .background(colors.primary)
-                            .clickable(
-                                interactionSource = downloadsInteraction,
-                                indication = null,
-                                onClick = onDownloadsClick
+                    Box(contentAlignment = Alignment.Center) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .fluxGetPressScale(downloadsInteraction)
+                                .clip(CircleShape)
+                                .background(colors.primary)
+                                .clickable(
+                                    interactionSource = downloadsInteraction,
+                                    indication = null,
+                                    onClick = onDownloadsClick
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = stringResource(R.string.menu_downloads),
+                                tint = colors.onPrimaryFixed,
+                                modifier = Modifier.size(21.dp)
                             )
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_notification_24),
-                            contentDescription = stringResource(R.string.menu_downloads),
-                            tint = colors.onPrimaryFixed,
-                            modifier = Modifier.size(21.dp)
-                        )
+                        }
+                        if (downloadsActiveCount > 0) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 3.dp, y = (-2).dp)
+                                    .defaultMinSize(minWidth = 17.dp)
+                                    .height(17.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.accentStroke)
+                                    .border(1.5.dp, colors.capsuleBackground, CircleShape)
+                                    .padding(horizontal = 4.dp)
+                            ) {
+                                Text(
+                                    text = formatCompactCount(downloadsActiveCount.toLong()),
+                                    color = colors.onPrimaryFixed,
+                                    style = MaterialTheme.typography.labelSmall.tabular(),
+                                    fontSize = 10.sp,
+                                    lineHeight = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
                     }
 
                     if (onRightEdge) {
@@ -560,14 +593,14 @@ internal fun BrowserFloatingPill(
                         tint = colors.onSurface,
                         modifier = Modifier.size(22.dp)
                     )
-                    if (hasMediaSignal) {
+                    if (hasEdgeSignal) {
                         Box(
                             modifier = Modifier
                                 .align(if (onRightEdge) Alignment.TopStart else Alignment.TopEnd)
                                 .offset(x = if (onRightEdge) 4.dp else (-4).dp, y = 10.dp)
                                 .size(9.dp)
                                 .clip(CircleShape)
-                                .background(colors.primary)
+                                .background(if (hasMediaSignal) colors.primary else colors.liveEmerald)
                                 .border(1.5.dp, colors.capsuleBackground, CircleShape)
                         )
                     }

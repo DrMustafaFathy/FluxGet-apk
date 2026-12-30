@@ -49,7 +49,7 @@ import com.fluxget.manager.userscripts.UserScriptInstallPromptRequest
 
 internal data class MegaOffer(val link: MegaLink, val userAgent: String)
 
-internal enum class AddressBarPosition { TOP, BOTTOM, SPLIT }
+internal enum class AddressBarPosition { FLOATING, TOP, BOTTOM, SPLIT }
 
 internal enum class SuggestionType { FIND_IN_PAGE, TAB, BOOKMARK, HISTORY, SUGGESTION }
 
@@ -62,7 +62,7 @@ internal data class SuggestionItem(
 
 internal class MainUiState(private val desktopMode: DesktopMode) {
 
-    var addressBarPosition by mutableStateOf(AddressBarPosition.TOP)
+    var addressBarPosition by mutableStateOf(AddressBarPosition.FLOATING)
 
     var addressBarTextTop by mutableStateOf("")
     var addressBarTextBottom by mutableStateOf("")

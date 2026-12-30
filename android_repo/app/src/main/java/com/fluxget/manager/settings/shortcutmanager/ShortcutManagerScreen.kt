@@ -49,7 +49,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.outlined.MobileOff
+import androidx.compose.material.icons.rounded.MobileOff
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -534,7 +534,7 @@ private fun ShortcutCard(
                             CardBadge(Icons.Rounded.Folder, folder, colors.secondaryText, Modifier.weight(1f, fill = false))
                         }
                         if (notPinned) {
-                            CardBadge(Icons.Outlined.MobileOff, stringResource(R.string.shortcut_manager_not_pinned), colors.primary)
+                            CardBadge(Icons.Rounded.MobileOff, stringResource(R.string.shortcut_manager_not_pinned), colors.primary)
                         }
                     }
                 }

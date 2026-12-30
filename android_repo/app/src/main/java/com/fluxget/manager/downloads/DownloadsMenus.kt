@@ -1,9 +1,9 @@
 package com.fluxget.manager.downloads
 import com.fluxget.manager.ui.FluxGetDropdownMenu
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -113,7 +113,7 @@ fun DownloadItemOptionsMenu(
     ) {
         ListMenuItem(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.action_open), false) { onDismiss(); onOpen() }
         ListMenuItem(Icons.Rounded.Share, stringResource(R.string.download_menu_share), false) { onDismiss(); onShare() }
-        ListMenuItem(Icons.Outlined.Folder, stringResource(R.string.download_menu_open_folder), false) { onDismiss(); onOpenFolder() }
+        ListMenuItem(Icons.Rounded.Folder, stringResource(R.string.download_menu_open_folder), false) { onDismiss(); onOpenFolder() }
         if (item.status == DownloadStatus.COMPLETE) {
             ListMenuItem(Icons.Rounded.Edit, stringResource(R.string.download_menu_rename), false) { onDismiss(); onRename() }
         }
@@ -126,11 +126,11 @@ fun DownloadItemOptionsMenu(
             ListMenuItem(Icons.Rounded.Link, stringResource(R.string.download_menu_update_link), false) { onDismiss(); onUpdateLink() }
             ListMenuItem(Icons.Rounded.Language, stringResource(R.string.download_menu_update_link_in_browser), false) { onDismiss(); onUpdateLinkInBrowser() }
         }
-        ListMenuItem(Icons.Outlined.Delete, stringResource(R.string.download_menu_remove), false) { onDismiss(); onRemove() }
+        ListMenuItem(Icons.Rounded.Delete, stringResource(R.string.download_menu_remove), false) { onDismiss(); onRemove() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_link), false) { onDismiss(); onCopyLink() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_filename), false) { onDismiss(); onCopyFilename() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_path), false) { onDismiss(); onCopyPath() }
-        ListMenuItem(Icons.Outlined.Info, stringResource(R.string.download_menu_properties), false) { onDismiss(); onProperties() }
+        ListMenuItem(Icons.Rounded.Info, stringResource(R.string.download_menu_properties), false) { onDismiss(); onProperties() }
     }
 }
 
@@ -149,7 +149,7 @@ fun DownloadsMultiItemOptionsMenu(
         onDismissRequest = onDismiss
     ) {
         ListMenuItem(Icons.Rounded.Refresh, stringResource(R.string.download_menu_redownload), false) { onDismiss(); onRedownload() }
-        ListMenuItem(Icons.Outlined.Delete, stringResource(R.string.download_menu_remove), false) { onDismiss(); onRemove() }
+        ListMenuItem(Icons.Rounded.Delete, stringResource(R.string.download_menu_remove), false) { onDismiss(); onRemove() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_link), false) { onDismiss(); onCopyLink() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_filename), false) { onDismiss(); onCopyFilename() }
         ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.download_menu_copy_path), false) { onDismiss(); onCopyPath() }

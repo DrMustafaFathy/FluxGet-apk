@@ -302,7 +302,8 @@ fun DownloadSettingsScreen(
             SettingsRow(
                 DownloadSettings.IGNORE_BATTERY_OPT,
                 onClick = { if (!state.ignoringBatteryOptimizations) onIgnoreBatteryOptClick() },
-                summary = stringResource(if (state.ignoringBatteryOptimizations) R.string.download_ignore_battery_opt_granted else R.string.download_ignore_battery_opt_summary),
+                valueLabel = if (state.ignoringBatteryOptimizations) stringResource(R.string.shortcut_override_on) else null,
+                infoDescription = stringResource(if (state.ignoringBatteryOptimizations) R.string.download_ignore_battery_opt_granted else R.string.download_ignore_battery_opt_summary),
                 enabled = !state.ignoringBatteryOptimizations
             )
             if (state.showGrantAllFilesAccessRow) {
@@ -310,7 +311,8 @@ fun DownloadSettingsScreen(
                 SettingsRow(
                     DownloadSettings.GRANT_ALL_FILES_ACCESS,
                     onClick = { if (!state.allFilesAccessGranted) onGrantAllFilesAccessClick() },
-                    summary = stringResource(if (state.allFilesAccessGranted) R.string.download_grant_all_files_access_granted else R.string.download_grant_all_files_access_summary),
+                    valueLabel = if (state.allFilesAccessGranted) stringResource(R.string.shortcut_override_on) else null,
+                    infoDescription = stringResource(if (state.allFilesAccessGranted) R.string.download_grant_all_files_access_granted else R.string.download_grant_all_files_access_summary),
                     enabled = !state.allFilesAccessGranted
                 )
             }

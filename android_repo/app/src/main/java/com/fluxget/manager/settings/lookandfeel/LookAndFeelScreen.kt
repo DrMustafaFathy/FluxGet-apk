@@ -157,6 +157,7 @@ private fun nestedScrollSummaryRes(mode: String): Int = when (mode) {
 }
 
 private fun addressBarPositionSummaryRes(position: String): Int = when (position) {
+    "floating" -> R.string.address_bar_position_floating
     "split" -> R.string.address_bar_position_split
     "bottom" -> R.string.address_bar_position_bottom
     else -> R.string.address_bar_position_top

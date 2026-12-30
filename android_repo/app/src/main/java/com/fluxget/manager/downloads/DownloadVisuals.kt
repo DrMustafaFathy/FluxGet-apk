@@ -29,7 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudDownload
@@ -482,7 +482,7 @@ internal fun fileTypePainter(filename: String): Painter {
         "ttf", "otf", "woff", "woff2", "eot" -> Icons.Rounded.FontDownload
         "psd", "ai", "xd", "sketch", "fig", "indd", "eps", "odg" -> Icons.Rounded.Palette
         "db", "sqlite", "sqlite3", "mdb", "accdb", "dbf" -> Icons.Rounded.Storage
-        "pem", "crt", "cer", "pfx", "p12", "der", "csr", "gpg", "pgp", "asc" -> Icons.Outlined.Lock
+        "pem", "crt", "cer", "pfx", "p12", "der", "csr", "gpg", "pgp", "asc" -> Icons.Rounded.Lock
         "ics", "ical", "vcs", "vcf" -> Icons.Rounded.Event
         "torrent" -> Icons.Rounded.CloudDownload
         else -> when (val kind = downloadFileKind(filename)) {

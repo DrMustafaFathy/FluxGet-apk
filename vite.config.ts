@@ -10,8 +10,4 @@ export default defineConfig({
     allowedHosts: true,
     hmr: false,
   },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-  },
 });

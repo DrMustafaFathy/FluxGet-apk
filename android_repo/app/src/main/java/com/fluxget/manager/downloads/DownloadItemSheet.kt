@@ -607,7 +607,7 @@ internal fun DownloadItemSheet(
                     } else {
                         PillButton(
                             label = stringResource(R.string.download_menu_open_folder),
-                            icon = Icons.Outlined.FolderOpen,
+                            icon = Icons.Rounded.FolderOpen,
                             filled = true,
                             onClick = dismissThen { itemActions.onOpenFolder(item) },
                             modifier = Modifier.weight(1.25f)
@@ -636,8 +636,8 @@ internal fun DownloadsSelectionSheet(
     val actions = listOf(
         SheetAction(stringResource(R.string.downloads_sheet_redownload), Icons.Rounded.Refresh, dismissThen(onRedownload), tint = colors.onSurface, containerTint = colors.surfaceVariant),
         SheetAction(stringResource(R.string.downloads_sheet_copy_link), Icons.Rounded.Link, dismissThen(onCopyLink), tint = colors.onSurface, containerTint = colors.surfaceVariant),
-        SheetAction(stringResource(R.string.downloads_sheet_copy_name), Icons.Outlined.ContentCopy, dismissThen(onCopyName), tint = colors.onSurface, containerTint = colors.surfaceVariant),
-        SheetAction(stringResource(R.string.downloads_sheet_copy_path), Icons.Outlined.ContentCopy, dismissThen(onCopyPath), tint = colors.onSurface, containerTint = colors.surfaceVariant)
+        SheetAction(stringResource(R.string.downloads_sheet_copy_name), Icons.Rounded.ContentCopy, dismissThen(onCopyName), tint = colors.onSurface, containerTint = colors.surfaceVariant),
+        SheetAction(stringResource(R.string.downloads_sheet_copy_path), Icons.Rounded.ContentCopy, dismissThen(onCopyPath), tint = colors.onSurface, containerTint = colors.surfaceVariant)
     )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -667,7 +667,7 @@ internal fun DownloadsSelectionSheet(
                 }
                 PillButton(
                     label = stringResource(R.string.action_delete),
-                    icon = Icons.Outlined.Delete,
+                    icon = Icons.Rounded.Delete,
                     filled = false,
                     danger = true,
                     onClick = dismissThen(onDelete),

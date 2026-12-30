@@ -27,7 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -427,7 +427,7 @@ internal fun FluxGetHomeScreen(activity: MainActivity, state: MainUiState, modif
                 else -> if (isIncognito) {
                     HomeAction(Icons.Rounded.Tab, R.string.home_normal_mode) { activity.switchToTabMode(false) }
                 } else {
-                    HomeAction(Icons.Outlined.VisibilityOff, R.string.incognito) { activity.switchToTabMode(true) }
+                    HomeAction(Icons.Rounded.VisibilityOff, R.string.incognito) { activity.switchToTabMode(true) }
                 }
             }
         }

@@ -1,7 +1,15 @@
 package com.fluxget.manager.settings.downloads
 
 import com.fluxget.manager.settings.common.SettingsGroup
+import android.Manifest
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.fluxget.manager.ui.LiveUpdatesGuideSheet
+import com.fluxget.manager.util.ignoreErrors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -229,6 +237,29 @@ fun DownloadAppearancePane(activity: SettingsActivity) {
         prefs[DownloadSettingsKeys.PUSH_NOTIFICATIONS]
     }
     var canPostLiveUpdates by remember { mutableStateOf(DownloadNotificationHelper.canPostLiveUpdates(activity)) }
+    var showLiveUpdatesGuide by remember { mutableStateOf(false) }
+
+    fun notificationsGranted(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted && DownloadNotificationHelper.supportsLiveUpdates() && !DownloadNotificationHelper.canPostLiveUpdates(activity)) {
+            showLiveUpdatesGuide = true
+        }
+        canPostLiveUpdates = DownloadNotificationHelper.canPostLiveUpdates(activity)
+    }
+
+    fun requestLiveUpdatesGuidance() {
+        if (!notificationsGranted() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ignoreErrors { notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        } else if (DownloadNotificationHelper.supportsLiveUpdates() && !DownloadNotificationHelper.canPostLiveUpdates(activity)) {
+            showLiveUpdatesGuide = true
+        }
+    }
+
     OnResume {
         canPostLiveUpdates = DownloadNotificationHelper.canPostLiveUpdates(activity)
     }
@@ -441,18 +472,29 @@ fun DownloadAppearancePane(activity: SettingsActivity) {
                 RowDivider(colors.divider)
                 SettingsRow(
                     DownloadAppearanceSettings.NOTIF_LIVE,
-                    onClick = { flip(DownloadAppearanceKeys.NOTIF_LIVE_UPDATE, appearance.notifLiveUpdate) },
+                    onClick = {
+                        val next = !appearance.notifLiveUpdate
+                        flip(DownloadAppearanceKeys.NOTIF_LIVE_UPDATE, appearance.notifLiveUpdate)
+                        if (next) requestLiveUpdatesGuidance()
+                    },
                     trailing = { FluxGetSwitch(checked = appearance.notifLiveUpdate) }
                 )
                 if (appearance.notifLiveUpdate && !canPostLiveUpdates) {
                     RowDivider(colors.divider)
                     SettingsRow(
                         DownloadAppearanceSettings.NOTIF_LIVE_BLOCKED,
-                        onClick = { DownloadNotificationHelper.openLiveUpdatesSettings(activity) }
+                        onClick = { requestLiveUpdatesGuidance() }
                     )
                 }
             }
         }
+    }
+
+    if (showLiveUpdatesGuide) {
+        LiveUpdatesGuideSheet(
+            onOpenSettings = { DownloadNotificationHelper.openLiveUpdatesSettings(activity) },
+            onDismiss = { showLiveUpdatesGuide = false }
+        )
     }
 }
 

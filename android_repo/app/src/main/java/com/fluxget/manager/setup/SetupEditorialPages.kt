@@ -750,7 +750,7 @@ internal fun SetupEditorialNotificationsPage(
                     title = stringResource(R.string.setup_v2_live_title),
                     description = stringResource(R.string.setup_v2_live_desc),
                     enabled = state.liveUpdatesAllowed,
-                    onClick = if (state.notificationsGranted) onAllowLiveUpdates else onAllowNotifications,
+                    onClick = onAllowLiveUpdates,
                     modifier = Modifier.rise(2)
                 )
             }

@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Password
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tab
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Password
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -278,10 +278,10 @@ internal fun FloatingIconsHero(icon: ImageVector, satellites: List<ImageVector>,
 }
 
 internal val RestoreSatellites = listOf(
-    Icons.Outlined.Bookmark,
-    Icons.Outlined.History,
-    Icons.Outlined.Tab,
-    Icons.Outlined.Password,
-    Icons.Outlined.Download,
-    Icons.Outlined.Settings
+    Icons.Rounded.Bookmark,
+    Icons.Rounded.History,
+    Icons.Rounded.Tab,
+    Icons.Rounded.Password,
+    Icons.Rounded.Download,
+    Icons.Rounded.Settings
 )

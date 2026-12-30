@@ -2,7 +2,7 @@ package com.fluxget.manager.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FindInPage
@@ -27,7 +27,7 @@ enum class SettingsDestination(
     PRIVACY(R.string.privacy_settings, R.string.privacy_settings_summary, Icons.Rounded.Lock),
     DOWNLOADS(R.string.download_settings_title, R.string.download_settings_summary, Icons.Rounded.Download),
     ADDITIONAL_SETTINGS(R.string.additional_settings_title, R.string.additional_settings_summary, Icons.Rounded.Tune),
-    ABOUT(R.string.about, R.string.about_summary, Icons.Outlined.Info, summaryShowsVersion = true),
+    ABOUT(R.string.about, R.string.about_summary, Icons.Rounded.Info, summaryShowsVersion = true),
     SITE_SETTINGS(R.string.site_settings, R.string.site_settings_summary, Icons.Rounded.WebAsset, parent = ADDITIONAL_SETTINGS),
     DOWNLOAD_APPEARANCE(R.string.download_appearance_title, R.string.download_appearance_summary, Icons.Rounded.Palette, parent = ADDITIONAL_SETTINGS),
     TRANSLATIONS(R.string.translation_settings_title, R.string.translation_settings_summary, Icons.Rounded.Translate, parent = ADDITIONAL_SETTINGS),

@@ -79,6 +79,10 @@ internal fun MainActivity.updateMainContentInsets() {
 
 internal fun MainActivity.showBars(animated: Boolean) = animateBars(0f, top = true, bottom = true, animated = animated)
 
+internal fun MainActivity.expandTopBar() = animateBars(0f, top = true, bottom = false, animated = true)
+
+internal fun MainActivity.expandBottomBar() = animateBars(0f, top = false, bottom = true, animated = true)
+
 internal fun MainActivity.resetBars() {
     nestedScrollActive = false
     canvasTouchActive = false

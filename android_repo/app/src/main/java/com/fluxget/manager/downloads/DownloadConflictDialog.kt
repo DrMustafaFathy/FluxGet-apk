@@ -1,5 +1,5 @@
 package com.fluxget.manager.downloads
-import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Link
@@ -57,7 +57,7 @@ internal fun DownloadConflictDialog(request: DownloadConflictDialogRequest, onDi
             ActionSheetRow(Icons.Rounded.Link, stringResource(R.string.download_conflict_update_link)) { onDismiss(); onUpdateLink() }
         }
         ActionSheetRow(Icons.Rounded.Download, stringResource(R.string.download_conflict_add_duplicate)) { onDismiss(); request.onAddDuplicate() }
-        ActionSheetRow(Icons.Outlined.Save, stringResource(R.string.download_conflict_override)) { onDismiss(); request.onOverride() }
+        ActionSheetRow(Icons.Rounded.Save, stringResource(R.string.download_conflict_override)) { onDismiss(); request.onOverride() }
         ActionSheetRow(Icons.Rounded.FormatSize, stringResource(R.string.download_conflict_rename)) { onDismiss(); request.onRename() }
     }
 }

@@ -55,10 +55,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,9 +66,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.fluxget.manager.ui.LiveUpdatesGuideSheet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -140,6 +143,9 @@ fun SetupScreen(activity: SetupActivity, state: SetupUiState) {
     val goNext: () -> Unit = { go(state.index + 1) }
     BackHandler(enabled = state.index > 0) { go(state.index - 1) }
 
+    var showLiveUpdatesGuide by remember { mutableStateOf(false) }
+    var pendingLiveUpdatesGuide by remember { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         activity.markNotificationsAsked()
         state.notificationsGranted = granted
@@ -148,9 +154,14 @@ fun SetupScreen(activity: SetupActivity, state: SetupUiState) {
             if (!prefs.contains(com.fluxget.manager.downloads.DownloadAppearanceKeys.NOTIF_LIVE_UPDATE)) {
                 prefs.edit().putBoolean(com.fluxget.manager.downloads.DownloadAppearanceKeys.NOTIF_LIVE_UPDATE, true).apply()
             }
-            state.liveUpdatesAllowed = com.fluxget.manager.downloads.DownloadNotificationHelper.canPostLiveUpdates(activity)
+            val allowed = com.fluxget.manager.downloads.DownloadNotificationHelper.canPostLiveUpdates(activity)
+            state.liveUpdatesAllowed = allowed
             haptics.confirm()
+            if (pendingLiveUpdatesGuide && com.fluxget.manager.downloads.DownloadNotificationHelper.supportsLiveUpdates() && !allowed) {
+                showLiveUpdatesGuide = true
+            }
         }
+        pendingLiveUpdatesGuide = false
     }
 
     val onWelcomeContinue: () -> Unit = {
@@ -243,12 +254,20 @@ fun SetupScreen(activity: SetupActivity, state: SetupUiState) {
                                 onAllowNotifications = {
                                     haptics.click()
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        pendingLiveUpdatesGuide = false
                                         ignoreErrors { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                                     }
                                 },
                                 onAllowLiveUpdates = {
                                     haptics.click()
-                                    com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
+                                    if (!state.notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        pendingLiveUpdatesGuide = true
+                                        ignoreErrors { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                                    } else if (com.fluxget.manager.downloads.DownloadNotificationHelper.supportsLiveUpdates() &&
+                                        !com.fluxget.manager.downloads.DownloadNotificationHelper.canPostLiveUpdates(activity)
+                                    ) {
+                                        showLiveUpdatesGuide = true
+                                    }
                                 },
                                 onFinish = onFinishSetup
                             )
@@ -263,6 +282,15 @@ fun SetupScreen(activity: SetupActivity, state: SetupUiState) {
                 }
             }
         }
+    }
+
+    if (showLiveUpdatesGuide) {
+        LiveUpdatesGuideSheet(
+            onOpenSettings = {
+                com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
+            },
+            onDismiss = { showLiveUpdatesGuide = false }
+        )
     }
 }
 
@@ -470,6 +498,15 @@ internal fun RevealTitle(text: String, centered: Boolean) {
             }
         }
     }
+
+    if (showLiveUpdatesGuide) {
+        LiveUpdatesGuideSheet(
+            onOpenSettings = {
+                com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
+            },
+            onDismiss = { showLiveUpdatesGuide = false }
+        )
+    }
 }
 
 @Composable
@@ -649,7 +686,7 @@ internal fun ChoiceCard(
                 .clip(CircleShape)
                 .background(colors.primary)
         ) {
-            Icon(Icons.Outlined.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -767,7 +804,7 @@ private fun BackIconButton(onClick: () -> Unit) {
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }
     ) {
-        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(20.dp))
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -782,7 +819,7 @@ private fun SetupBottomBar(
     onNext: () -> Unit
 ) {
     val stacked = step == SetupStep.WELCOME || step == SetupStep.DONE
-    val nextIcon = if (step == SetupStep.DONE) Icons.Outlined.Explore else Icons.AutoMirrored.Outlined.ArrowForward
+    val nextIcon = if (step == SetupStep.DONE) Icons.Rounded.Explore else Icons.AutoMirrored.Rounded.ArrowForward
     AnimatedContent(
         targetState = stacked,
         transitionSpec = { fadeIn(tween(300, delayMillis = 120)) togetherWith fadeOut(tween(160)) },
@@ -825,7 +862,7 @@ private fun SetupBottomBar(
                         } else {
                             SetupActionButton(
                                 label = stringResource(R.string.back),
-                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
                                 primary = false,
                                 onClick = onBack
                             )
@@ -845,7 +882,7 @@ private fun SetupBottomBar(
                         ) { (label, primary) ->
                             SetupActionButton(
                                 label = label,
-                                icon = Icons.AutoMirrored.Outlined.ArrowForward,
+                                icon = Icons.AutoMirrored.Rounded.ArrowForward,
                                 iconAtEnd = true,
                                 primary = primary,
                                 onClick = onNext
@@ -855,5 +892,14 @@ private fun SetupBottomBar(
                 }
             }
         }
+    }
+
+    if (showLiveUpdatesGuide) {
+        LiveUpdatesGuideSheet(
+            onOpenSettings = {
+                com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
+            },
+            onDismiss = { showLiveUpdatesGuide = false }
+        )
     }
 }

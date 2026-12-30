@@ -680,7 +680,7 @@ open class MainActivity : FluxGetActivity(), OverlayHostActivity, SnackbarHostAc
 
     private fun maybeDismissFloatingPill(ev: MotionEvent) {
         if (uiState.isFullscreen || uiState.isHomePage || uiState.searchOverlayOpen) return
-        if (uiState.addressBarPosition == AddressBarPosition.SPLIT) return
+        if (uiState.addressBarPosition == AddressBarPosition.SPLIT || uiState.addressBarPosition == AddressBarPosition.FLOATING) return
         if (uiState.floatingPillBounds.isEmpty) return
         val x = ev.rawX
         val y = ev.rawY

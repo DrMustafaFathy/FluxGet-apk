@@ -1,5 +1,6 @@
 package com.fluxget.manager.settings.menucustomization
 
+import com.fluxget.manager.settings.common.SettingsInfoIcon
 import com.fluxget.manager.ui.FluxGetDropdownMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -473,9 +474,24 @@ private fun MenuSwitchRow(title: String, summary: String, checked: Boolean, onTo
             .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(summary, color = colors.secondaryText, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
+        Row(
+            Modifier.weight(1f).padding(end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                title,
+                color = colors.onSurface,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (summary.isNotBlank()) {
+                SettingsInfoIcon(
+                    title = title,
+                    description = summary,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
         }
         FluxGetSwitch(checked = checked)
     }

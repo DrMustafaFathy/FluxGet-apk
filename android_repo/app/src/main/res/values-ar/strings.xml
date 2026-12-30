@@ -3227,4 +3227,15 @@
     <string name="download_manual_format_hls">HLS / M3U8</string>
     <string name="download_manual_format_magnet">Magnet</string>
     <string name="download_manual_format_torrent">.torrent</string>
+    <string name="downloads_clipboard_empty">لا يوجد رابط في الحافظة</string>
+    <string name="address_bar_position_floating">عائم</string>
+    <string name="address_bar_position_floating_desc">شريطان عائمان أعلى وأسفل يتقلصان داخل الدوائر مع التمرير</string>
+    <string name="floating_bar_expand">إظهار الشريط</string>
+    <string name="live_updates_sheet_title">تفعيل التحديثات المباشرة</string>
+    <string name="live_updates_sheet_subtitle">اعرض تقدّم التحميل في شريط الحالة أو شاشة القفل أو الجزيرة</string>
+    <string name="live_updates_sheet_step_1">اضغط على فتح الإعدادات بالأسفل</string>
+    <string name="live_updates_sheet_step_2">ابحث عن التحديثات المباشرة أو الإشعارات المروّجة</string>
+    <string name="live_updates_sheet_step_3">فعّل الزر لتطبيق FluxGet</string>
+    <string name="live_updates_sheet_open_settings">فتح الإعدادات</string>
+    <string name="live_updates_sheet_not_now">ليس الآن</string>
 </resources>

@@ -1,7 +1,10 @@
 package com.fluxget.manager.settings.main
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -9,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import com.fluxget.manager.downloads.DownloadAppearanceKeys
 import com.fluxget.manager.downloads.DownloadNotificationHelper
@@ -16,6 +20,7 @@ import com.fluxget.manager.settings.OnResume
 import com.fluxget.manager.settings.SettingsActivity
 import com.fluxget.manager.settings.SettingsDestination
 import com.fluxget.manager.settings.downloads.DownloadSettingsUiState
+import com.fluxget.manager.ui.LiveUpdatesGuideSheet
 import com.fluxget.manager.ui.theme.AppearancePrefs
 import com.fluxget.manager.util.LocaleHelper
 import com.fluxget.manager.util.get
@@ -43,6 +48,28 @@ fun MainSettingsPane(
     }
     var canPostLiveUpdates by remember {
         mutableStateOf(DownloadNotificationHelper.canPostLiveUpdates(activity))
+    }
+    var showLiveUpdatesGuide by remember { mutableStateOf(false) }
+
+    fun notificationsGranted(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted && DownloadNotificationHelper.supportsLiveUpdates() && !DownloadNotificationHelper.canPostLiveUpdates(activity)) {
+            showLiveUpdatesGuide = true
+        }
+        canPostLiveUpdates = DownloadNotificationHelper.canPostLiveUpdates(activity)
+    }
+
+    fun requestLiveUpdatesGuidance() {
+        if (!notificationsGranted() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ignoreErrors { notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        } else if (DownloadNotificationHelper.supportsLiveUpdates() && !DownloadNotificationHelper.canPostLiveUpdates(activity)) {
+            showLiveUpdatesGuide = true
+        }
     }
 
     val folderPickerLauncher = rememberLauncherForActivityResult(
@@ -96,9 +123,10 @@ fun MainSettingsPane(
             val next = !notifLiveUpdate
             prefs.edit().putBoolean(DownloadAppearanceKeys.NOTIF_LIVE_UPDATE, next).apply()
             notifLiveUpdate = next
+            if (next) requestLiveUpdatesGuidance()
         },
         onOpenLiveUpdatesSettings = {
-            DownloadNotificationHelper.openLiveUpdatesSettings(activity)
+            requestLiveUpdatesGuidance()
         },
         onThemeSelected = { newTheme ->
             activity.captureAndRecreate(newTheme)
@@ -107,4 +135,11 @@ fun MainSettingsPane(
             activity.captureAndApplyLanguage(newLanguage)
         }
     )
+
+    if (showLiveUpdatesGuide) {
+        LiveUpdatesGuideSheet(
+            onOpenSettings = { DownloadNotificationHelper.openLiveUpdatesSettings(activity) },
+            onDismiss = { showLiveUpdatesGuide = false }
+        )
+    }
 }

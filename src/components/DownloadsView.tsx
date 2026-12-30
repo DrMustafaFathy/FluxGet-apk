@@ -1,219 +1,281 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  CheckCircle2,
   Download,
   ExternalLink,
   Pause,
   Play,
   Plus,
+  RotateCcw,
+  Search,
   Trash2,
 } from 'lucide-react';
-import type { DownloadCategory, DownloadItem } from '../types';
-import { formatBytes, formatRelativeTime, getDisplayHost } from '../utils/browser';
+import type { DownloadCategory, DownloadItem, DownloadStatus } from '../types';
+import { formatBytes } from '../theme';
 
 interface DownloadsViewProps {
-  downloads: DownloadItem[];
-  speedLimitKbps: number;
-  onChangeSpeedLimit: (kbps: number) => void;
-  onAddManualDownload: (url: string) => void;
+  items: DownloadItem[];
+  speedLimitMbps: number;
+  onSpeedLimitChange: (limit: number) => void;
   onTogglePause: (id: string) => void;
-  onRemoveDownload: (id: string) => void;
+  onRetry: (id: string) => void;
+  onRemove: (id: string) => void;
   onClearCompleted: () => void;
+  onOpenAddModal: () => void;
 }
 
-const CATEGORIES: ('All' | DownloadCategory)[] = [
+const CATEGORIES: Array<'All' | DownloadCategory> = [
   'All',
   'Videos',
-  'Images',
   'Audio',
+  'Images',
   'Documents',
   'Archives',
   'Apps',
   'Others',
 ];
 
-const SPEED_OPTIONS = [
-  { label: 'Unlimited', value: 0 },
-  { label: '512 KB/s', value: 512 },
-  { label: '2 MB/s', value: 2048 },
-  { label: '5 MB/s', value: 5120 },
-  { label: '10 MB/s', value: 10240 },
-];
+const STATUSES: Array<'all' | DownloadStatus> = ['all', 'active', 'paused', 'completed'];
 
 export function DownloadsView({
-  downloads,
-  speedLimitKbps,
-  onChangeSpeedLimit,
-  onAddManualDownload,
+  items,
+  speedLimitMbps,
+  onSpeedLimitChange,
   onTogglePause,
-  onRemoveDownload,
+  onRetry,
+  onRemove,
   onClearCompleted,
+  onOpenAddModal,
 }: DownloadsViewProps) {
-  const [selectedCategory, setSelectedCategory] = useState<'All' | DownloadCategory>('All');
-  const [manualUrl, setManualUrl] = useState('');
+  const [category, setCategory] = useState<'All' | DownloadCategory>('All');
+  const [status, setStatus] = useState<'all' | DownloadStatus>('all');
+  const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    if (selectedCategory === 'All') return downloads;
-    return downloads.filter((d) => d.category === selectedCategory);
-  }, [downloads, selectedCategory]);
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (category !== 'All' && item.category !== category) return false;
+      if (status !== 'all' && item.status !== status) return false;
+      if (q && !item.filename.toLowerCase().includes(q) && !item.url.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [items, category, status, query]);
 
-  const completedCount = downloads.filter((d) => d.status === 'COMPLETE').length;
-
-  const handleAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    const raw = manualUrl.trim();
-    if (!raw) return;
-    const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-    onAddManualDownload(url);
-    setManualUrl('');
-  };
+  const activeCount = items.filter((i) => i.status === 'active').length;
+  const completedCount = items.filter((i) => i.status === 'completed').length;
+  const totalSpeed = items
+    .filter((i) => i.status === 'active')
+    .reduce((sum, i) => sum + i.speedBps, 0);
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Download size={20} style={{ color: 'var(--cb-primary)' }} />
-            <h1 className="text-xl font-bold">Downloads</h1>
-            <span className="text-xs cb-text-muted">({downloads.length})</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <select
-              value={speedLimitKbps}
-              onChange={(e) => onChangeSpeedLimit(Number(e.target.value))}
-              className="rounded-xl cb-input px-3 py-1.5 text-xs outline-none"
-              aria-label="Speed limit"
-            >
-              {SPEED_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  Speed: {opt.label}
-                </option>
-              ))}
-            </select>
-            {completedCount > 0 && (
-              <button
-                type="button"
-                onClick={onClearCompleted}
-                className="rounded-xl border cb-border px-3 py-1.5 text-xs font-medium cb-btn-ghost"
-              >
-                Clear completed
-              </button>
+    <div className="max-w-5xl mx-auto px-6 py-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Downloads
+          </h1>
+          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            <span>{items.length} total</span>
+            <span aria-hidden="true">·</span>
+            <span>{activeCount} active</span>
+            <span aria-hidden="true">·</span>
+            <span>{completedCount} completed</span>
+            {activeCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{formatBytes(totalSpeed)}/s</span>
+              </>
             )}
           </div>
         </div>
 
-        <form onSubmit={handleAdd} className="flex flex-wrap gap-2 rounded-2xl cb-card p-3 sm:flex-nowrap">
-          <input
-            type="text"
-            value={manualUrl}
-            onChange={(e) => setManualUrl(e.target.value)}
-            placeholder="Paste direct download URL (https://...)"
-            className="min-w-0 flex-1 rounded-xl cb-input px-3 py-2 text-xs outline-none"
-            required
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-semibold cb-btn-primary"
+        <div className="flex items-center gap-2">
+          <select
+            value={speedLimitMbps}
+            onChange={(e) => onSpeedLimitChange(Number(e.target.value))}
+            aria-label="Speed limit"
+            className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171922] text-slate-700 dark:text-slate-200"
           >
-            <Plus size={14} />
-            Queue Link
+            <option value={0}>Unlimited speed</option>
+            <option value={2}>Limit 2 MB/s</option>
+            <option value={5}>Limit 5 MB/s</option>
+            <option value={10}>Limit 10 MB/s</option>
+          </select>
+          {completedCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearCompleted}
+              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              Clear completed
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap"
+            style={{ backgroundColor: 'var(--fg-primary)' }}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add link
           </button>
-        </form>
+        </div>
+      </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 overflow-x-auto max-w-full">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
+                category === cat
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+            {STATUSES.map((st) => (
               <button
-                key={cat}
+                key={st}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className="rounded-xl border px-3 py-1 text-xs font-medium"
-                style={{
-                  borderColor: active ? 'var(--cb-primary)' : 'var(--cb-border)',
-                  backgroundColor: active ? 'var(--cb-primary-soft)' : 'transparent',
-                  color: active ? 'var(--cb-primary)' : 'var(--cb-text-muted)',
-                }}
+                onClick={() => setStatus(st)}
+                className={`px-2.5 py-1.5 text-xs font-medium rounded-md capitalize whitespace-nowrap transition-colors ${
+                  status === st
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
               >
-                {cat}
+                {st}
               </button>
+            ))}
+          </div>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter queue"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171922] text-slate-900 dark:text-slate-100 w-44"
+            />
+          </div>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] p-12 text-center">
+          <Download className="w-8 h-8 mx-auto text-slate-400 mb-3" />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            No downloads match your view
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Add a direct link manually or send files from the Grabber scanner.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="mt-4 px-4 py-2 text-xs font-semibold text-white rounded-lg"
+            style={{ backgroundColor: 'var(--fg-primary)' }}
+          >
+            Add Download
+          </button>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171922] divide-y divide-slate-200 dark:divide-slate-800">
+          {filtered.map((item) => {
+            const pct = Math.min(100, Math.max(0, Math.round(item.progress)));
+            return (
+              <div key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {item.filename}
+                    </div>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 capitalize tabular-nums whitespace-nowrap">
+                      {item.status === 'active' ? `${pct}%` : item.status}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span>{item.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {formatBytes(item.downloadedBytes)} / {formatBytes(item.totalBytes)}
+                    </span>
+                    {item.status === 'active' && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{formatBytes(item.speedBps)}/s</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-200"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor:
+                          item.status === 'completed'
+                            ? '#16a34a'
+                            : item.status === 'error'
+                            ? '#dc2626'
+                            : 'var(--fg-primary)',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {item.status === 'active' || item.status === 'paused' ? (
+                    <button
+                      type="button"
+                      onClick={() => onTogglePause(item.id)}
+                      className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      title={item.status === 'active' ? 'Pause' : 'Resume'}
+                    >
+                      {item.status === 'active' ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                    </button>
+                  ) : item.status === 'error' ? (
+                    <button
+                      type="button"
+                      onClick={() => onRetry(item.id)}
+                      className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      title="Retry"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                    </button>
+                  ) : null}
+
+                  <a
+                    href={`/api/proxy-download?url=${encodeURIComponent(item.url)}`}
+                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    title="Download through proxy"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => onRemove(item.id)}
+                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    title="Remove"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
-
-        <div className="space-y-2">
-          {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed cb-border p-8 text-center text-sm cb-text-muted">
-              No downloads in this category. Add a URL above or send files from Page Grabber.
-            </div>
-          ) : (
-            filtered.map((item) => (
-              <div key={item.id} className="rounded-2xl cb-card p-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      {item.status === 'COMPLETE' && (
-                        <CheckCircle2 size={15} style={{ color: 'var(--cb-success)' }} />
-                      )}
-                      <span className="truncate text-sm font-semibold">{item.filename}</span>
-                    </div>
-                    <div className="mt-0.5 text-xs cb-text-muted">
-                      {item.category} · {item.status} · {formatBytes(item.sizeBytes)} ·{' '}
-                      {getDisplayHost(item.url)} · {formatRelativeTime(item.createdAt)}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {item.status !== 'COMPLETE' && (
-                      <button
-                        type="button"
-                        onClick={() => onTogglePause(item.id)}
-                        className="rounded-lg p-1.5 cb-text-muted cb-btn-ghost"
-                        title={item.status === 'PAUSED' ? 'Resume' : 'Pause'}
-                      >
-                        {item.status === 'PAUSED' ? <Play size={14} /> : <Pause size={14} />}
-                      </button>
-                    )}
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-lg p-1.5 cb-text-muted cb-btn-ghost"
-                      title="Open direct link"
-                    >
-                      <ExternalLink size={14} />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveDownload(item.id)}
-                      className="rounded-lg p-1.5 cb-text-muted hover:text-red-500"
-                      title="Remove"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-                <div
-                  className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: 'var(--cb-address-bar)' }}
-                >
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${item.progress}%`,
-                      backgroundColor:
-                        item.status === 'COMPLETE'
-                          ? 'var(--cb-success)'
-                          : item.status === 'PAUSED'
-                            ? 'var(--cb-warning)'
-                            : 'var(--cb-primary)',
-                    }}
-                  />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

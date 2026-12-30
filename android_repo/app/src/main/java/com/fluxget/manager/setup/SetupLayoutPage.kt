@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.UnfoldLess
+import androidx.compose.material.icons.rounded.UnfoldLess
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -24,6 +24,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 private data class LayoutChoice(val key: String, val titleRes: Int, val descRes: Int)
 
 private val AddressBarChoices = listOf(
+    LayoutChoice("floating", R.string.address_bar_position_floating, R.string.address_bar_position_floating_desc),
     LayoutChoice("top", R.string.address_bar_position_top, R.string.address_bar_position_top_desc),
     LayoutChoice("bottom", R.string.address_bar_position_bottom, R.string.address_bar_position_bottom_desc),
     LayoutChoice("split", R.string.address_bar_position_split, R.string.address_bar_position_split_desc)
@@ -80,7 +81,7 @@ internal fun SetupLayoutPage(state: SetupUiState, metrics: PageMetrics, scrollSt
         }
         Spacer(Modifier.height(22.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.UnfoldLess,
+            icon = Icons.Rounded.UnfoldLess,
             title = stringResource(R.string.setup_layout_hide_on_scroll_title),
             body = stringResource(R.string.setup_layout_hide_on_scroll),
             checked = hideOnScroll,

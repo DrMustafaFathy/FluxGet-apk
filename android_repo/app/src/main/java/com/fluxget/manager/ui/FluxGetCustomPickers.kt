@@ -35,9 +35,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -177,7 +177,7 @@ private fun PickerNavRow(
         ) {
             Text(label, color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             Icon(
-                Icons.Filled.ArrowDropDown,
+                Icons.Rounded.ArrowDropDown,
                 contentDescription = null,
                 tint = colors.iconTint,
                 modifier = Modifier.rotate(if (yearsVisible) 180f else 0f)
@@ -186,10 +186,10 @@ private fun PickerNavRow(
         Spacer(Modifier.weight(1f))
         if (!yearsVisible) {
             IconButton(onClick = onPrevious) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = previousDescription, tint = colors.iconTint)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = previousDescription, tint = colors.iconTint)
             }
             IconButton(onClick = onNext) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = nextDescription, tint = colors.iconTint)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = nextDescription, tint = colors.iconTint)
             }
         }
     }

@@ -4,14 +4,14 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cookie
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.LinkOff
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.PrivacyTip
-import androidx.compose.material.icons.outlined.Router
-import androidx.compose.material.icons.outlined.ScreenLockPortrait
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.Cookie
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Router
+import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,7 +25,7 @@ internal fun SetupPrivacyPage(state: SetupUiState, metrics: PageMetrics, scrollS
         PageHeader(stringResource(R.string.setup_privacy_title), stringResource(R.string.setup_privacy_body), metrics)
         Spacer(Modifier.height(24.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.Cookie,
+            icon = Icons.Rounded.Cookie,
             title = stringResource(R.string.block_third_party_cookies),
             body = stringResource(R.string.block_third_party_cookies_summary),
             checked = state.blockThirdPartyCookies,
@@ -37,7 +37,7 @@ internal fun SetupPrivacyPage(state: SetupUiState, metrics: PageMetrics, scrollS
         )
         Spacer(Modifier.height(10.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.Lock,
+            icon = Icons.Rounded.Lock,
             title = stringResource(R.string.https_only),
             body = stringResource(R.string.https_only_summary),
             checked = state.httpsOnly,
@@ -49,7 +49,7 @@ internal fun SetupPrivacyPage(state: SetupUiState, metrics: PageMetrics, scrollS
         )
         Spacer(Modifier.height(10.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.DeleteSweep,
+            icon = Icons.Rounded.DeleteSweep,
             title = stringResource(R.string.clear_on_exit_title),
             body = stringResource(R.string.clear_on_exit_summary),
             checked = state.clearOnExit,
@@ -69,7 +69,7 @@ internal fun SetupSecurityPage(state: SetupUiState, metrics: PageMetrics, scroll
         PageHeader(stringResource(R.string.setup_security_title), stringResource(R.string.setup_security_body), metrics)
         Spacer(Modifier.height(24.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.Lock,
+            icon = Icons.Rounded.Lock,
             title = stringResource(R.string.https_only),
             body = stringResource(R.string.https_only_summary),
             checked = state.httpsOnly,
@@ -83,7 +83,7 @@ internal fun SetupSecurityPage(state: SetupUiState, metrics: PageMetrics, scroll
         SectionTitle(stringResource(R.string.setup_section_more_protection).uppercase(), metrics, Modifier.rise(3))
         Spacer(Modifier.height(10.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.Router,
+            icon = Icons.Rounded.Router,
             title = stringResource(R.string.webrtc_protection_title),
             body = stringResource(R.string.webrtc_protection_summary),
             checked = state.webRtcProtection,
@@ -95,7 +95,7 @@ internal fun SetupSecurityPage(state: SetupUiState, metrics: PageMetrics, scroll
         )
         Spacer(Modifier.height(10.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.DeleteSweep,
+            icon = Icons.Rounded.DeleteSweep,
             title = stringResource(R.string.clear_on_exit_title),
             body = stringResource(R.string.clear_on_exit_summary),
             checked = state.clearOnExit,
@@ -107,7 +107,7 @@ internal fun SetupSecurityPage(state: SetupUiState, metrics: PageMetrics, scroll
         )
         Spacer(Modifier.height(10.dp))
         SetupToggleCard(
-            icon = Icons.Outlined.ScreenLockPortrait,
+            icon = Icons.Rounded.ScreenLockPortrait,
             title = stringResource(R.string.screenshot_blocking_title),
             body = stringResource(R.string.screenshot_blocking_summary),
             checked = state.screenshotBlocking,

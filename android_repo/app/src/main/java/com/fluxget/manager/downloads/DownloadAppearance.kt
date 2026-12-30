@@ -3,10 +3,10 @@ package com.fluxget.manager.downloads
 import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
@@ -33,7 +33,7 @@ enum class DownloadDensity(val cardPadding: Dp, val gap: Dp, val outer: Dp) {
 enum class DownloadTapAction { OPEN, SHEET, SHARE }
 
 enum class SheetActionId(@StringRes val label: Int, val icon: ImageVector) {
-    FOLDER(R.string.downloads_sheet_folder, Icons.Outlined.FolderOpen),
+    FOLDER(R.string.downloads_sheet_folder, Icons.Rounded.FolderOpen),
     RENAME(R.string.downloads_sheet_rename, Icons.Rounded.Edit),
     DOWNLOAD_NEXT(R.string.downloads_sheet_download_next, Icons.Rounded.VerticalAlignTop),
     SETTINGS(R.string.downloads_sheet_settings, Icons.Rounded.Tune),
@@ -43,10 +43,10 @@ enum class SheetActionId(@StringRes val label: Int, val icon: ImageVector) {
     REDOWNLOAD(R.string.downloads_sheet_redownload, Icons.Rounded.Refresh),
     REDOWNLOAD_CUSTOM(R.string.downloads_sheet_redownload_custom, Icons.Rounded.Download),
     COPY_LINK(R.string.downloads_sheet_copy_link, Icons.Rounded.Link),
-    COPY_NAME(R.string.downloads_sheet_copy_name, Icons.Outlined.ContentCopy),
-    COPY_PATH(R.string.downloads_sheet_copy_path, Icons.Outlined.ContentCopy),
-    PROPERTIES(R.string.download_menu_properties, Icons.Outlined.Info),
-    LOG(R.string.download_log_view, Icons.Outlined.BugReport)
+    COPY_NAME(R.string.downloads_sheet_copy_name, Icons.Rounded.ContentCopy),
+    COPY_PATH(R.string.downloads_sheet_copy_path, Icons.Rounded.ContentCopy),
+    PROPERTIES(R.string.download_menu_properties, Icons.Rounded.Info),
+    LOG(R.string.download_log_view, Icons.Rounded.BugReport)
 }
 
 object DownloadAppearanceKeys {

@@ -3223,4 +3223,15 @@
     <string name="download_manual_format_hls">HLS / M3U8</string>
     <string name="download_manual_format_magnet">Magnet</string>
     <string name="download_manual_format_torrent">.torrent</string>
+    <string name="downloads_clipboard_empty">No link found in clipboard</string>
+    <string name="address_bar_position_floating">Floating</string>
+    <string name="address_bar_position_floating_desc">Floating top and bottom bars that tuck into circles while scrolling</string>
+    <string name="floating_bar_expand">Show bar</string>
+    <string name="live_updates_sheet_title">Enable Live Updates</string>
+    <string name="live_updates_sheet_subtitle">Show download progress on the status bar, lock screen, or island</string>
+    <string name="live_updates_sheet_step_1">Tap Open settings below</string>
+    <string name="live_updates_sheet_step_2">Find Live Updates or Promoted Notifications</string>
+    <string name="live_updates_sheet_step_3">Turn the switch on for FluxGet</string>
+    <string name="live_updates_sheet_open_settings">Open settings</string>
+    <string name="live_updates_sheet_not_now">Not now</string>
 </resources>

@@ -3,7 +3,7 @@ import com.fluxget.manager.ui.FluxGetDropdownTextItem
 import com.fluxget.manager.ui.FluxGetDropdownMenu
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 
@@ -732,7 +732,7 @@ fun DownloadManualDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.FolderOpen,
+                                imageVector = Icons.Rounded.FolderOpen,
                                 contentDescription = null,
                                 tint = colors.accentStroke,
                                 modifier = Modifier.size(20.dp)

@@ -18,12 +18,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -106,7 +106,7 @@ fun CustomThemesScreen(
                         SettingsSection(colors.cardBackground) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
                                 Icon(
-                                    Icons.Filled.ColorLens,
+                                    Icons.Rounded.ColorLens,
                                     contentDescription = null,
                                     tint = colors.primary,
                                     modifier = Modifier.size(24.dp)
@@ -130,7 +130,7 @@ fun CustomThemesScreen(
                                 contentColor = colors.onPrimary
                             )
                         ) {
-                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 stringResource(R.string.custom_theme_create),
@@ -169,7 +169,7 @@ fun CustomThemesScreen(
 @Composable
 private fun EmptyState() {
     FluxGetEmptyState(
-        icon = Icons.Filled.ColorLens,
+        icon = Icons.Rounded.ColorLens,
         title = stringResource(R.string.custom_theme_empty_title),
         message = stringResource(R.string.custom_theme_empty_message)
     )
@@ -230,7 +230,7 @@ private fun ThemeCard(
         }
         IconButton(onClick = onEdit) {
             Icon(
-                Icons.Filled.Edit,
+                Icons.Rounded.Edit,
                 contentDescription = stringResource(R.string.custom_theme_edit),
                 tint = colors.iconTint
             )
@@ -238,7 +238,7 @@ private fun ThemeCard(
         Box {
             IconButton(onClick = { menuOpen = true }) {
                 Icon(
-                    Icons.Filled.MoreVert,
+                    Icons.Rounded.MoreVert,
                     contentDescription = stringResource(R.string.custom_theme_more),
                     tint = colors.iconTint
                 )
@@ -247,11 +247,11 @@ private fun ThemeCard(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false }
             ) {
-                ListMenuItem(Icons.Filled.ContentCopy, stringResource(R.string.custom_theme_duplicate), checked = false) {
+                ListMenuItem(Icons.Rounded.ContentCopy, stringResource(R.string.custom_theme_duplicate), checked = false) {
                     menuOpen = false
                     onDuplicate()
                 }
-                ListMenuItem(Icons.Filled.Delete, stringResource(R.string.custom_theme_delete), checked = false) {
+                ListMenuItem(Icons.Rounded.Delete, stringResource(R.string.custom_theme_delete), checked = false) {
                     menuOpen = false
                     onDelete()
                 }

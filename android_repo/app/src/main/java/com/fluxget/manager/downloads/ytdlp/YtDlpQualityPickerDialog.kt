@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.PlayCircleOutline
-import androidx.compose.material.icons.filled.VideoFile
+import androidx.compose.material.icons.rounded.AudioFile
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.PlayCircleOutline
+import androidx.compose.material.icons.rounded.VideoFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -309,7 +309,7 @@ fun YtDlpQualityPickerDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.ErrorOutline,
+                            imageVector = Icons.Rounded.ErrorOutline,
                             contentDescription = null,
                             tint = colors.colorError,
                             modifier = Modifier.size(38.dp)
@@ -350,7 +350,7 @@ fun YtDlpQualityPickerDialog(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Filled.PlayCircleOutline,
+                                    imageVector = Icons.Rounded.PlayCircleOutline,
                                     contentDescription = null,
                                     tint = colors.secondaryText,
                                     modifier = Modifier.size(28.dp)
@@ -471,7 +471,7 @@ private fun FormatOptionRow(
     ) {
         FluxGetRadioButton(selected = selected)
         Icon(
-            imageVector = if (option.isAudioOnly) Icons.Filled.AudioFile else Icons.Filled.VideoFile,
+            imageVector = if (option.isAudioOnly) Icons.Rounded.AudioFile else Icons.Rounded.VideoFile,
             contentDescription = null,
             tint = if (selected) colors.primary else colors.iconTint,
             modifier = Modifier.size(20.dp)

@@ -37,7 +37,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material3.Text
@@ -659,7 +659,7 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
                             modifier = Modifier.align(Alignment.Center)
                         )
                         TabMenuSection.INCOGNITO -> FluxGetEmptyState(
-                            icon = Icons.Outlined.VisibilityOff,
+                            icon = Icons.Rounded.VisibilityOff,
                             title = stringResource(R.string.incognito),
                             message = stringResource(R.string.no_tabs),
                             actionLabel = stringResource(R.string.new_incognito_tab),

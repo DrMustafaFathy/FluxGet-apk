@@ -1,7 +1,8 @@
 package com.fluxget.manager.browser
 import com.fluxget.manager.ui.status.formatCompactCount
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
@@ -120,15 +121,12 @@ private fun AddressBarHomeButton(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (useDownloadsIcon) {
-                    // === DOWNLOADS_TOOLBAR_ICON ===
-                    // تغيير أيقونة زر الرجوع للتحميلات في الشريط العلوي من هنا
                     Icon(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_notification_24),
+                        imageVector = Icons.Rounded.Download,
                         contentDescription = stringResource(R.string.menu_downloads),
                         tint = if (badgeCount > 0) colors.accentStroke else colors.iconTint,
                         modifier = Modifier.size(22.dp)
                     )
-                    // === END DOWNLOADS_TOOLBAR_ICON ===
                 } else {
                     Icon(
                         imageVector = Icons.Rounded.Home,
@@ -252,7 +250,7 @@ internal fun AddressBarRow(
         } else 0
         if (isIncognito) {
             Icon(
-                imageVector = Icons.Outlined.VisibilityOff,
+                imageVector = Icons.Rounded.VisibilityOff,
                 contentDescription = stringResource(R.string.incognito),
                 tint = colors.iconTint,
                 modifier = Modifier.padding(end = 8.dp).size(20.dp)

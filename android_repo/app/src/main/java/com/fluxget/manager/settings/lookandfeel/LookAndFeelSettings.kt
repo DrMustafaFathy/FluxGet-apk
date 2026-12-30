@@ -32,7 +32,12 @@ object LookAndFeelSettings {
     )
     val ADDRESS_BAR_POSITION = SettingSpec(
         R.string.pref_address_bar_position_title, Icons.Rounded.WebAsset,
-        keywords = listOf(R.string.address_bar_position_top, R.string.address_bar_position_bottom, R.string.address_bar_position_split)
+        keywords = listOf(
+            R.string.address_bar_position_floating,
+            R.string.address_bar_position_top,
+            R.string.address_bar_position_bottom,
+            R.string.address_bar_position_split
+        )
     )
     val SCROLL_HIDE_MODE = SettingSpec(
         R.string.pref_nested_scroll_title, Icons.Rounded.SwapVert,

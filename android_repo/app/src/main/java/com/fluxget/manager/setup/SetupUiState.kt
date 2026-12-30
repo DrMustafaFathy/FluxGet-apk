@@ -28,7 +28,7 @@ class SetupUiState(
     var language by mutableStateOf("system")
     var showAllAccents by mutableStateOf(false)
 
-    var addressBarPosition by mutableStateOf("split")
+    var addressBarPosition by mutableStateOf("floating")
     var menuStyle by mutableStateOf("popup")
     var scrollHideMode by mutableStateOf("both")
 

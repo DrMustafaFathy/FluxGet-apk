@@ -76,7 +76,11 @@ import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 
 @Composable
-internal fun MenuTriggerButton(activity: MainActivity, modifier: Modifier = Modifier) {
+internal fun MenuTriggerButton(
+    activity: MainActivity,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.MoreVert
+) {
     var expanded by remember { mutableStateOf(false) }
     var openCount by remember { mutableIntStateOf(0) }
     var snapshot by remember { mutableStateOf<BrowserMenuSnapshot?>(null) }
@@ -102,7 +106,7 @@ internal fun MenuTriggerButton(activity: MainActivity, modifier: Modifier = Modi
             expanded = true
         }) {
             Icon(
-                imageVector = Icons.Rounded.MoreVert,
+                imageVector = icon,
                 contentDescription = stringResource(R.string.menu),
                 tint = colors.iconTint
             )

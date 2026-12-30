@@ -1,5 +1,5 @@
 package com.fluxget.manager.setup
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.getValue
 
 import androidx.compose.animation.core.Easing
@@ -149,6 +149,32 @@ fun AddressBarPreview(position: String, bg: Color, surface: Color, onSurface: Co
             .background(bg)
     ) {
         when (position) {
+            "floating" -> {
+                ContentLinesStack(onSurface, topPad = 20.dp, bottomPad = 20.dp)
+                Row(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(surface))
+                    Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)).background(surface))
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(surface))
+                }
+                Row(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(surface))
+                    Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)).background(surface))
+                }
+            }
             "top" -> {
                 Box(Modifier.fillMaxWidth().height(BarHeight).align(Alignment.TopCenter).background(surface))
                 Pill(onSurface, atTop = true)
@@ -182,7 +208,7 @@ fun MenuStylePreview(
     val topColor = topBarColorFor(addressBarPosition, surface, bg)
     val bottomColor = bottomBarColorFor(addressBarPosition, surface, bg)
     val bottomVisible = addressBarPosition != "top"
-    val navDotsVisible = addressBarPosition == "split"
+    val navDotsVisible = addressBarPosition == "split" || addressBarPosition == "floating"
     val pillAtTop = addressBarPosition != "bottom"
     val cardAtTop = addressBarPosition != "bottom"
 
@@ -253,7 +279,7 @@ fun scrollCardVisible(kind: String, position: String): Boolean = when (kind) {
     "off" -> true
     "search_bar" -> position != "bottom"
     "navigation_bar" -> position != "top"
-    "both" -> position == "split"
+    "both" -> position == "split" || position == "floating"
     else -> true
 }
 
@@ -269,7 +295,7 @@ fun ScrollHidePreview(
     val topColor = topBarColorFor(addressBarPosition, surface, bg)
     val bottomColor = bottomBarColorFor(addressBarPosition, surface, bg)
     val pillAtTop = addressBarPosition != "bottom"
-    val navDotsVisible = addressBarPosition == "split"
+    val navDotsVisible = addressBarPosition == "split" || addressBarPosition == "floating"
 
     val transition = rememberInfiniteTransition(label = "scrollHide")
     val f = if (animate) {

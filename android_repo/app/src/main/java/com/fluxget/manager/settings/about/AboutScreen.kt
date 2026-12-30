@@ -132,7 +132,8 @@ fun AboutScreen(
             SettingsRow(
                 icon = Icons.Rounded.SystemUpdate,
                 title = stringResource(R.string.about_check_app_updates_title),
-                summary = stringResource(R.string.about_check_app_updates_summary),
+                summary = "",
+                infoDescription = stringResource(R.string.about_check_app_updates_summary),
                 colors = colors,
                 onClick = onCheckAppUpdatesClick
             )
@@ -140,7 +141,8 @@ fun AboutScreen(
             SettingsRow(
                 icon = Icons.Rounded.VideoLibrary,
                 title = stringResource(R.string.about_check_ytdlp_updates_title),
-                summary = stringResource(R.string.about_check_ytdlp_updates_summary),
+                summary = "",
+                infoDescription = stringResource(R.string.about_check_ytdlp_updates_summary),
                 colors = colors,
                 onClick = onCheckYtDlpUpdatesClick
             )

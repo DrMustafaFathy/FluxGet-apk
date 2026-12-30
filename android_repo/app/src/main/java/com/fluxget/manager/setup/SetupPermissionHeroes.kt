@@ -21,15 +21,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.automirrored.outlined.Chat
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -208,7 +208,7 @@ internal fun NotificationHero(modifier: Modifier = Modifier) {
                         .clip(RoundedCornerShape(12.dp))
                         .background(primary.copy(alpha = 0.18f))
                 ) {
-                    Icon(Icons.Outlined.Movie, null, tint = primary, modifier = Modifier.size(26.dp))
+                    Icon(Icons.Rounded.Movie, null, tint = primary, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -232,7 +232,7 @@ internal fun NotificationHero(modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(36.dp).clip(CircleShape).background(primary)
                 ) {
-                    Icon(Icons.Outlined.Pause, null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Pause, null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -268,12 +268,12 @@ internal fun DefaultBrowserHero(modifier: Modifier = Modifier) {
     val pop = rememberEntrances(1)[0]
     LaunchedEffect(Unit) { if (pop.value < 1f) pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 170f)) }
     val apps = listOf(
-        Icons.Outlined.Email,
-        Icons.AutoMirrored.Outlined.Chat,
-        Icons.Outlined.QrCode2,
-        Icons.AutoMirrored.Outlined.Article,
-        Icons.Outlined.Forum,
-        Icons.Outlined.Sms
+        Icons.Rounded.Email,
+        Icons.AutoMirrored.Rounded.Chat,
+        Icons.Rounded.QrCode2,
+        Icons.AutoMirrored.Rounded.Article,
+        Icons.Rounded.Forum,
+        Icons.Rounded.Sms
     )
     val primary = colors.primary
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -334,7 +334,7 @@ internal fun DefaultBrowserHero(modifier: Modifier = Modifier) {
                     .clip(CircleShape)
                     .background(primary)
             ) {
-                Icon(Icons.Outlined.Link, null, tint = colors.onPrimary, modifier = Modifier.size(bubble * 0.36f))
+                Icon(Icons.Rounded.Link, null, tint = colors.onPrimary, modifier = Modifier.size(bubble * 0.36f))
             }
         }
         Box(

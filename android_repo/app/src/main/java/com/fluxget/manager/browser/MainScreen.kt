@@ -9,7 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
@@ -211,7 +211,7 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
             modifier = Modifier.align(Alignment.BottomEnd)
         )
         if (!state.isFullscreen && !state.isShortcutFrameless && !state.searchOverlayOpen && !tabSwitcherOpen &&
-            state.addressBarPosition != AddressBarPosition.SPLIT
+            (state.addressBarPosition == AddressBarPosition.TOP || state.addressBarPosition == AddressBarPosition.BOTTOM)
         ) {
             BrowserFloatingPill(
                 state = state,
@@ -234,6 +234,32 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
         val tabStripAtTop = resolveTabBarAtTop(state.tabStripPosition, state.addressBarPosition)
         val tabGroupBarAtTop = resolveTabBarAtTop(state.tabGroupBarPosition, state.addressBarPosition)
         val chromeVisible = !state.isFullscreen && !state.isShortcutFrameless
+
+        if (!state.isFullscreen && !state.isShortcutFrameless && state.addressBarPosition == AddressBarPosition.FLOATING) {
+            FloatingBrowserTopBar(
+                activity = activity,
+                state = state,
+                statusBarPaddingPx = effectiveStatusBarPx,
+                onDownloadsClick = { activity.onMenuDownloads() },
+                onExpandRequest = { activity.expandTopBar() },
+                onAddressBarClick = { activity.openSearchOverlay(isBottom = false) },
+                onSiteInfoClick = { if (!activity.openSiteInfo()) activity.openSearchOverlay(isBottom = false) },
+                onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
+                onTabCountClick = openTabSwitcher,
+                onSwipeTabChange = { direction -> activity.onSwipeTabChange(direction) },
+                modifier = Modifier.align(Alignment.TopStart)
+            )
+            FloatingBrowserBottomBar(
+                activity = activity,
+                state = state,
+                navBarPaddingPx = maxOf(rawImePx, effectiveNavBarPx),
+                onHomeClick = { activity.navGoHome() },
+                onExpandRequest = { activity.expandBottomBar() },
+                onNewTabClick = { if (state.isIncognito) activity.onNewIncognitoTab() else activity.onNewTab() },
+                onTabCountClick = openTabSwitcher,
+                modifier = Modifier.align(Alignment.BottomStart)
+            )
+        }
 
         if (!state.isFullscreen && !state.isShortcutFrameless && (state.addressBarPosition == AddressBarPosition.TOP || state.addressBarPosition == AddressBarPosition.SPLIT)) {
             TopToolbar(
@@ -942,7 +968,7 @@ private fun bottomActionEnabled(action: BottomBarAction, state: MainUiState): Bo
 
 private fun bottomActionIcon(action: BottomBarAction, state: MainUiState): ImageVector = when (action) {
     BottomBarAction.RELOAD -> if (state.isPageLoading) Icons.Rounded.Close else Icons.Rounded.Refresh
-    BottomBarAction.BOOKMARK -> if (state.isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder
+    BottomBarAction.BOOKMARK -> if (state.isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder
     else -> action.icon()
 }
 
