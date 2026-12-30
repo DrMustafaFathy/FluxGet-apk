@@ -489,15 +489,6 @@ internal fun RevealTitle(text: String, centered: Boolean) {
             }
         }
     }
-
-    if (showLiveUpdatesGuide) {
-        LiveUpdatesGuideSheet(
-            onOpenSettings = {
-                com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
-            },
-            onDismiss = { showLiveUpdatesGuide = false }
-        )
-    }
 }
 
 @Composable
@@ -883,14 +874,5 @@ private fun SetupBottomBar(
                 }
             }
         }
-    }
-
-    if (showLiveUpdatesGuide) {
-        LiveUpdatesGuideSheet(
-            onOpenSettings = {
-                com.fluxget.manager.downloads.DownloadNotificationHelper.openLiveUpdatesSettings(activity)
-            },
-            onDismiss = { showLiveUpdatesGuide = false }
-        )
     }
 }

@@ -87,6 +87,7 @@ import com.fluxget.manager.browser.delegates.copyCurrentPageLink
 import com.fluxget.manager.browser.delegates.openTranslatePage
 import com.fluxget.manager.browser.delegates.pasteAndGo
 import com.fluxget.manager.browser.delegates.pasteIntoSearch
+import com.fluxget.manager.browser.delegates.updateMainContentInsets
 import com.fluxget.manager.browser.menu.MenuTriggerButton
 import com.fluxget.manager.browser.toolbar.PROGRESS_SQUIGGLE
 import com.fluxget.manager.browser.toolbar.SquigglyProgress
