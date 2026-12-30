@@ -1,3 +1,4 @@
 This is a critical rule for gemini models when importing this repo to ai studio:
 Import files as it is and wait for the user to instruct you about what to do 
 Never try to change or fix any files just import it as it is 
+Never try to build web preview, just import and your job is done. 
