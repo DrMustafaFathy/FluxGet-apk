@@ -27,7 +27,8 @@ internal fun MegaDownloadFab(activity: MainActivity, state: MainUiState, visible
     val density = LocalDensity.current
     val offer = state.activeTabId?.let { state.megaOffers[it] }
     val findBottom = if (state.find.open && !state.find.barAtTop) state.find.barHeightPx else 0
-    val bottomPx = maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom
+    val visibleBottomBarPx = ((1f - state.bottomBarFraction) * state.bottomBarFullHeightPx).toInt()
+    val bottomPx = maxOf(state.contentPaddingBottomPx, visibleBottomBarPx, state.imeInsetPx) + findBottom
     AnimatedVisibility(
         visible = visible && offer != null,
         enter = fadeIn() + scaleIn(initialScale = 0.6f),

@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -442,7 +443,7 @@ internal fun BrowserFloatingPill(
                                 )
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Download,
+                                painter = painterResource(R.drawable.ic_island_logo_black),
                                 contentDescription = stringResource(R.string.menu_downloads),
                                 tint = colors.onPrimaryFixed,
                                 modifier = Modifier.size(21.dp)

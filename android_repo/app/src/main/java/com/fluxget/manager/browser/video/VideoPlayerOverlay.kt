@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -404,7 +405,7 @@ private fun VideoPlayerOverlayContent(video: VideoUiState, controller: VideoPlay
                             if (video.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                             stringResource(if (video.paused) R.string.video_player_play else R.string.video_player_pause),
                             tint = colors.onPrimary,
-                            modifier = Modifier.size(36.dp)
+                            modifier = Modifier.size(36.dp).then(if (video.paused) Modifier.absoluteOffset(x = (-0.9).dp) else Modifier)
                         )
                     }
                     PlayerIcon(skipForwardIcon, stringResource(R.string.video_player_forward)) {

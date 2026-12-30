@@ -176,7 +176,11 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
             update = { view ->
                 val findTop = if (state.find.open && state.find.barAtTop) state.find.barHeightPx else 0
                 val findBottom = if (state.find.open && !state.find.barAtTop) state.find.barHeightPx else 0
-                view.setPadding(0, state.contentPaddingTopPx + findTop, 0, maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom)
+                val desiredTop = state.contentPaddingTopPx + findTop
+                val desiredBottom = maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom
+                if (view.paddingTop != desiredTop || view.paddingBottom != desiredBottom) {
+                    view.setPadding(0, desiredTop, 0, desiredBottom)
+                }
             }
         )
 
@@ -241,11 +245,9 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
                 activity = activity,
                 state = state,
                 statusBarPaddingPx = effectiveStatusBarPx,
-                onDownloadsClick = { activity.onMenuDownloads() },
-                onExpandRequest = { activity.expandTopBar() },
+                onHomeClick = { activity.navGoHome() },
                 onAddressBarClick = { activity.openSearchOverlay(isBottom = false) },
                 onSiteInfoClick = { if (!activity.openSiteInfo()) activity.openSearchOverlay(isBottom = false) },
-                onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
                 onTabCountClick = openTabSwitcher,
                 onSwipeTabChange = { direction -> activity.onSwipeTabChange(direction) },
                 modifier = Modifier.align(Alignment.TopStart)
@@ -254,10 +256,11 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
                 activity = activity,
                 state = state,
                 navBarPaddingPx = maxOf(rawImePx, effectiveNavBarPx),
-                onHomeClick = { activity.navGoHome() },
-                onExpandRequest = { activity.expandBottomBar() },
+                onDownloadsClick = { activity.onMenuDownloads() },
+                onReloadClick = { activity.navRefreshOrStop() },
                 onNewTabClick = { if (state.isIncognito) activity.onNewIncognitoTab() else activity.onNewTab() },
                 onTabCountClick = openTabSwitcher,
+                onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
                 modifier = Modifier.align(Alignment.BottomStart)
             )
         }

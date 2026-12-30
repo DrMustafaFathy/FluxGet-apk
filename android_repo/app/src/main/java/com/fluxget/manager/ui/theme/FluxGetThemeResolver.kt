@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 internal data class FluxGetResolvedTheme(
     val primary: Color,
@@ -110,13 +111,8 @@ private val ON_LIGHT = Color(0xFF161821)
 private val ON_LIGHT_MEDIUM = Color(0xFF585D70)
 private val INK_DARK = Color(0xFF161821)
 
-private fun contrastOn(background: Color): Color {
-    val r = background.red
-    val g = background.green
-    val b = background.blue
-    val luminance = 0.2126f * r + 0.7152f * g + 0.0722f * b
-    return if (luminance > 0.50f) INK_DARK else ON_DARK
-}
+private fun contrastOn(background: Color): Color =
+    if (background.luminance() > 0.50f) INK_DARK else ON_DARK
 
 private fun elevatedCardColor(surface: Color, onSurface: Color, isLight: Boolean): Color =
     lerp(surface, if (isLight) Color(0xFFF7F8FB) else onSurface, if (isLight) 0.55f else 0.045f)

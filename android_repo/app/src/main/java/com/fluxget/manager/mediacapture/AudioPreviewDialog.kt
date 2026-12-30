@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -157,7 +158,8 @@ fun AudioPreviewDialog(
                             Icon(
                                 if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = stringResource(if (isPlaying) R.string.action_pause else R.string.action_play),
-                                tint = colors.primary
+                                tint = colors.primary,
+                                modifier = if (isPlaying) Modifier else Modifier.absoluteOffset(x = (-0.6).dp)
                             )
                         }
                         FluxGetSlider(

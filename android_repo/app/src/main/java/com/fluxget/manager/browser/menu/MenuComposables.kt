@@ -2,8 +2,8 @@ package com.fluxget.manager.browser.menu
 
 import com.fluxget.manager.ui.status.formatCompactCount
 import com.fluxget.manager.util.get
-import com.fluxget.manager.ui.FluxGetDropdownMenu
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ScrollState
@@ -52,7 +52,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -63,8 +68,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.fluxget.manager.R
 import com.fluxget.manager.browser.MainActivity
@@ -75,18 +87,67 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 
+private class BrowserMenuPositionProvider(
+    private val gapPx: Int,
+    private val edgeMarginPx: Int
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val spaceBelow = windowSize.height - edgeMarginPx - anchorBounds.bottom - gapPx
+        val spaceAbove = anchorBounds.top - edgeMarginPx - gapPx
+        val openBelow = spaceBelow >= spaceAbove
+
+        val anchorCenterX = anchorBounds.left + anchorBounds.width / 2
+        val rawX = if (anchorCenterX >= windowSize.width / 2) {
+            anchorBounds.right - popupContentSize.width
+        } else {
+            anchorBounds.left
+        }
+        val rawY = if (openBelow) {
+            anchorBounds.bottom + gapPx
+        } else {
+            anchorBounds.top - gapPx - popupContentSize.height
+        }
+        val maxX = (windowSize.width - popupContentSize.width - edgeMarginPx).coerceAtLeast(edgeMarginPx)
+        val maxY = (windowSize.height - popupContentSize.height - edgeMarginPx).coerceAtLeast(edgeMarginPx)
+        return IntOffset(
+            x = rawX.coerceIn(edgeMarginPx, maxX),
+            y = rawY.coerceIn(edgeMarginPx, maxY)
+        )
+    }
+}
+
 @Composable
 internal fun MenuTriggerButton(
     activity: MainActivity,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Rounded.MoreVert
+    icon: ImageVector = Icons.Rounded.MoreVert,
+    enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
     var openCount by remember { mutableIntStateOf(0) }
     var snapshot by remember { mutableStateOf<BrowserMenuSnapshot?>(null) }
+    var anchorTopPx by remember { mutableIntStateOf(0) }
+    var anchorBottomPx by remember { mutableIntStateOf(0) }
     val colors = LocalFluxGetColors.current
+    val density = LocalDensity.current
+    val view = LocalView.current
     val configuration = LocalConfiguration.current
-    val maxMenuHeight = configuration.screenHeightDp.dp * 0.9f
+    val gapPx = with(density) { 8.dp.roundToPx() }
+    val edgeMarginPx = with(density) { 10.dp.roundToPx() }
+    val positionProvider = remember(gapPx, edgeMarginPx) {
+        BrowserMenuPositionProvider(gapPx = gapPx, edgeMarginPx = edgeMarginPx)
+    }
+    val screenHeightPx = view.height.takeIf { it > 0 } ?: with(density) { configuration.screenHeightDp.dp.roundToPx() }
+    val availableSpacePx = maxOf(
+        anchorTopPx - edgeMarginPx - gapPx,
+        screenHeightPx - edgeMarginPx - anchorBottomPx - gapPx
+    ).coerceAtLeast(with(density) { 220.dp.roundToPx() })
+    val maxMenuHeight = with(density) { availableSpacePx.toDp() }.coerceAtMost(configuration.screenHeightDp.dp * 0.78f)
     val actions = remember(activity) { activity.buildMenuActions(dismiss = { expanded = false }) }
     val rememberScroll = activity.prefs[MenuPrefs.REMEMBER_SCROLL]
     val scrollResetKey = if (rememberScroll) null else openCount
@@ -99,12 +160,21 @@ internal fun MenuTriggerButton(
         snapshot = snapshot?.let { current -> if (current.url == url) current.copy(page = page) else current }
     }
 
-    Box(modifier = modifier) {
-        IconButton(onClick = {
-            snapshot = activity.buildMenuSnapshot()
-            openCount++
-            expanded = true
-        }) {
+    Box(
+        modifier = modifier.onGloballyPositioned { coords ->
+            val top = coords.positionInWindow().y.toInt()
+            anchorTopPx = top
+            anchorBottomPx = top + coords.size.height
+        }
+    ) {
+        IconButton(
+            enabled = enabled,
+            onClick = {
+                snapshot = activity.buildMenuSnapshot()
+                openCount++
+                expanded = true
+            }
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = stringResource(R.string.menu),
@@ -113,13 +183,31 @@ internal fun MenuTriggerButton(
         }
 
         val currentSnapshot = snapshot
-        FluxGetDropdownMenu(
-            expanded = expanded && currentSnapshot != null,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.width(PopupMenuWidth).heightIn(max = maxMenuHeight),
-            scrollState = popupScrollState
-        ) {
-            if (currentSnapshot != null) BrowserMenuContent(currentSnapshot, actions)
+        if (expanded && currentSnapshot != null) {
+            Popup(
+                popupPositionProvider = positionProvider,
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = true, clippingEnabled = false)
+            ) {
+                Surface(
+                    shape = PopupShape,
+                    color = colors.popupBackground,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, colors.popupStroke),
+                    modifier = Modifier
+                        .width(PopupMenuWidth)
+                        .heightIn(max = maxMenuHeight)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(popupScrollState)
+                            .padding(vertical = 8.dp)
+                    ) {
+                        BrowserMenuContent(currentSnapshot, actions)
+                    }
+                }
+            }
         }
     }
 }
@@ -412,12 +500,21 @@ private fun MenuGridTile(entry: MenuEntryUi, iconBox: Dp, labels: Boolean, modif
                     .background(if (entry.active) colors.primary else colors.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    entry.icon,
-                    contentDescription = if (labels) null else entry.label,
-                    tint = if (entry.active) colors.onPrimaryFixed else colors.accentStroke,
-                    modifier = Modifier.size(iconBox * 0.42f)
-                )
+                if (entry.item == CustomizableMenuItem.DOWNLOADS) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_island_logo_black),
+                        contentDescription = if (labels) null else entry.label,
+                        tint = if (entry.active) colors.onPrimaryFixed else colors.accentStroke,
+                        modifier = Modifier.size(iconBox * 0.44f)
+                    )
+                } else {
+                    Icon(
+                        entry.icon,
+                        contentDescription = if (labels) null else entry.label,
+                        tint = if (entry.active) colors.onPrimaryFixed else colors.accentStroke,
+                        modifier = Modifier.size(iconBox * 0.42f)
+                    )
+                }
             }
             entry.badge?.let { MenuBadge(it, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp)) }
         }
@@ -494,7 +591,16 @@ private fun MenuItemRow(entry: MenuEntryUi, height: Dp, switchStyle: Boolean = f
                     .background(colors.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(entry.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                if (entry.item == CustomizableMenuItem.DOWNLOADS) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_island_logo_black),
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                } else {
+                    Icon(entry.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                }
             }
             entry.badge?.let { MenuBadge(it, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-5).dp)) }
         }

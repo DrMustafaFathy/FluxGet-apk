@@ -141,13 +141,13 @@ internal fun LibraryTileView(
         DownloadThumb(
             item = item,
             modifier = Modifier.fillMaxSize(),
-            requestPx = requestPx,
+            requestPx = 0,
             corner = 0.dp,
             iconSize = style.iconSize,
-            showDuration = style.isGrid,
+            showDuration = false,
             selected = selected,
-            showPreview = thumbnail != null,
-            thumbnail = thumbnail
+            showPreview = false,
+            thumbnail = null
         )
     }
 }

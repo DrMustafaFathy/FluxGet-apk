@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,7 +80,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -94,7 +97,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,6 +112,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
@@ -384,38 +390,66 @@ internal fun DownloadsQueueContent(
         )
     }
 
+    val colors = LocalFluxGetColors.current
+    val density = LocalDensity.current
+    val showSearchBar = hasAnyQueueItems || state.searchQuery.isNotBlank()
+    val defaultSearchHeightPx = with(density) { 64.dp.roundToPx() }
+    var pulseHeightPx by remember { mutableIntStateOf(0) }
+    var searchBarHeightPx by remember { mutableIntStateOf(defaultSearchHeightPx) }
+    val searchBarOffsetY by remember(showPulse) {
+        derivedStateOf {
+            if (!showPulse) 0
+            else if (gridState.firstVisibleItemIndex == 0) {
+                (pulseHeightPx - gridState.firstVisibleItemScrollOffset).coerceAtLeast(0)
+            } else {
+                0
+            }
+        }
+    }
+    val searchBarPinned by remember(showPulse) {
+        derivedStateOf {
+            showSearchBar && (!showPulse || gridState.firstVisibleItemIndex > 0 || (pulseHeightPx > 0 && gridState.firstVisibleItemScrollOffset >= pulseHeightPx))
+        }
+    }
+
     AdaptiveWidthContainer(maxContentWidth) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 340.dp),
-            state = gridState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 4.dp, bottom = 112.dp)
-        ) {
-            if (showPulse) {
-                item(key = "pulse", span = { GridItemSpan(maxLineSpan) }) {
-                    PulseCard(
-                        allItems = allItems,
-                        tick = tick,
-                        history = totalHistory,
-                        collapsed = pulseCollapsed,
-                        onToggleCollapse = onTogglePulseCollapsed,
-                        onPauseAll = onPauseAll,
-                        onResumeAll = onResumeAll
-                    )
+        Box(Modifier.fillMaxSize()) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 340.dp),
+                state = gridState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 112.dp)
+            ) {
+                if (showPulse) {
+                    item(key = "pulse", span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .onSizeChanged { pulseHeightPx = it.height }
+                                .padding(top = 4.dp)
+                        ) {
+                            PulseCard(
+                                allItems = allItems,
+                                tick = tick,
+                                history = totalHistory,
+                                collapsed = pulseCollapsed,
+                                onToggleCollapse = onTogglePulseCollapsed,
+                                onPauseAll = onPauseAll,
+                                onResumeAll = onResumeAll
+                            )
+                        }
+                    }
                 }
-            }
-            if (hasAnyQueueItems || state.searchQuery.isNotBlank()) {
-                item(key = "search_sort", span = { GridItemSpan(maxLineSpan) }) {
-                    DownloadsSearchSortRow(
-                        query = state.searchQuery,
-                        onQueryChange = { state.searchQuery = it },
-                        hint = stringResource(R.string.downloads_search_queue_hint),
-                        state = state,
-                        prefs = prefs
-                    )
+                if (showSearchBar) {
+                    item(key = "search_sort_spacer", span = { GridItemSpan(maxLineSpan) }) {
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(with(density) { searchBarHeightPx.toDp() })
+                        )
+                    }
                 }
-            }
-            if (items.isEmpty()) {
+                if (items.isEmpty()) {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         stringResource(R.string.downloads_empty_filtered),
@@ -459,6 +493,28 @@ internal fun DownloadsQueueContent(
                 item(key = "h_failed", span = { GridItemSpan(maxLineSpan) }) { GroupHeader(stringResource(R.string.downloads_group_failed), failed.size) }
                 items(failed, key = { it.id }) { cardAction(it) }
             }
+            }
+            if (showSearchBar) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .offset { IntOffset(0, searchBarOffsetY) }
+                        .onSizeChanged { searchBarHeightPx = it.height }
+                        .background(if (searchBarPinned) colors.background else Color.Transparent)
+                ) {
+                    DownloadsSearchSortRow(
+                        query = state.searchQuery,
+                        onQueryChange = { state.searchQuery = it },
+                        hint = stringResource(R.string.downloads_search_queue_hint),
+                        state = state,
+                        prefs = prefs
+                    )
+                    if (searchBarPinned) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider.copy(alpha = 0.65f)))
+                    }
+                }
+            }
         }
     }
 }
@@ -499,7 +555,6 @@ internal fun DownloadsSearchSortRow(
 ) {
     val colors = LocalFluxGetColors.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    var sortMenuOpen by remember { mutableStateOf(false) }
     val sortInteraction = remember { MutableInteractionSource() }
     fun applySort(key: DownloadSortKey, order: ListSortOrder) {
         state.sortKey = key
@@ -574,7 +629,7 @@ internal fun DownloadsSearchSortRow(
                     .fluxGetPressScale(sortInteraction)
                     .fluxGlassSurface(shape = CircleShape, strong = true)
                     .semantics { role = Role.Button }
-                    .clickable(interactionSource = sortInteraction, indication = null) { sortMenuOpen = true },
+                    .clickable(interactionSource = sortInteraction, indication = null) { state.sortMenuOpen = true },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -585,8 +640,8 @@ internal fun DownloadsSearchSortRow(
                 )
             }
             DownloadsSortMenu(
-                expanded = sortMenuOpen,
-                onDismiss = { sortMenuOpen = false },
+                expanded = state.sortMenuOpen,
+                onDismiss = { state.sortMenuOpen = false },
                 sortKey = state.sortKey,
                 sortOrder = state.sortOrder,
                 onSortByName = { applySort(DownloadSortKey.NAME, defaultSortOrder(DownloadSortKey.NAME)) },
@@ -836,7 +891,7 @@ private fun PulseAllActionButton(pausing: Boolean, onHero: Boolean = false, onCl
                         Icons.Rounded.PlayArrow,
                         contentDescription = stringResource(R.string.downloads_resume_all),
                         tint = tint,
-                        modifier = Modifier.size(20.dp).offset(x = 1.dp)
+                        modifier = Modifier.size(20.dp).absoluteOffset(x = (-0.5).dp)
                     )
                 }
             }
@@ -1069,7 +1124,7 @@ internal fun DownloadCard(
                                 tint = if (info.isError) colors.colorError else colors.onSurface,
                                 modifier = Modifier
                                     .size(20.dp)
-                                    .then(if (isPlayIcon) Modifier.offset(x = 1.dp) else Modifier)
+                                    .then(if (isPlayIcon) Modifier.absoluteOffset(x = (-0.5).dp) else Modifier)
                             )
                         }
                     }

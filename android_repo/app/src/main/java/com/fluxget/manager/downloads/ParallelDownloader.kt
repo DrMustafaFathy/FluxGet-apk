@@ -123,6 +123,7 @@ internal sealed interface ParallelOutcome {
 internal object ParallelDownloader {
 
     private const val MIN_SPLIT_BYTES = 512L * 1024L
+    private const val TAIL_SPLIT_BYTES = 256L * 1024L
     private const val BUFFER_BYTES = 256 * 1024
     private const val MONITOR_TICK_MS = 200L
     private const val CHECKPOINT_INTERVAL_MS = 6000L
@@ -132,7 +133,7 @@ internal object ParallelDownloader {
     private const val BASE_BACKOFF_MS = 1000L
     private const val SPEED_WINDOW_MS = 1000L
     private const val GIVE_UP_FAILURES = 8
-    private const val RANGE_STALL_MS = 30_000L
+    private const val RANGE_STALL_MS = 12_000L
     private const val STALL_RETRY_MS = 500L
     private const val MAX_WHOLE_FILE_ANSWERS = 3
 
@@ -215,11 +216,18 @@ internal object ParallelDownloader {
         }
 
         fun canSplitMore(): Boolean = !autoSplit || ranges.size < DownloadAutoTuner.MAX_AUTO_PARTS
+        fun inTailPhase(now: Long): Boolean =
+            rateLimitUntil.get() <= now &&
+                refused.get() == 0 &&
+                ranges.none { !it.active && !it.complete } &&
+                ranges.count { !it.complete } < allowedWorkers()
+        fun effectiveMinSplitBytes(now: Long): Long =
+            if (inTailPhase(now)) minOf(minSplitBytes, TAIL_SPLIT_BYTES) else minSplitBytes
 
-        fun splitRange(victim: PartRange): PartRange? = synchronized(victim) {
+        fun splitRange(victim: PartRange, splitThreshold: Long): PartRange? = synchronized(victim) {
             val position = victim.position
             val remaining = victim.end - position + 1
-            if (remaining < minSplitBytes * 2 || !canSplitMore()) null else {
+            if (remaining < splitThreshold * 2 || !canSplitMore()) null else {
                 val middle = position + remaining / 2
                 val piece = PartRange(middle, victim.end, 0L).also { it.active = true }
                 victim.end = middle - 1
@@ -236,17 +244,20 @@ internal object ParallelDownloader {
                 free.active = true
                 free
             } else {
+                val threshold = effectiveMinSplitBytes(now)
                 val victim = if (canSplitMore()) {
-                    ranges.filter { it.active && it.remaining >= minSplitBytes * 2 }.maxByOrNull { it.remaining }
+                    ranges.filter { it.active && it.remaining >= threshold * 2 }.maxByOrNull { it.remaining }
                 } else null
-                if (victim == null) null else splitRange(victim)
+                if (victim == null) null else splitRange(victim, threshold)
             }
         }
 
         fun hasWaitingRanges(): Boolean = synchronized(lock) { ranges.any { !it.active && !it.complete } }
         fun hasWork(): Boolean = synchronized(lock) {
+            val now = System.currentTimeMillis()
             val splittable = canSplitMore()
-            ranges.any { !it.complete && (!it.active || (splittable && it.remaining >= minSplitBytes * 2)) }
+            val threshold = effectiveMinSplitBytes(now)
+            ranges.any { !it.complete && (!it.active || (splittable && it.remaining >= threshold * 2)) }
         }
         fun allComplete(): Boolean = synchronized(lock) { ranges.all { it.complete } }
         fun snapshot(): List<PartRange> = synchronized(lock) { ranges.toList() }

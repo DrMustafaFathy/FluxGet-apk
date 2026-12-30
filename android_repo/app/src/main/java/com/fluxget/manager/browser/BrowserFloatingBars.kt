@@ -1,12 +1,9 @@
 package com.fluxget.manager.browser
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -35,11 +32,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -68,6 +66,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -101,15 +100,14 @@ import com.fluxget.manager.mediacapture.MediaCaptureStore
 import com.fluxget.manager.mediacapture.PageMediaIdentity
 import com.fluxget.manager.translation.EmptyPageTranslationState
 import com.fluxget.manager.ui.status.formatCompactCount
-import com.fluxget.manager.ui.theme.FluxGetMotion
+import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.stripUrlForDisplay
-import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val FloatingBarCircleSize = 46.dp
-private const val COLLAPSE_FRACTION_THRESHOLD = 0.35f
+private const val BAR_INTERACTIVE_THRESHOLD = 0.85f
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -117,11 +115,9 @@ internal fun FloatingBrowserTopBar(
     activity: MainActivity,
     state: MainUiState,
     statusBarPaddingPx: Int,
-    onDownloadsClick: () -> Unit,
-    onExpandRequest: () -> Unit,
+    onHomeClick: () -> Unit,
     onAddressBarClick: () -> Unit,
     onSiteInfoClick: () -> Unit,
-    onMediaCaptureClick: () -> Unit,
     onTabCountClick: () -> Unit,
     onSwipeTabChange: (Int) -> Boolean,
     modifier: Modifier = Modifier
@@ -129,36 +125,11 @@ internal fun FloatingBrowserTopBar(
     val colors = LocalFluxGetColors.current
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
-    val collapsed = state.topBarFraction > COLLAPSE_FRACTION_THRESHOLD
-
-    val allDownloads by FluxGetDownloadManager.downloadsFlow.collectAsState()
-    val downloadsBadgeCount = remember(allDownloads) {
-        allDownloads.count { it.status in DownloadStatus.RUNNING_OR_QUEUED }
-    }
+    val hideFraction = state.topBarFraction.coerceIn(0f, 1f)
+    val barInteractive = hideFraction < BAR_INTERACTIVE_THRESHOLD
 
     val activeTabId = state.activeTabId
     val addressBarText = state.addressBarTextTop
-    val mediaCaptureCount = if (state.isMediaCaptureEnabled && activeTabId != null) {
-        val items by MediaCaptureStore.observe(activeTabId).collectAsState()
-        val activeContext by MediaCaptureStore.observeActiveContext(activeTabId).collectAsState()
-        val pageUrl = MediaCaptureStore.pageUrlFor(activeTabId)?.takeIf { it.isNotBlank() }
-            ?: activeContext?.pageUrl?.takeIf { it.isNotBlank() }
-            ?: addressBarText
-        remember(items, pageUrl, activeContext) {
-            MediaCapturePostDedupe.dedupe(FacebookMediaFilter.filter(items, pageUrl, activeContext)).size
-        }
-    } else 0
-    val ytPrefetchState by if (state.isMediaCaptureEnabled && activeTabId != null) {
-        YtDlpPrefetchManager.observe(activeTabId).collectAsState()
-    } else {
-        remember { mutableStateOf<YtDlpPrefetchState>(YtDlpPrefetchState.Idle) }
-    }
-    val currentYtVideoId = remember(addressBarText) { PageMediaIdentity.youtubeVideoId(addressBarText) }
-    val ytPrefetchLoading = currentYtVideoId != null &&
-        (ytPrefetchState as? YtDlpPrefetchState.Loading)?.videoId == currentYtVideoId
-    val ytPrefetchReady = currentYtVideoId != null &&
-        (ytPrefetchState as? YtDlpPrefetchState.Ready)?.videoId == currentYtVideoId
-    val hasMediaSignal = mediaCaptureCount > 0 || ytPrefetchReady
 
     val activeWebView = remember(activeTabId, activity.uiState.tabsRevision) {
         activity.tabManager.find(activeTabId)?.webView
@@ -198,6 +169,7 @@ internal fun FloatingBrowserTopBar(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
             .onGloballyPositioned { coordinates ->
@@ -208,6 +180,16 @@ internal fun FloatingBrowserTopBar(
                     activity.updateMainContentInsets()
                 }
             }
+            .graphicsLayer {
+                val f = state.topBarFraction.coerceIn(0f, 1f)
+                val contentH = (state.topBarFullHeightPx - statusBarPaddingPx).coerceAtLeast(0).toFloat()
+                val travel = if (contentH > 0f) contentH else (FloatingBarCircleSize.toPx() + 12.dp.toPx())
+                translationY = -f * (travel + statusBarPaddingPx * 0.25f)
+                alpha = (1f - f * 1.15f).coerceIn(0f, 1f)
+                val scale = 1f - 0.06f * f
+                scaleX = scale
+                scaleY = scale
+            }
             .padding(
                 top = with(density) { statusBarPaddingPx.toDp() } + 8.dp,
                 start = 12.dp,
@@ -215,360 +197,7 @@ internal fun FloatingBrowserTopBar(
                 bottom = 4.dp
             )
     ) {
-        // Downloads circle (always visible; 1st tap expands bar if collapsed, 2nd tap opens Downloads)
-        val downloadsInteraction = remember { MutableInteractionSource() }
-        Box(contentAlignment = Alignment.Center) {
-            Surface(
-                shape = CircleShape,
-                color = colors.capsuleBackground,
-                border = if (collapsed && hasMediaSignal) BorderStroke(1.2.dp, colors.accentStroke) else glassBorder,
-                shadowElevation = shadowElev,
-                modifier = Modifier
-                    .size(FloatingBarCircleSize)
-                    .fluxGetPressScale(downloadsInteraction)
-                    .clip(CircleShape)
-                    .clickable(
-                        interactionSource = downloadsInteraction,
-                        indication = null,
-                        onClickLabel = stringResource(
-                            if (collapsed) R.string.floating_bar_expand else R.string.menu_downloads
-                        ),
-                        onClick = {
-                            if (collapsed) onExpandRequest() else onDownloadsClick()
-                        }
-                    )
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Download,
-                        contentDescription = stringResource(
-                            if (collapsed) R.string.floating_bar_expand else R.string.menu_downloads
-                        ),
-                        tint = if (downloadsBadgeCount > 0 || (collapsed && hasMediaSignal)) {
-                            colors.accentStroke
-                        } else {
-                            colors.iconTint
-                        },
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-            if (downloadsBadgeCount > 0) {
-                FloatingBadgeCount(
-                    count = downloadsBadgeCount,
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp)
-                )
-            } else if (collapsed && hasMediaSignal) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 1.dp, y = 1.dp)
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(colors.primary)
-                        .border(1.5.dp, colors.surface, CircleShape)
-                )
-            }
-        }
-
-        // Collapsible address bar + Media Capture
-        AnimatedVisibility(
-            visible = !collapsed,
-            enter = fadeIn(FluxGetMotion.fastEaseOut(170)) +
-                expandHorizontally(animationSpec = FluxGetMotion.liquidSpring(), expandFrom = Alignment.Start),
-            exit = fadeOut(FluxGetMotion.fastEaseOut(110)) +
-                shrinkHorizontally(animationSpec = FluxGetMotion.fastEaseOut(170), shrinkTowards = Alignment.Start),
-            modifier = Modifier.weight(1f)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(start = 8.dp)
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.capsuleBackground,
-                    border = glassBorder,
-                    shadowElevation = shadowElev,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(FloatingBarCircleSize)
-                        .combinedClickable(
-                            onClick = onAddressBarClick,
-                            onLongClick = {
-                                canPaste = activity.clipboardHasText()
-                                if (addressBarText.isNotEmpty() || canPaste) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    showEditMenu = true
-                                }
-                            }
-                        )
-                        .draggable(
-                            orientation = Orientation.Horizontal,
-                            state = rememberDraggableState { delta ->
-                                dragOffset = (dragOffset + delta).coerceIn(-maxDragPx, maxDragPx)
-                            },
-                            onDragStopped = {
-                                val value = dragOffset
-                                val settle: suspend (Float) -> Unit = { start ->
-                                    androidx.compose.animation.core.animate(start, 0f, animationSpec = tween(220)) { v, _ -> dragOffset = v }
-                                }
-                                when {
-                                    value <= -swipeThresholdPx -> {
-                                        swipeDirection = -1
-                                        if (onSwipeTabChange(-1)) dragOffset = 0f else settle(value)
-                                    }
-                                    value >= swipeThresholdPx -> {
-                                        swipeDirection = 1
-                                        if (onSwipeTabChange(1)) dragOffset = 0f else settle(value)
-                                    }
-                                    else -> settle(value)
-                                }
-                            }
-                        )
-                        .draggable(
-                            orientation = Orientation.Vertical,
-                            state = verticalDragState,
-                            onDragStopped = { velocity ->
-                                val distance = verticalDrag
-                                verticalDrag = 0f
-                                if (distance >= openTabsThresholdPx || (distance > 0f && velocity >= openTabsFlingPx)) {
-                                    onTabCountClick()
-                                }
-                            }
-                        )
-                ) {
-                    if (showEditMenu) {
-                        FloatingAddressBarEditMenu(
-                            showCopy = addressBarText.isNotEmpty(),
-                            showPaste = canPaste,
-                            onCopy = {
-                                showEditMenu = false
-                                activity.copyCurrentPageLink(addressBarText)
-                            },
-                            onPaste = {
-                                showEditMenu = false
-                                activity.pasteIntoSearch(false)
-                            },
-                            onPasteAndGo = {
-                                showEditMenu = false
-                                activity.pasteAndGo(false)
-                            },
-                            onDismiss = { showEditMenu = false }
-                        )
-                    }
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(FloatingBarCircleSize)
-                                .padding(start = 6.dp, end = 12.dp)
-                                .graphicsLayer {
-                                    translationX = dragOffset
-                                    translationY = verticalDrag.coerceIn(0f, maxVerticalNudgePx)
-                                }
-                        ) {
-                            val hasSiteInfo = addressBarText.isNotEmpty()
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .then(
-                                        if (hasSiteInfo) {
-                                            Modifier.clickable(
-                                                onClickLabel = stringResource(R.string.site_info_title),
-                                                onClick = onSiteInfoClick
-                                            )
-                                        } else Modifier
-                                    )
-                            ) {
-                                Icon(
-                                    imageVector = when {
-                                        state.isIncognito && !hasSiteInfo -> Icons.Rounded.VisibilityOff
-                                        !hasSiteInfo -> Icons.Rounded.Search
-                                        state.addressBarSecureTop -> Icons.Rounded.Lock
-                                        else -> Icons.Rounded.LockOpen
-                                    },
-                                    contentDescription = if (hasSiteInfo) stringResource(R.string.site_info_title) else null,
-                                    tint = if (hasSiteInfo && state.addressBarSecureTop) colors.accentStroke else colors.iconTint,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                            AnimatedContent(
-                                targetState = addressBarText,
-                                transitionSpec = {
-                                    if (swipeDirection < 0) {
-                                        (slideInHorizontally(tween(220)) { it } + fadeIn(tween(220))) togetherWith
-                                            (slideOutHorizontally(tween(220)) { -it } + fadeOut(tween(220)))
-                                    } else if (swipeDirection > 0) {
-                                        (slideInHorizontally(tween(220)) { -it } + fadeIn(tween(220))) togetherWith
-                                            (slideOutHorizontally(tween(220)) { it } + fadeOut(tween(220)))
-                                    } else {
-                                        fadeIn(tween(180)) togetherWith fadeOut(tween(180))
-                                    }
-                                },
-                                modifier = Modifier.padding(start = 4.dp).weight(1f),
-                                label = "floatingAddressText"
-                            ) { text ->
-                                Text(
-                                    text = if (text.isEmpty()) addressBarHint else if (state.stripUrlScheme) stripUrlForDisplay(text) else text,
-                                    color = if (text.isEmpty()) colors.secondaryText else colors.onSurface,
-                                    fontSize = 15.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (showTranslateButton) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .clickable(
-                                            onClickLabel = stringResource(R.string.translation_menu_translate),
-                                            onClick = { activity.openTranslatePage() }
-                                        )
-                                ) {
-                                    if (translationState.isTranslating) {
-                                        CircularProgressIndicator(
-                                            color = colors.primary,
-                                            strokeWidth = 2.dp,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Translate,
-                                            contentDescription = stringResource(R.string.translation_menu_translate),
-                                            tint = if (translationState.isTranslated) colors.primary else colors.iconTint,
-                                            modifier = Modifier.size(19.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        if (state.isPageLoading) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 18.dp)
-                                    .height(2.dp)
-                            ) {
-                                if (state.toolbarLayout.progressStyle == PROGRESS_SQUIGGLE) {
-                                    SquigglyProgress(
-                                        progress = state.pageLoadProgress / 100f,
-                                        color = colors.accentStroke,
-                                        trackColor = Color.Transparent,
-                                        modifier = Modifier.fillMaxWidth().height(2.dp)
-                                    )
-                                } else {
-                                    LinearProgressIndicator(
-                                        progress = { state.pageLoadProgress / 100f },
-                                        color = colors.accentStroke,
-                                        trackColor = Color.Transparent,
-                                        modifier = Modifier.fillMaxWidth().height(2.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (state.isMediaCaptureEnabled) {
-                    val mediaInteraction = remember { MutableInteractionSource() }
-                    Box(contentAlignment = Alignment.Center) {
-                        Surface(
-                            shape = CircleShape,
-                            color = colors.capsuleBackground,
-                            border = if (hasMediaSignal) BorderStroke(1.2.dp, colors.accentStroke) else glassBorder,
-                            shadowElevation = shadowElev,
-                            modifier = Modifier
-                                .size(FloatingBarCircleSize)
-                                .fluxGetPressScale(mediaInteraction)
-                                .clip(CircleShape)
-                                .clickable(
-                                    interactionSource = mediaInteraction,
-                                    indication = null,
-                                    onClick = onMediaCaptureClick
-                                )
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.VideoLibrary,
-                                    contentDescription = stringResource(R.string.menu_media_capture),
-                                    tint = if (hasMediaSignal) colors.accentStroke else colors.iconTint,
-                                    modifier = Modifier.size(21.dp)
-                                )
-                            }
-                        }
-                        if (mediaCaptureCount > 0) {
-                            FloatingBadgeCount(
-                                count = mediaCaptureCount,
-                                modifier = Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp)
-                            )
-                        } else if (ytPrefetchLoading) {
-                            CircularProgressIndicator(
-                                color = colors.primary,
-                                strokeWidth = 1.75.dp,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 1.dp, y = 1.dp)
-                                    .size(11.dp)
-                            )
-                        } else if (ytPrefetchReady) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 1.dp, y = 1.dp)
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.primary)
-                                    .border(1.5.dp, colors.surface, CircleShape)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun FloatingBrowserBottomBar(
-    activity: MainActivity,
-    state: MainUiState,
-    navBarPaddingPx: Int,
-    onHomeClick: () -> Unit,
-    onExpandRequest: () -> Unit,
-    onNewTabClick: () -> Unit,
-    onTabCountClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = LocalFluxGetColors.current
-    val density = LocalDensity.current
-    val haptic = LocalHapticFeedback.current
-    val collapsed = state.bottomBarFraction > COLLAPSE_FRACTION_THRESHOLD
-    val glassBorder = BorderStroke(1.dp, colors.capsuleBorder)
-    val shadowElev = 0.dp
-    val bottomPadding = with(density) { navBarPaddingPx.toDp() } + 10.dp
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { coordinates ->
-                val h = coordinates.size.height
-                if (h > 0 && state.bottomBarFullHeightPx != h) {
-                    state.bottomBarFullHeightPx = h
-                    activity.updateMainContentInsets()
-                }
-            }
-            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottomPadding)
-    ) {
-        // Home circle (always visible; 1st tap expands bar if collapsed, 2nd tap goes Home)
+        // Home button (top-left, swapped with Return to Downloads)
         val homeInteraction = remember { MutableInteractionSource() }
         Surface(
             shape = CircleShape,
@@ -580,120 +209,505 @@ internal fun FloatingBrowserBottomBar(
                 .fluxGetPressScale(homeInteraction)
                 .clip(CircleShape)
                 .clickable(
+                    enabled = barInteractive,
                     interactionSource = homeInteraction,
                     indication = null,
-                    onClickLabel = stringResource(
-                        if (collapsed) R.string.floating_bar_expand else R.string.home
-                    ),
-                    onClick = {
-                        if (collapsed) onExpandRequest() else onHomeClick()
-                    }
+                    onClickLabel = stringResource(R.string.home),
+                    onClick = onHomeClick
                 )
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Rounded.Home,
-                    contentDescription = stringResource(
-                        if (collapsed) R.string.floating_bar_expand else R.string.home
-                    ),
-                    tint = if (state.isHomePage && !collapsed) colors.accentStroke else colors.iconTint,
+                    contentDescription = stringResource(R.string.home),
+                    tint = if (state.isHomePage) colors.accentStroke else colors.iconTint,
                     modifier = Modifier.size(22.dp)
                 )
             }
         }
 
-        // Collapsible capsule containing +, tab counter, and ...
-        AnimatedVisibility(
-            visible = !collapsed,
-            enter = fadeIn(FluxGetMotion.fastEaseOut(170)) +
-                expandHorizontally(animationSpec = FluxGetMotion.liquidSpring(), expandFrom = Alignment.Start),
-            exit = fadeOut(FluxGetMotion.fastEaseOut(110)) +
-                shrinkHorizontally(animationSpec = FluxGetMotion.fastEaseOut(170), shrinkTowards = Alignment.Start),
-            modifier = Modifier.weight(1f)
+        // Address bar capsule
+        Surface(
+            shape = CircleShape,
+            color = colors.capsuleBackground,
+            border = glassBorder,
+            shadowElevation = shadowElev,
+            modifier = Modifier
+                .weight(1f)
+                .height(FloatingBarCircleSize)
+                .combinedClickable(
+                    enabled = barInteractive,
+                    onClick = onAddressBarClick,
+                    onLongClick = {
+                        canPaste = activity.clipboardHasText()
+                        if (addressBarText.isNotEmpty() || canPaste) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            showEditMenu = true
+                        }
+                    }
+                )
+                .draggable(
+                    enabled = barInteractive,
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { delta ->
+                        dragOffset = (dragOffset + delta).coerceIn(-maxDragPx, maxDragPx)
+                    },
+                    onDragStopped = {
+                        val value = dragOffset
+                        val settle: suspend (Float) -> Unit = { start ->
+                            androidx.compose.animation.core.animate(start, 0f, animationSpec = tween(220)) { v, _ -> dragOffset = v }
+                        }
+                        when {
+                            value <= -swipeThresholdPx -> {
+                                swipeDirection = -1
+                                if (onSwipeTabChange(-1)) dragOffset = 0f else settle(value)
+                            }
+                            value >= swipeThresholdPx -> {
+                                swipeDirection = 1
+                                if (onSwipeTabChange(1)) dragOffset = 0f else settle(value)
+                            }
+                            else -> settle(value)
+                        }
+                    }
+                )
+                .draggable(
+                    enabled = barInteractive,
+                    orientation = Orientation.Vertical,
+                    state = verticalDragState,
+                    onDragStopped = { velocity ->
+                        val distance = verticalDrag
+                        verticalDrag = 0f
+                        if (distance >= openTabsThresholdPx || (distance > 0f && velocity >= openTabsFlingPx)) {
+                            onTabCountClick()
+                        }
+                    }
+                )
         ) {
-            Surface(
-                shape = CircleShape,
-                color = colors.capsuleBackground,
-                border = glassBorder,
-                shadowElevation = shadowElev,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 8.dp)
-                    .height(FloatingBarCircleSize)
-            ) {
+            if (showEditMenu) {
+                FloatingAddressBarEditMenu(
+                    showCopy = addressBarText.isNotEmpty(),
+                    showPaste = canPaste,
+                    onCopy = {
+                        showEditMenu = false
+                        activity.copyCurrentPageLink(addressBarText)
+                    },
+                    onPaste = {
+                        showEditMenu = false
+                        activity.pasteIntoSearch(false)
+                    },
+                    onPasteAndGo = {
+                        showEditMenu = false
+                        activity.pasteAndGo(false)
+                    },
+                    onDismiss = { showEditMenu = false }
+                )
+            }
+            Box(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(FloatingBarCircleSize)
+                        .padding(start = 6.dp, end = 12.dp)
+                        .graphicsLayer {
+                            translationX = dragOffset
+                            translationY = verticalDrag.coerceIn(0f, maxVerticalNudgePx)
+                        }
                 ) {
-                    val addInteraction = remember { MutableInteractionSource() }
+                    val hasSiteInfo = addressBarText.isNotEmpty()
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .weight(1f)
-                            .height(FloatingBarCircleSize)
-                            .fluxGetPressScale(addInteraction)
+                            .size(34.dp)
                             .clip(CircleShape)
-                            .clickable(
-                                interactionSource = addInteraction,
-                                indication = null,
-                                onClickLabel = stringResource(
-                                    if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
-                                ),
-                                onClick = onNewTabClick
+                            .then(
+                                if (hasSiteInfo && barInteractive) {
+                                    Modifier.clickable(
+                                        onClickLabel = stringResource(R.string.site_info_title),
+                                        onClick = onSiteInfoClick
+                                    )
+                                } else Modifier
                             )
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = stringResource(
-                                if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
-                            ),
-                            tint = colors.iconTint,
-                            modifier = Modifier.size(23.dp)
+                            imageVector = when {
+                                state.isIncognito && !hasSiteInfo -> Icons.Rounded.VisibilityOff
+                                !hasSiteInfo -> Icons.Rounded.Search
+                                state.addressBarSecureTop -> Icons.Rounded.Lock
+                                else -> Icons.Rounded.LockOpen
+                            },
+                            contentDescription = if (hasSiteInfo) stringResource(R.string.site_info_title) else null,
+                            tint = if (hasSiteInfo && state.addressBarSecureTop) colors.accentStroke else colors.iconTint,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
+                    AnimatedContent(
+                        targetState = addressBarText,
+                        transitionSpec = {
+                            if (swipeDirection < 0) {
+                                (slideInHorizontally(tween(220)) { it } + fadeIn(tween(220))) togetherWith
+                                    (slideOutHorizontally(tween(220)) { -it } + fadeOut(tween(220)))
+                            } else if (swipeDirection > 0) {
+                                (slideInHorizontally(tween(220)) { -it } + fadeIn(tween(220))) togetherWith
+                                    (slideOutHorizontally(tween(220)) { it } + fadeOut(tween(220)))
+                            } else {
+                                fadeIn(tween(180)) togetherWith fadeOut(tween(180))
+                            }
+                        },
+                        modifier = Modifier.padding(start = 4.dp).weight(1f),
+                        label = "floatingAddressText"
+                    ) { text ->
+                        Text(
+                            text = if (text.isEmpty()) addressBarHint else if (state.stripUrlScheme) stripUrlForDisplay(text) else text,
+                            color = if (text.isEmpty()) colors.secondaryText else colors.onSurface,
+                            fontSize = 15.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (showTranslateButton) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .clickable(
+                                    enabled = barInteractive,
+                                    onClickLabel = stringResource(R.string.translation_menu_translate),
+                                    onClick = { activity.openTranslatePage() }
+                                )
+                        ) {
+                            if (translationState.isTranslating) {
+                                CircularProgressIndicator(
+                                    color = colors.primary,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.Translate,
+                                    contentDescription = stringResource(R.string.translation_menu_translate),
+                                    tint = if (translationState.isTranslated) colors.primary else colors.iconTint,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                if (state.isPageLoading) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp)
+                            .height(2.dp)
+                    ) {
+                        if (state.toolbarLayout.progressStyle == PROGRESS_SQUIGGLE) {
+                            SquigglyProgress(
+                                progress = state.pageLoadProgress / 100f,
+                                color = colors.accentStroke,
+                                trackColor = Color.Transparent,
+                                modifier = Modifier.fillMaxWidth().height(2.dp)
+                            )
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { state.pageLoadProgress / 100f },
+                                color = colors.accentStroke,
+                                trackColor = Color.Transparent,
+                                modifier = Modifier.fillMaxWidth().height(2.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
+        // Menu button (top-right, swapped with Media Capture)
+        Surface(
+            shape = CircleShape,
+            color = colors.capsuleBackground,
+            border = glassBorder,
+            shadowElevation = shadowElev,
+            modifier = Modifier.size(FloatingBarCircleSize)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                MenuTriggerButton(
+                    activity = activity,
+                    icon = Icons.Rounded.MoreHoriz,
+                    enabled = barInteractive
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun FloatingBrowserBottomBar(
+    activity: MainActivity,
+    state: MainUiState,
+    navBarPaddingPx: Int,
+    onDownloadsClick: () -> Unit,
+    onReloadClick: () -> Unit,
+    onNewTabClick: () -> Unit,
+    onTabCountClick: () -> Unit,
+    onMediaCaptureClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalFluxGetColors.current
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val hideFraction = state.bottomBarFraction.coerceIn(0f, 1f)
+    val barInteractive = hideFraction < BAR_INTERACTIVE_THRESHOLD
+    val glassBorder = BorderStroke(1.dp, colors.capsuleBorder)
+    val shadowElev = 0.dp
+    val bottomPadding = with(density) { navBarPaddingPx.toDp() } + 10.dp
+
+    val allDownloads by FluxGetDownloadManager.downloadsFlow.collectAsState()
+    val downloadsBadgeCount = remember(allDownloads) {
+        allDownloads.count { it.status in DownloadStatus.RUNNING_OR_QUEUED }
+    }
+
+    val activeTabId = state.activeTabId
+    val addressBarText = state.addressBarTextTop
+    val mediaCaptureCount = if (state.isMediaCaptureEnabled && activeTabId != null) {
+        val items by MediaCaptureStore.observe(activeTabId).collectAsState()
+        val activeContext by MediaCaptureStore.observeActiveContext(activeTabId).collectAsState()
+        val pageUrl = MediaCaptureStore.pageUrlFor(activeTabId)?.takeIf { it.isNotBlank() }
+            ?: activeContext?.pageUrl?.takeIf { it.isNotBlank() }
+            ?: addressBarText
+        remember(items, pageUrl, activeContext) {
+            MediaCapturePostDedupe.dedupe(FacebookMediaFilter.filter(items, pageUrl, activeContext)).size
+        }
+    } else 0
+    val ytPrefetchState by if (state.isMediaCaptureEnabled && activeTabId != null) {
+        YtDlpPrefetchManager.observe(activeTabId).collectAsState()
+    } else {
+        remember { mutableStateOf<YtDlpPrefetchState>(YtDlpPrefetchState.Idle) }
+    }
+    val currentYtVideoId = remember(addressBarText) { PageMediaIdentity.youtubeVideoId(addressBarText) }
+    val ytPrefetchLoading = currentYtVideoId != null &&
+        (ytPrefetchState as? YtDlpPrefetchState.Loading)?.videoId == currentYtVideoId
+    val ytPrefetchReady = currentYtVideoId != null &&
+        (ytPrefetchState as? YtDlpPrefetchState.Ready)?.videoId == currentYtVideoId
+    val hasMediaSignal = mediaCaptureCount > 0 || ytPrefetchReady
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val h = coordinates.size.height
+                if (h > 0 && state.bottomBarFullHeightPx != h) {
+                    state.bottomBarFullHeightPx = h
+                    activity.updateMainContentInsets()
+                }
+            }
+            .graphicsLayer {
+                val f = state.bottomBarFraction.coerceIn(0f, 1f)
+                val travel = if (state.bottomBarFullHeightPx > 0) {
+                    state.bottomBarFullHeightPx.toFloat()
+                } else {
+                    FloatingBarCircleSize.toPx() + 18.dp.toPx()
+                }
+                translationY = f * (travel * 0.65f)
+                alpha = (1f - f * 1.15f).coerceIn(0f, 1f)
+                val scale = 1f - 0.06f * f
+                scaleX = scale
+                scaleY = scale
+            }
+            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottomPadding)
+    ) {
+        // Unified single-capsule floating bottom bar
+        Surface(
+            shape = CircleShape,
+            color = colors.capsuleBackground,
+            border = glassBorder,
+            shadowElevation = shadowElev,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(FloatingBarCircleSize)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)
+            ) {
+                // Return to Downloads (with FluxGet logo icon)
+                val downloadsInteraction = remember { MutableInteractionSource() }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(FloatingBarCircleSize)
+                        .fluxGetPressScale(downloadsInteraction)
+                        .clip(CircleShape)
+                        .clickable(
+                            enabled = barInteractive,
+                            interactionSource = downloadsInteraction,
+                            indication = null,
+                            onClickLabel = stringResource(R.string.menu_downloads),
+                            onClick = onDownloadsClick
+                        )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_island_logo_black),
+                            contentDescription = stringResource(R.string.menu_downloads),
+                            tint = if (downloadsBadgeCount > 0) colors.accentStroke else colors.iconTint,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        if (downloadsBadgeCount > 0) {
+                            FloatingBadgeCount(
+                                count = downloadsBadgeCount,
+                                modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp)
+                            )
+                        }
+                    }
+                }
+
+                // Reload / Stop button
+                val reloadInteraction = remember { MutableInteractionSource() }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(FloatingBarCircleSize)
+                        .fluxGetPressScale(reloadInteraction)
+                        .clip(CircleShape)
+                        .clickable(
+                            enabled = barInteractive,
+                            interactionSource = reloadInteraction,
+                            indication = null,
+                            onClickLabel = stringResource(R.string.refresh),
+                            onClick = onReloadClick
+                        )
+                ) {
+                    Icon(
+                        imageVector = if (state.isPageLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.refresh),
+                        tint = colors.iconTint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                // New Tab
+                val addInteraction = remember { MutableInteractionSource() }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(FloatingBarCircleSize)
+                        .fluxGetPressScale(addInteraction)
+                        .clip(CircleShape)
+                        .clickable(
+                            enabled = barInteractive,
+                            interactionSource = addInteraction,
+                            indication = null,
+                            onClickLabel = stringResource(
+                                if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
+                            ),
+                            onClick = onNewTabClick
+                        )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(
+                            if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
+                        ),
+                        tint = colors.iconTint,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
+
+                // Tab Counter
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(FloatingBarCircleSize)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            enabled = barInteractive,
+                            onClick = onTabCountClick,
+                            onLongClickLabel = stringResource(
+                                if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
+                            ),
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onNewTabClick()
+                            }
+                        )
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 26.dp, minHeight = 23.dp)
+                            .border(1.8.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
+                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                    ) {
+                        Text(
+                            text = state.tabCountText,
+                            color = colors.onSurface,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            style = LocalTextStyle.current.tabular()
+                        )
+                    }
+                }
+
+                // Media Capture (bottom-right, swapped with Menu)
+                if (state.isMediaCaptureEnabled) {
+                    val mediaInteraction = remember { MutableInteractionSource() }
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .weight(1f)
                             .height(FloatingBarCircleSize)
+                            .fluxGetPressScale(mediaInteraction)
                             .clip(CircleShape)
-                            .combinedClickable(
-                                onClick = onTabCountClick,
-                                onLongClickLabel = stringResource(
-                                    if (state.isIncognito) R.string.new_incognito_tab else R.string.new_tab
-                                ),
-                                onLongClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onNewTabClick()
-                                }
+                            .clickable(
+                                enabled = barInteractive,
+                                interactionSource = mediaInteraction,
+                                indication = null,
+                                onClickLabel = stringResource(R.string.menu_media_capture),
+                                onClick = onMediaCaptureClick
                             )
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .defaultMinSize(minWidth = 26.dp, minHeight = 23.dp)
-                                .border(1.8.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
-                                .padding(horizontal = 5.dp, vertical = 1.dp)
-                        ) {
-                            Text(
-                                text = state.tabCountText,
-                                color = colors.onSurface,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false,
-                                style = LocalTextStyle.current.tabular()
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.VideoLibrary,
+                                contentDescription = stringResource(R.string.menu_media_capture),
+                                tint = if (hasMediaSignal) colors.accentStroke else colors.iconTint,
+                                modifier = Modifier.size(21.dp)
                             )
+                            if (mediaCaptureCount > 0) {
+                                FloatingBadgeCount(
+                                    count = mediaCaptureCount,
+                                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp)
+                                )
+                            } else if (ytPrefetchLoading) {
+                                CircularProgressIndicator(
+                                    color = colors.primary,
+                                    strokeWidth = 1.75.dp,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 6.dp, y = (-4).dp)
+                                        .size(10.dp)
+                                )
+                            } else if (ytPrefetchReady) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 5.dp, y = (-4).dp)
+                                        .size(9.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.primary)
+                                        .border(1.5.dp, colors.surface, CircleShape)
+                                )
+                            }
                         }
-                    }
-
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.weight(1f).height(FloatingBarCircleSize)
-                    ) {
-                        MenuTriggerButton(activity = activity, icon = Icons.Rounded.MoreHoriz)
                     }
                 }
             }

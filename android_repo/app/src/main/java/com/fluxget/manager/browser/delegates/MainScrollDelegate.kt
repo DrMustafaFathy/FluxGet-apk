@@ -14,11 +14,9 @@ import com.fluxget.manager.browser.webview.FluxGetWebView
 import com.fluxget.manager.browser.webview.loadJsAsset
 import kotlin.math.abs
 
-private const val HIDE_THRESHOLD_DP = 24
-private const val SHOW_THRESHOLD_DP = 14
-private const val BAR_ANIMATION_MS = 165L
-private const val BAR_SETTLE_MS = 160L
-private const val BAR_MIN_ANIMATION_MS = 85L
+private const val BAR_ANIMATION_MS = 190L
+private const val BAR_SETTLE_MS = 120L
+private const val BAR_MIN_ANIMATION_MS = 90L
 
 private fun MainActivity.barHidePlan(): BarHidePlan? = BarHidePlan.of(prefs)
 
@@ -97,9 +95,6 @@ internal fun MainActivity.remeasureBars() {
     showBars(animated = false)
 }
 
-private fun MainActivity.barsSettledHidden(plan: BarHidePlan): Boolean =
-    if (uiState.topBarAnimating || uiState.bottomBarAnimating) uiState.barsTargetHidden else hiddenFraction(plan) >= 1f
-
 private fun MainActivity.animateBars(plan: BarHidePlan, target: Float) =
     animateBars(target, top = plan.hidesTop, bottom = plan.hidesBottom, animated = true)
 
@@ -115,13 +110,13 @@ private fun MainActivity.animateBars(target: Float, top: Boolean, bottom: Boolea
     val moveTop = top && uiState.topBarFraction != target
     val moveBottom = bottom && uiState.bottomBarFraction != target
     if (!moveTop && !moveBottom) return
-    val start = if (moveBottom) uiState.bottomBarFraction else uiState.topBarFraction
+    val start = if (moveTop) uiState.topBarFraction else uiState.bottomBarFraction
     uiState.barsTargetHidden = target >= 1f
     uiState.topBarAnimating = moveTop
     uiState.bottomBarAnimating = moveBottom
     val animator = ValueAnimator.ofFloat(start, target).apply {
         duration = (BAR_ANIMATION_MS * abs(target - start)).toLong().coerceAtLeast(BAR_MIN_ANIMATION_MS)
-        interpolator = DecelerateInterpolator(1.5f)
+        interpolator = DecelerateInterpolator(1.8f)
         addUpdateListener { anim ->
             val f = anim.animatedValue as Float
             if (moveTop) uiState.topBarFraction = f
@@ -143,15 +138,24 @@ private fun MainActivity.animateBars(target: Float, top: Boolean, bottom: Boolea
 
 internal fun MainActivity.attachScrollListener(webView: FluxGetWebView) {
     val density = resources.displayMetrics.density
-    val hideThresholdPx = (HIDE_THRESHOLD_DP * density).toInt()
-    val showThresholdPx = (SHOW_THRESHOLD_DP * density).toInt()
+    val defaultTravelPx = (58 * density).coerceAtLeast(1f)
     val pillHideThresholdPx = (18 * density).toInt()
-    var accumulated = 0
     var pillAccumulated = 0
+    var fingerDown = false
     var settleUntil = 0L
 
     fun activePlan(): BarHidePlan? =
         barHidePlan()?.takeIf { !uiState.isFullscreen && webView === tabManager.activeTab?.webView }
+
+    fun travelPx(plan: BarHidePlan): Float {
+        val topTravel = (uiState.topBarFullHeightPx - uiState.statusBarInsetPx).toFloat()
+        val bottomTravel = uiState.bottomBarFullHeightPx.toFloat()
+        return when {
+            plan.hidesTop && topTravel > 1f -> topTravel
+            plan.hidesBottom && bottomTravel > 1f -> bottomTravel
+            else -> defaultTravelPx
+        }
+    }
 
     fun handleScroll(scrollY: Int, oldScrollY: Int) {
         val delta = scrollY - oldScrollY
@@ -172,43 +176,74 @@ internal fun MainActivity.attachScrollListener(webView: FluxGetWebView) {
             }
         }
         val plan = activePlan() ?: return
-        val hidden = barsSettledHidden(plan)
         val now = SystemClock.uptimeMillis()
         if (scrollY <= 0) {
-            accumulated = 0
-            if (hidden || hiddenFraction(plan) > 0f) {
+            if (hiddenFraction(plan) > 0f || uiState.topBarFraction > 0f || uiState.bottomBarFraction > 0f) {
+                settleUntil = now + BAR_SETTLE_MS
                 animateBars(plan, 0f)
-                settleUntil = now + BAR_ANIMATION_MS + BAR_SETTLE_MS
             }
             return
         }
-        if (now < settleUntil || abs(delta) < 2) {
-            if (now < settleUntil) accumulated = 0
-            return
+        if (abs(delta) < 1) return
+        if (!fingerDown && now < settleUntil) return
+
+        // Stop any auto-settle animation so the bar tracks the user's scroll smoothly 1:1
+        if (uiState.topBarAnimating || uiState.bottomBarAnimating) {
+            barAnimator?.cancel()
+            uiState.topBarAnimating = false
+            uiState.bottomBarAnimating = false
         }
-        if (accumulated != 0 && (delta > 0) != (accumulated > 0)) accumulated = 0
-        accumulated = (accumulated + delta).coerceIn(-showThresholdPx, hideThresholdPx)
-        val shouldHide = accumulated >= hideThresholdPx && !hidden && scrollY >= hideThresholdPx
-        val shouldShow = accumulated <= -showThresholdPx && hidden
-        if (shouldHide || shouldShow) {
-            accumulated = 0
-            settleUntil = now + BAR_ANIMATION_MS + BAR_SETTLE_MS
-            animateBars(plan, if (shouldHide) 1f else 0f)
+
+        val step = delta.toFloat() / travelPx(plan)
+        var changed = false
+        if (plan.hidesTop) {
+            val next = (uiState.topBarFraction + step).coerceIn(0f, 1f)
+            if (next != uiState.topBarFraction) {
+                uiState.topBarFraction = next
+                changed = true
+            }
+        }
+        if (plan.hidesBottom) {
+            val next = (uiState.bottomBarFraction + step).coerceIn(0f, 1f)
+            if (next != uiState.bottomBarFraction) {
+                uiState.bottomBarFraction = next
+                changed = true
+            }
+        }
+        if (changed) {
+            uiState.barsTargetHidden = hiddenFraction(plan) >= 0.5f
+            updateMainContentInsets()
         }
     }
 
     webView.touchObserver = { ev ->
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                accumulated = 0
+                fingerDown = true
+                settleUntil = 0L
+                if (uiState.topBarAnimating || uiState.bottomBarAnimating) {
+                    barAnimator?.cancel()
+                    uiState.topBarAnimating = false
+                    uiState.bottomBarAnimating = false
+                }
                 0f
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                fingerDown = false
                 val plan = activePlan()
-                if (plan != null && !webView.canScrollVertically(-1) && (barsSettledHidden(plan) || hiddenFraction(plan) > 0f)) {
-                    accumulated = 0
-                    settleUntil = SystemClock.uptimeMillis() + BAR_ANIMATION_MS + BAR_SETTLE_MS
-                    animateBars(plan, 0f)
+                if (plan != null) {
+                    val f = hiddenFraction(plan)
+                    when {
+                        !webView.canScrollVertically(-1) && f > 0f -> {
+                            settleUntil = SystemClock.uptimeMillis() + BAR_SETTLE_MS
+                            animateBars(plan, 0f)
+                        }
+                        f > 0f && f < 1f -> {
+                            val target = if (f >= 0.45f) 1f else 0f
+                            settleUntil = SystemClock.uptimeMillis() + BAR_SETTLE_MS
+                            animateBars(plan, target)
+                        }
+                    }
                 }
                 0f
             }

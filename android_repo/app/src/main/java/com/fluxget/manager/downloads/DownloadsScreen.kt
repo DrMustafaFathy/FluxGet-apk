@@ -217,15 +217,22 @@ fun DownloadsScreen(
         pageCount = { 2 }
     )
     val pagerScope = rememberCoroutineScope()
+    var hasSyncedInitialSection by remember { mutableStateOf(state.sectionInitialized) }
 
-    LaunchedEffect(state.section) {
+    LaunchedEffect(state.section, state.sectionInitialized) {
         val targetPage = if (state.section == DownloadsSection.QUEUE) 0 else 1
-        if (pagerState.currentPage != targetPage && !pagerState.isScrollInProgress) {
+        if (state.sectionInitialized && !hasSyncedInitialSection) {
+            hasSyncedInitialSection = true
+            if (pagerState.currentPage != targetPage) {
+                pagerState.scrollToPage(targetPage)
+            }
+        } else if (pagerState.currentPage != targetPage && !pagerState.isScrollInProgress) {
             pagerState.animateScrollToPage(targetPage)
         }
     }
-    LaunchedEffect(pagerState.currentPage) {
-        val pageSection = if (pagerState.currentPage == 0) DownloadsSection.QUEUE else DownloadsSection.LIBRARY
+    LaunchedEffect(pagerState.settledPage) {
+        if (!state.sectionInitialized && allItems.isEmpty()) return@LaunchedEffect
+        val pageSection = if (pagerState.settledPage == 0) DownloadsSection.QUEUE else DownloadsSection.LIBRARY
         if (state.section != pageSection) {
             state.section = pageSection
         }
@@ -237,6 +244,7 @@ fun DownloadsScreen(
 
     LaunchedEffect(state.section, state.isInSelectionMode, quickAddOpen) {
         dockVisibleByScroll = true
+        state.sortMenuOpen = false
     }
     LaunchedEffect(activeGridState.canScrollBackward) {
         if (!activeGridState.canScrollBackward) dockVisibleByScroll = true
@@ -270,6 +278,7 @@ fun DownloadsScreen(
 
     val bottomMode = when {
         state.isInSelectionMode -> BottomBarMode.SELECTION
+        state.sortMenuOpen -> BottomBarMode.HIDDEN
         dockVisibleByScroll || quickAddOpen -> BottomBarMode.DOCK
         else -> BottomBarMode.HIDDEN
     }
