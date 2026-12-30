@@ -155,7 +155,7 @@ private fun HomepagePreviewContent(layout: HomepageLayout, profileId: String?) {
                 .background(colors.background)
                 .then(
                     when (design) {
-                        HOMEPAGE_DESIGN_GRADIENT -> Modifier.background(Brush.verticalGradient(listOf(topTint, Color.Transparent)))
+                        HOMEPAGE_DESIGN_GRADIENT -> Modifier
                         HOMEPAGE_DESIGN_SOLID -> Modifier.background(solidBackground)
                         HOMEPAGE_DESIGN_CUSTOM_GRADIENT -> Modifier.drawBehind {
                             val radians = Math.toRadians(layout.gradientAngle.toDouble())

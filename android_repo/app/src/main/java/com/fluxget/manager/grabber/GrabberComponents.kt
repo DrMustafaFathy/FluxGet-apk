@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -95,7 +96,7 @@ internal fun GrabberSourceCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .fluxGlassSurface(shape = RoundedCornerShape(FluxGetRadius.Large), strong = true, elevation = 4.dp)
+            .fluxGlassSurface(shape = RoundedCornerShape(FluxGetRadius.Large), strong = true)
     ) {
         if (stacked) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -343,7 +344,8 @@ internal fun GrabberSelectionBar(
             modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 560.dp).fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             color = colors.cardBackground,
-            shadowElevation = 8.dp
+            border = BorderStroke(1.dp, colors.divider),
+            shadowElevation = 0.dp
         ) {
             Row(
                 Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),

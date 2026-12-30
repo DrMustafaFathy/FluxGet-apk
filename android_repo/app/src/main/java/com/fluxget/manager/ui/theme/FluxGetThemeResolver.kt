@@ -44,18 +44,18 @@ internal data class FluxGetResolvedTheme(
 )
 
 internal val FLUX_INDIGO_PRIMARY = Color(0xFF4F46E5)
-internal val FLUX_INDIGO_ON_PRIMARY = Color(0xFFF8FAFC)
-internal val FLUX_INDIGO_STROKE = Color(0xFF6366F1)
+internal val FLUX_INDIGO_ON_PRIMARY = Color(0xFFF1F2F7)
+internal val FLUX_INDIGO_STROKE = Color(0xFF4F46E5)
 internal val FLUX_LIVE_EMERALD_DARK = Color(0xFF34D399)
 internal val FLUX_LIVE_EMERALD_LIGHT = Color(0xFF059669)
 internal val FLUX_ERROR_DARK = Color(0xFFF0645A)
 internal val FLUX_ERROR_LIGHT = Color(0xFFDC2626)
-internal val FLUX_CAPSULE_BG_DARK = Color(0xFF222533).copy(alpha = 0.90f)
-internal val FLUX_CAPSULE_BG_LIGHT = Color(0xFFE9EBF2).copy(alpha = 0.92f)
-internal val FLUX_CAPSULE_BORDER_DARK = Color(0xFF333748).copy(alpha = 0.90f)
-internal val FLUX_CAPSULE_BORDER_LIGHT = Color(0xFFDADDE8).copy(alpha = 0.95f)
-internal val FLUX_CAPSULE_GLOW_DARK = Color(0xFF4F46E5).copy(alpha = 0.24f)
-internal val FLUX_CAPSULE_GLOW_LIGHT = Color(0xFF4F46E5).copy(alpha = 0.16f)
+internal val FLUX_CAPSULE_BG_DARK = Color(0xFF222533)
+internal val FLUX_CAPSULE_BG_LIGHT = Color(0xFFE6E9F0)
+internal val FLUX_CAPSULE_BORDER_DARK = Color(0xFF333748)
+internal val FLUX_CAPSULE_BORDER_LIGHT = Color(0xFFD2D6E2)
+internal val FLUX_CAPSULE_GLOW_DARK = Color.Transparent
+internal val FLUX_CAPSULE_GLOW_LIGHT = Color.Transparent
 
 private val M3_DARK = darkColorScheme()
 private val M3_LIGHT = lightColorScheme()
@@ -96,9 +96,9 @@ private fun materialYouBase(context: Context, isLight: Boolean): FluxGetResolved
         onErrorContainer = s.onErrorContainer,
         accentStroke = s.primary,
         liveEmerald = if (isLight) FLUX_LIVE_EMERALD_LIGHT else FLUX_LIVE_EMERALD_DARK,
-        capsuleBackground = s.surfaceVariant.copy(alpha = if (isLight) 0.92f else 0.90f),
-        capsuleBorder = s.outlineVariant.copy(alpha = if (isLight) 0.95f else 0.90f),
-        capsuleAmbientGlow = s.primary.copy(alpha = if (isLight) 0.16f else 0.24f),
+        capsuleBackground = s.surfaceVariant,
+        capsuleBorder = s.outlineVariant,
+        capsuleAmbientGlow = Color.Transparent,
         onPrimaryFixed = FLUX_INDIGO_ON_PRIMARY,
         isLight = isLight
     )
@@ -107,8 +107,8 @@ private fun materialYouBase(context: Context, isLight: Boolean): FluxGetResolved
 private val ON_DARK = Color(0xFFF1F2F7)
 private val ON_DARK_MEDIUM = Color(0xFF9CA1B3)
 private val ON_LIGHT = Color(0xFF161821)
-private val ON_LIGHT_MEDIUM = Color(0xFF5B6072)
-private val INK_DARK = Color(0xFF101318)
+private val ON_LIGHT_MEDIUM = Color(0xFF585D70)
+private val INK_DARK = Color(0xFF161821)
 
 private fun contrastOn(background: Color): Color {
     val r = background.red
@@ -119,10 +119,10 @@ private fun contrastOn(background: Color): Color {
 }
 
 private fun elevatedCardColor(surface: Color, onSurface: Color, isLight: Boolean): Color =
-    lerp(surface, if (isLight) Color(0xFFFFFFFF) else onSurface, if (isLight) 0.60f else 0.045f)
+    lerp(surface, if (isLight) Color(0xFFF7F8FB) else onSurface, if (isLight) 0.55f else 0.045f)
 
 private fun elevatedPopupColor(surface: Color, onSurface: Color, isLight: Boolean): Color =
-    lerp(surface, if (isLight) Color(0xFFFFFFFF) else onSurface, if (isLight) 0.75f else 0.07f)
+    lerp(surface, if (isLight) Color(0xFFF7F8FB) else onSurface, if (isLight) 0.70f else 0.07f)
 
 private fun accentTheme(
     tones: AccentTones,
@@ -150,18 +150,14 @@ private fun accentTheme(
     val capsuleBg = if (isFluxIndigoDefault) {
         if (isLight) FLUX_CAPSULE_BG_LIGHT else FLUX_CAPSULE_BG_DARK
     } else {
-        surfaces.addressBar.copy(alpha = if (isLight) 0.92f else 0.90f)
+        surfaces.addressBar
     }
     val capsuleBorder = if (isFluxIndigoDefault) {
         if (isLight) FLUX_CAPSULE_BORDER_LIGHT else FLUX_CAPSULE_BORDER_DARK
     } else {
-        divider.copy(alpha = if (isLight) 0.95f else 0.90f)
+        divider
     }
-    val capsuleGlow = if (isFluxIndigoDefault) {
-        if (isLight) FLUX_CAPSULE_GLOW_LIGHT else FLUX_CAPSULE_GLOW_DARK
-    } else {
-        tones.primary.copy(alpha = if (isLight) 0.16f else 0.24f)
-    }
+    val capsuleGlow = Color.Transparent
     return FluxGetResolvedTheme(
         primary = tones.primary,
         onPrimary = onPrimary,
@@ -212,20 +208,20 @@ private fun FluxGetResolvedTheme.withSurfaces(
     capsuleBackground = if (preserveFluxTokens) {
         if (isLight) FLUX_CAPSULE_BG_LIGHT else FLUX_CAPSULE_BG_DARK
     } else {
-        surfaces.addressBar.copy(alpha = if (isLight) 0.92f else 0.90f)
+        surfaces.addressBar
     }
 )
 
 private fun FluxGetResolvedTheme.withPureSurfaces(addressBar: Color?, card: Color?): FluxGetResolvedTheme {
-    val pure = if (isLight) Color.White else Color.Black
+    val softExtreme = if (isLight) Color(0xFFF5F6FA) else Color(0xFF0B0C10)
     return copy(
-        surface = pure,
-        background = pure,
-        statusBar = pure,
-        navigationBar = pure,
-        addressBar = addressBar ?: pure,
-        popupBackground = pure,
-        cardBackground = card ?: pure
+        surface = softExtreme,
+        background = softExtreme,
+        statusBar = softExtreme,
+        navigationBar = softExtreme,
+        addressBar = addressBar ?: softExtreme,
+        popupBackground = softExtreme,
+        cardBackground = card ?: softExtreme
     )
 }
 

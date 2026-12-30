@@ -47,16 +47,16 @@ internal val ACCENT_PALETTES: Map<String, AccentPalette> = mapOf(
     "default" to AccentPalette(
         light = tones(
             primary = 0xFF4F46E5,
-            popupStroke = 0xFFDADDE8,
-            surface = 0xFFFFFFFF,
-            background = 0xFFF4F5F9,
-            addressBar = 0xFFE9EBF2,
-            softSurface = 0xFFFFFFFF,
-            softBackground = 0xFFF4F5F9,
-            softAddressBar = 0xFFE9EBF2,
-            pureAddressBar = 0xFFE9EBF2,
-            pureCard = 0xFFFFFFFF,
-            strong = Surfaces(Color(0xFFFFFFFF), Color(0xFFECEEF4), Color(0xFFE1E4EE))
+            popupStroke = 0xFFD2D6E2,
+            surface = 0xFFF7F8FB,
+            background = 0xFFEFF1F6,
+            addressBar = 0xFFE6E9F0,
+            softSurface = 0xFFF7F8FB,
+            softBackground = 0xFFEFF1F6,
+            softAddressBar = 0xFFE6E9F0,
+            pureAddressBar = 0xFFE6E9F0,
+            pureCard = 0xFFF5F6FA,
+            strong = Surfaces(Color(0xFFF7F8FB), Color(0xFFE9ECF3), Color(0xFFDFE3EC))
         ),
         dark = tones(
             primary = 0xFF4F46E5,

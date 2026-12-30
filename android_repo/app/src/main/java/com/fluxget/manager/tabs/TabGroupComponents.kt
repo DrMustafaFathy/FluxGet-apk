@@ -3,6 +3,7 @@ package com.fluxget.manager.tabs
 import com.fluxget.manager.ui.FluxGetDropdownMenu
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -484,7 +485,8 @@ internal fun TabSelectionActionBar(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         shape = RoundedCornerShape(22.dp),
         color = colors.cardBackground,
-        shadowElevation = 6.dp
+        border = BorderStroke(1.dp, colors.divider),
+        shadowElevation = 0.dp
     ) {
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             if (groupsEnabled) {

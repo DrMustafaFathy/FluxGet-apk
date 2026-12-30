@@ -374,12 +374,7 @@ internal fun FluxGetHomeScreen(activity: MainActivity, state: MainUiState, modif
             .pointerInput(Unit) {}
     ) {
         if (design == HOMEPAGE_DESIGN_GRADIENT) {
-            FluxGlassMeshBackground(
-                isIncognito = isIncognito,
-                hillHeightFraction = if (isDesktop) 0.40f else 0.44f,
-                intensity = if (colors.isLight) 0.90f else 0.78f,
-                showTopAura = true
-            )
+            FluxGlassMeshBackground()
         }
         bgImage?.let { bitmap ->
             Image(

@@ -3,6 +3,7 @@ package com.fluxget.manager.blocker
 import android.icu.text.CompactDecimalFormat
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +66,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -297,10 +297,9 @@ private fun WebsiteBlockerHeroCard(
     onToggle: (Boolean) -> Unit
 ) {
     val colors = LocalFluxGetColors.current
-    val base = if (masterEnabled) colors.primary else lerp(colors.primary, Color.Gray, 0.7f)
-    val start = lerp(base, Color.Black, 0.32f)
-    val end = lerp(base, Color.Black, 0.66f)
-    val deep = lerp(base, Color.Black, 0.45f)
+    val base = if (masterEnabled) colors.primary else colors.surfaceVariant
+    val heroFg = if (masterEnabled) colors.onPrimary else colors.onSurface
+    val heroMuted = if (masterEnabled) colors.onPrimary.copy(alpha = 0.82f) else colors.secondaryText
     val statusText = when {
         working -> stringResource(R.string.website_blocker_status_working)
         !masterEnabled -> stringResource(R.string.website_blocker_hero_off)
@@ -312,12 +311,13 @@ private fun WebsiteBlockerHeroCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(start, end)))
+            .background(base)
+            .border(1.dp, if (masterEnabled) colors.primary else colors.divider, RoundedCornerShape(26.dp))
     ) {
         Icon(
             Icons.Rounded.Shield,
             contentDescription = null,
-            tint = Color.White,
+            tint = heroFg,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = 36.dp, y = (-26).dp)
@@ -328,36 +328,37 @@ private fun WebsiteBlockerHeroCard(
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Text(
                 stringResource(R.string.website_blocker_title),
-                color = Color.White,
+                color = heroFg,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 statusText,
-                color = Color.White.copy(alpha = 0.82f),
+                color = heroMuted,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat(activeCategories.toString(), stringResource(R.string.website_blocker_stat_categories), Modifier.weight(1f))
-                HeroStat(compactCount(domainCount), stringResource(R.string.website_blocker_compile_result_label_domains), Modifier.weight(1f))
-                HeroStat(additionalWebsites.toString(), stringResource(R.string.website_blocker_stat_websites), Modifier.weight(1f))
+                HeroStat(activeCategories.toString(), stringResource(R.string.website_blocker_stat_categories), heroFg, heroMuted, Modifier.weight(1f))
+                HeroStat(compactCount(domainCount), stringResource(R.string.website_blocker_compile_result_label_domains), heroFg, heroMuted, Modifier.weight(1f))
+                HeroStat(additionalWebsites.toString(), stringResource(R.string.website_blocker_stat_websites), heroFg, heroMuted, Modifier.weight(1f))
             }
             Row(
                 Modifier
                     .padding(top = 12.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(colors.cardBackground)
+                    .border(1.dp, colors.divider, RoundedCornerShape(16.dp))
                     .toggleable(value = masterEnabled, enabled = !working, role = Role.Switch, onValueChange = onToggle)
                     .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Shield, contentDescription = null, tint = deep, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Shield, contentDescription = null, tint = if (masterEnabled) colors.primary else colors.iconTint, modifier = Modifier.size(22.dp))
                 Text(
                     stringResource(R.string.website_blocker_master_switch_title),
-                    color = deep,
+                    color = colors.onSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
@@ -371,17 +372,17 @@ private fun WebsiteBlockerHeroCard(
 }
 
 @Composable
-private fun HeroStat(value: String, label: String, modifier: Modifier) {
+private fun HeroStat(value: String, label: String, fg: Color, muted: Color, modifier: Modifier) {
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(fg.copy(alpha = 0.12f))
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(value, color = fg, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(
             label,
-            color = Color.White.copy(alpha = 0.8f),
+            color = muted,
             fontSize = 12.sp,
             lineHeight = 15.sp,
             maxLines = 2,
@@ -560,7 +561,7 @@ private fun WebsiteBlockerToolbar(
     val showToolbarIcons = !state.isInSelectionMode && !state.isSearchMode
     var selectionItemOptionsMenuOpen by remember { mutableStateOf(false) }
 
-    Surface(color = colors.surface, shadowElevation = 4.dp, modifier = Modifier.statusBarsPadding()) {
+    Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(

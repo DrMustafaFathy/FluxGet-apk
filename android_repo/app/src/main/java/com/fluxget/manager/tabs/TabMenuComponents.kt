@@ -151,8 +151,7 @@ internal fun TabMenuCard(
             .fluxGlassSurface(
                 shape = RoundedCornerShape(FluxGetRadius.Card),
                 strong = true,
-                tintOverride = cardBg.copy(alpha = if (preview.isIncognito) 0.92f else 0.86f),
-                elevation = if (isActive) 10.dp else 4.dp
+                tintOverride = cardBg
             )
             .then(
                 if (isActive || mergeHighlighted) Modifier.border(borderWidth, borderColor, RoundedCornerShape(FluxGetRadius.Card))

@@ -109,7 +109,7 @@ fun SettingsScreenScaffold(
 }
 
 val FluxGetColors.dialogSectionBackground: Color
-    get() = lerp(popupBackground, Color.White, 0.08f)
+    get() = lerp(popupBackground, Color(0xFFF7F8FB), 0.08f)
 
 val SettingsRowDividerInset = 72.dp
 

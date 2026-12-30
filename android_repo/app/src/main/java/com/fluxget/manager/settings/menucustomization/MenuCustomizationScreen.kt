@@ -64,7 +64,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -214,7 +213,6 @@ fun MenuCustomizationScreen(
                                             scaleY = liftScale
                                         }
                                         .zIndex(10f)
-                                        .shadow(10.dp, RoundedCornerShape(16.dp))
                                 ) {
                                     MenuCustomizeItemRow(
                                         item = draggedRow.item,

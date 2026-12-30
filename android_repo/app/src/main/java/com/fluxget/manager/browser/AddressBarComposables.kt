@@ -113,7 +113,7 @@ private fun AddressBarHomeButton(
             shape = shape,
             color = if (useDownloadsIcon) colors.capsuleBackground else colors.addressBarColor,
             border = BorderStroke(1.dp, if (useDownloadsIcon) colors.capsuleBorder else colors.divider),
-            shadowElevation = if (useDownloadsIcon && !colors.isLight) 6.dp else if (useDownloadsIcon) 4.dp else 0.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .size(if (useDownloadsIcon) 44.dp else 40.dp)
                 .clip(shape)
@@ -268,7 +268,7 @@ internal fun AddressBarRow(
             color = if (isSplit) colors.capsuleBackground else colors.addressBarColor,
             shape = searchBarShape(activity.uiState.toolbarLayout.searchShape),
             border = BorderStroke(1.dp, if (isSplit) colors.capsuleBorder else colors.divider),
-            shadowElevation = if (isSplit) (if (colors.isLight) 4.dp else 6.dp) else 0.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .weight(1f)
                 .height(if (activity.uiState.toolbarLayout.compact) 40.dp else 46.dp)
@@ -610,7 +610,7 @@ private fun AddressBarEditMenu(
             contentColor = colors.popupText,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, colors.popupStroke),
-            shadowElevation = 6.dp
+            shadowElevation = 0.dp
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

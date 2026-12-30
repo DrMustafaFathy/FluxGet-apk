@@ -156,3 +156,36 @@ Rebuilt the visual and motion layer across **Onboarding**, **Downloads (Queue, L
 - Static PowerShell audit across all 20 edited/created Kotlin files: `0` unbalanced delimiters, `0` exact duplicate imports, `0` raw `Color(0x...)` hexes outside `ui/theme/`, `0` `Icons.Filled.*` in checked rebuilt files, valid XML for `values/strings.xml` (`3039` entries), `values-ar/strings.xml` (`3024` entries), and `values/strings_torrent.xml` (`27` entries).
 - Hard guardrails preserved: no edits to `adblock`, `yt-dlp` non-YouTube rules, `SharedPreferences` keys, Room/SQLite schemas, or `.backups/fb_tt_capture/`.
 
+## 10. Flat Solid Professional UI Rebuild (2026-12-30)
+
+Reverted the Android 17 frosted glass, blur, specular rim, glow, and animated mesh layers back to a **clean, flat, solid, professional UI** in both **Dark and Light modes** (plus Incognito), while preserving the existing layout and interactive animations (respecting `rememberReducedMotion()`).
+
+### Core Rules Enforced
+- **Zero decorative gradients, glows, frosted blur, or animated mesh:** Flattened `FluxGlassComponents.kt` (`fluxGlassSurface` = solid fill + `1.dp` solid `colors.divider` border; `fluxGlassBackdropBlur` = no-op; `FluxGlassMeshBackground` = flat solid `colors.background`) and `FluxGetFloatingCapsule`.
+- **Flat Indigo default accent (`#4F46E5`):** Retained as approved default accent with zero companion purple/glow stops (`#6366F1`, `#8B5CF6`, `#4338CA`, `#6D28D9`, `#7C3AED` = `0` hits across codebase).
+- **No pure `#FFFFFF` or `#000000` backgrounds/surfaces:**
+  - Dark: bg `#0E0F14`, surface/card `#171922`, variant/capsule `#222533`, border `#333748`, text `#F1F2F7`, secondary `#9CA1B3`, deep/AMOLED `#0B0C10`.
+  - Light: bg `#EFF1F6`, surface/card `#F7F8FB`, variant/capsule `#E6E9F0`, border `#D2D6E2`, text `#161821`, secondary `#585D70`, pure/lighter `#F5F6FA`.
+- **Preserved layouts & animations:** Kept `fluxGetPressScale`, tab indicator slides, `PulseCard` expand/collapse + chevron rotation, onboarding step transitions, bottom dock scroll reveal, selection mode switches, staggered `+` overlay pop/slide, and subtle `LIVE` dot alpha pulse during active transfers.
+
+### Coverage Across App
+- **Theme & Primitives:** `FluxGetDesignTokens.kt`, `AccentPalettes.kt`, `FluxGetThemeResolver.kt`, `FluxGetComposeTheme.kt`, `FluxGlassComponents.kt`, `FluxGetUiComponents.kt`, `FluxGetSlider.kt`, `FluxGetDropdownMenu.kt`, `FluxGetDialog.kt`.
+- **Downloads:** `DownloadsQueue.kt`, `DownloadVisuals.kt`, `TorrentPreviewDialog.kt`, `DownloadsScreen.kt`.
+- **Onboarding (`setup/`):** `SetupScreen.kt`, `SetupVisuals.kt`, `SetupEditorialPages.kt`, `SetupEditorialMotion.kt`, `SetupPages.kt`.
+- **Browser & Home:** `FluxGetHome.kt`, `HomepagePreview.kt`, `HomeSections.kt`, `HomeWidgets.kt`, `BrowserFloatingBars.kt`, `BrowserFloatingPill.kt`, `AddressBarComposables.kt`, `MenuComposables.kt`, `FindBar.kt`, `ShortcutSplash.kt`.
+- **Tabs, Grabber, Blocker & Secondary Screens:** `TabMenuComponents.kt`, `TabGroupComponents.kt`, `TabMenuScreen.kt`, `TabStrip.kt`, `GrabberComponents.kt`, `WebsiteBlockerScreen.kt`, `AdditionalWebsitesScreen.kt`, `BookmarksScreen.kt`, `UserScriptsScreen.kt`, `UserScriptEditorScreen.kt`, `TranslateBar.kt`, `ProfilesScreen.kt`, `CustomThemePreview.kt`, `SettingsListComponents.kt`, `MenuCustomizationScreen.kt`, `ShortcutIconEditorDialog.kt`, `ShortcutManagerScreen.kt`, `res/values/colors_island.xml`, `res/values-night/colors_island.xml`.
+
+### Static Verification Results (2026-12-30)
+- `45` Kotlin files + `2` XML files checked: `0` unbalanced delimiters, `0` XML parse errors.
+- `ambientColor` / `spotColor`: `0`
+- `Modifier.shadow(`: `0`
+- `RenderEffect.createBlurEffect`: `0`
+- `fluxGlassSurface` with `elevation =`: `0`
+- `fluxGlassBackdropBlur(` active calls: `0` (only the no-op stub declaration remains in `FluxGlassComponents.kt`)
+- Banned companion purple/indigo hexes (`#6366F1`, `#8B5CF6`, `#4338CA`, `#6D28D9`, `#7C3AED`): `0`
+- Flat Indigo `#4F46E5`: `5` occurrences (strictly inside `ui/theme/`)
+- Remaining `Brush.*Gradient`: `8` total (functional/user-chosen only: user-selected `HOMEPAGE_DESIGN_CUSTOM_GRADIENT` + wallpaper scrim in `FluxGetHome.kt` & `HomepagePreview.kt`, video scrims in `VideoPlayerOverlay.kt` & `GrabberPreview.kt`, color-wheel `sweepGradient` in `FluxGetColorSwatchGrid.kt`).
+- `FINDING-007` resolved.
+
+### Unverified Runtime Checks
+- No Gradle, `kotlinc`, `javac`, or `adb`/emulator toolchain is present in this environment; full APK build, live rendering, TalkBack traversal, 200% font scale, keyboard insets, and scroll performance must be verified on device or CI.

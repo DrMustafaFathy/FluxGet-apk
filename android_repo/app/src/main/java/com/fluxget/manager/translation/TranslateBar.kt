@@ -249,7 +249,7 @@ private fun TranslateBarContent(
         shape = RoundedCornerShape(18.dp),
         color = colors.popupBackground,
         border = BorderStroke(1.dp, colors.popupStroke),
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = TranslateBarMaxWidth)

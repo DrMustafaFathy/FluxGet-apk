@@ -126,7 +126,7 @@ fun rememberIntensitySwatchColors(theme: String, accent: String): IntensitySwatc
         val (noTintBg, noTintSurface) = ThemeSwatchUtils.resolveNoTintSwatchBgSurface(context, theme, accent)
         val (softBg, softSurface) = ThemeSwatchUtils.resolveSoftTintSwatchBgSurface(context, theme, accent)
         val strongSwatch = ThemeSwatchUtils.resolveSwatchColors(context, theme, accent)
-        val pure = if (isLight) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+        val pure = if (isLight) 0xFFF5F6FA.toInt() else 0xFF0B0C10.toInt()
         IntensitySwatchColors(
             noTintBg = Color(noTintBg), noTintSurface = Color(noTintSurface),
             softBg = Color(softBg), softSurface = Color(softSurface),
@@ -481,7 +481,7 @@ private fun AccentChip(
     val ring by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 320f), label = "swatch_ring")
     val appear = rememberEntranceProgress()
     LaunchedEffect(Unit) { if (appear.value < 1f) appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
-    val onColor = if (color.luminance() > 0.5f) Color.Black else Color.White
+    val onColor = if (color.luminance() > 0.5f) Color(0xFF161821) else Color(0xFFF1F2F7)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier

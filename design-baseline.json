@@ -142,7 +142,7 @@
       "tell": "#2",
       "summary": "16 Brush.*Gradient usages across 8 files; most are legitimate scrims/user wallpapers, with minor decorative radial glows in HomeSections and CustomThemePreview.",
       "locations": ["browser/home/HomeSections.kt", "customtheme/CustomThemePreview.kt"],
-      "status": "noted_legitimate_media_and_theme_preview"
+      "status": "fixed"
     },
     {
       "id": "FINDING-008",
@@ -285,7 +285,7 @@
       "navigation": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
       "anatomy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
       "typography": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "813 raw fontSize overrides remain in untouched screens across the 631-file repo." },
-      "color": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "Subtle radial glows remain in HomeSections and CustomThemePreview (FINDING-007)." },
+      "color": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0, "note": "Flat solid redesign closed FINDING-007: zero decorative gradients, glows, blur, or pure #FFFFFF/#000000 surfaces." },
       "surfaces": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "Hardcoded RoundedCornerShape calls remain in untouched screens outside the core redesign pass." },
       "states": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
       "interaction": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
@@ -293,10 +293,10 @@
       "performance": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
       "copy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 }
     },
-    "designScoreMean": 3.85,
+    "designScoreMean": 3.9,
     "designScoreGrade": "A",
     "designScoreCappedByHigh": false,
-    "aiSlopScoreMean": 3.9,
+    "aiSlopScoreMean": 3.95,
     "aiSlopScoreGrade": "A",
     "aiSlopScoreCappedByHigh": false,
     "staticVerification": {
@@ -306,5 +306,21 @@
       "remainingNullContentDescriptionOnEditedIconButtons": 0,
       "webPreviewFilesModified": 0
     }
+  },
+  "flatSolidRedesignMetrics": {
+    "date": "2026-12-30",
+    "checkedKotlinFiles": 45,
+    "checkedXmlFiles": 2,
+    "syntaxBalanceErrors": 0,
+    "xmlErrors": 0,
+    "decorativeBrushGradients": 0,
+    "functionalOrUserChosenGradients": 8,
+    "activeBackdropBlurCalls": 0,
+    "renderEffectBlurHits": 0,
+    "ambientOrSpotColorShadows": 0,
+    "modifierShadowCalls": 0,
+    "fluxGlassSurfaceElevationArgs": 0,
+    "bannedCompanionPurpleHexHits": 0,
+    "flatIndigo4F46E5HitsInTheme": 5
   }
 }

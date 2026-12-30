@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -84,11 +83,6 @@ fun FluxGetSlider(
             Box(
                 modifier = Modifier
                     .size(thumbSize)
-                    .shadow(
-                        elevation = if (active && enabled) 6.dp else 2.dp,
-                        shape = CircleShape,
-                        clip = false
-                    )
                     .clip(CircleShape)
                     .background(thumbFill)
                     .border(

@@ -54,7 +54,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val BACKGROUND_PRESETS = listOf(0xFFFFFFFF.toInt(), 0xFF1B1B1F.toInt()) + ProfileRepository.palette
+private val BACKGROUND_PRESETS = listOf(0xFFF5F6FA.toInt(), 0xFF1B1B1F.toInt()) + ProfileRepository.palette
 
 interface ShortcutIconEditorState {
     var iconStyle: ShortcutIconStyle

@@ -192,7 +192,7 @@ internal fun FloatingBrowserTopBar(
     }
 
     val glassBorder = BorderStroke(1.dp, colors.capsuleBorder)
-    val shadowElev = if (colors.isLight) 6.dp else 10.dp
+    val shadowElev = 0.dp
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -550,7 +550,7 @@ internal fun FloatingBrowserBottomBar(
     val haptic = LocalHapticFeedback.current
     val collapsed = state.bottomBarFraction > COLLAPSE_FRACTION_THRESHOLD
     val glassBorder = BorderStroke(1.dp, colors.capsuleBorder)
-    val shadowElev = if (colors.isLight) 6.dp else 10.dp
+    val shadowElev = 0.dp
     val bottomPadding = with(density) { navBarPaddingPx.toDp() } + 10.dp
 
     Row(
@@ -773,7 +773,7 @@ private fun FloatingAddressBarEditMenu(
             contentColor = colors.popupText,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, colors.popupStroke),
-            shadowElevation = 6.dp
+            shadowElevation = 0.dp
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

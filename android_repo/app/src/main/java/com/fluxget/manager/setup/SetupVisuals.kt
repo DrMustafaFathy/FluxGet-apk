@@ -22,16 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlin.math.PI
 import kotlin.math.min
-import androidx.compose.ui.graphics.Brush
 
 internal const val TAU = (2.0 * PI).toFloat()
 
@@ -81,22 +78,13 @@ internal fun FittedBox(designWidth: Dp, designHeight: Dp, modifier: Modifier = M
 
 @Composable
 internal fun SkeletonLine(widthFraction: Float, color: Color, shimmer: Float, height: Dp = 8.dp, modifier: Modifier = Modifier) {
-    val highlight = LocalFluxGetColors.current.primary
+    val pulse = 0.55f + 0.45f * kotlin.math.sin(shimmer * TAU).let { (it + 1f) * 0.5f }
     Box(
         modifier
             .fillMaxWidth(widthFraction)
             .height(height)
+            .graphicsLayer { alpha = pulse }
             .clip(CircleShape)
             .background(color)
-            .drawBehind {
-                val x = (shimmer * 1.6f - 0.3f) * size.width
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, highlight.copy(alpha = 0.18f), Color.Transparent),
-                        startX = x - size.width * 0.25f,
-                        endX = x + size.width * 0.25f
-                    )
-                )
-            }
     )
 }

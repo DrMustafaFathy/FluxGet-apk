@@ -54,8 +54,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -143,7 +141,7 @@ private fun EditorialBackButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(FluxGetMinTouchTarget)
             .fluxGetPressScale(interaction)
-            .fluxGlassSurface(shape = CircleShape, strong = true, elevation = 6.dp)
+            .fluxGlassSurface(shape = CircleShape, strong = true)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(bounded = true),
@@ -249,7 +247,7 @@ internal fun EditorialActionButton(
         label = "editorial_cta_fg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (dimmed) colors.divider else Color.White.copy(alpha = 0.24f),
+        targetValue = if (dimmed) colors.divider else colors.primary,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "editorial_cta_border"
     )
@@ -260,13 +258,6 @@ internal fun EditorialActionButton(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .fluxGetPressScale(interaction)
-            .shadow(
-                elevation = if (dimmed) 0.dp else 14.dp,
-                shape = CircleShape,
-                ambientColor = colors.primary.copy(alpha = 0.28f),
-                spotColor = colors.primary.copy(alpha = 0.36f),
-                clip = false
-            )
             .clip(CircleShape)
             .background(container)
             .border(1.dp, borderColor, CircleShape)
@@ -298,7 +289,7 @@ internal fun EditorialActionButton(
 }
 
 /**
- * Android 17 glass emblem suspended over softly refracting orbital halos and our living fluid mesh.
+ * Flat geometric emblem centered within crisp orbital hairline rings.
  * Respects system reduced motion.
  */
 @Composable
@@ -309,7 +300,7 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
     val phase = if (reducedMotion) {
         0.5f
     } else {
-        val transition = rememberInfiniteTransition(label = "glass_orbit")
+        val transition = rememberInfiniteTransition(label = "orbit_phase")
         val anim by transition.animateFloat(
             initialValue = 0f,
             targetValue = (2.0 * PI).toFloat(),
@@ -317,14 +308,13 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                 animation = tween(durationMillis = 7200, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
-            label = "glass_orbit_phase"
+            label = "orbit_phase_val"
         )
         anim
     }
 
-    val isLight = colors.isLight
-    val meshHighlight = colors.meshHighlight
-    val meshPrimary = colors.meshPrimary
+    val divider = colors.divider
+    val surfaceColor = colors.cardBackground
 
     Box(
         contentAlignment = Alignment.Center,
@@ -335,44 +325,27 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
         Canvas(modifier = Modifier.size(260.dp)) {
             val c = center
             val baseR = size.minDimension * 0.46f
-            val breath = 0.96f + 0.04f * sin(phase)
 
-            // Outer translucent specular rings
             val radii = floatArrayOf(1.0f, 0.78f, 0.56f)
-            val strokeAlphas = floatArrayOf(0.18f, 0.28f, 0.40f)
+            val strokeAlphas = floatArrayOf(0.55f, 0.75f, 1.0f)
             for (i in radii.indices) {
-                val r = baseR * radii[i] * (if (i == 0) breath else 1f)
+                val r = baseR * radii[i]
                 drawCircle(
-                    color = if (isLight) {
-                        Color.White.copy(alpha = 0.16f + i * 0.06f)
-                    } else {
-                        primary.copy(alpha = 0.04f + i * 0.04f)
-                    },
-                    radius = r,
-                    center = c
-                )
-                drawCircle(
-                    brush = Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = strokeAlphas[i]),
-                            primary.copy(alpha = strokeAlphas[i] * 0.45f)
-                        )
-                    ),
+                    color = divider.copy(alpha = strokeAlphas[i]),
                     radius = r,
                     center = c,
                     style = Stroke(width = 1.dp.toPx())
                 )
             }
 
-            // Orbiting luminous glass pearls
             val dot1Angle = phase
             val dot1Pos = androidx.compose.ui.geometry.Offset(
                 c.x + cos(dot1Angle) * baseR * 0.78f,
                 c.y + sin(dot1Angle) * baseR * 0.78f
             )
             drawCircle(
-                color = meshHighlight.copy(alpha = 0.92f),
-                radius = 5.dp.toPx(),
+                color = primary,
+                radius = 4.5.dp.toPx(),
                 center = dot1Pos
             )
             val dot2Angle = -phase * 0.85f + 1.8f
@@ -381,24 +354,24 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                 c.y + sin(dot2Angle) * baseR * 1.0f
             )
             drawCircle(
-                color = meshPrimary.copy(alpha = 0.85f),
-                radius = 4.dp.toPx(),
+                color = divider,
+                radius = 3.5.dp.toPx(),
                 center = dot2Pos
             )
         }
 
-        // Sculptural frosted glass emblem card
+        // Solid flat emblem card
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(96.dp)
                 .graphicsLayer {
-                    translationY = sin(phase) * 5.dp.toPx()
+                    translationY = if (reducedMotion) 0f else sin(phase) * 4.dp.toPx()
                 }
                 .fluxGlassSurface(
                     shape = RoundedCornerShape(FluxGetRadius.GlassSheet),
                     strong = true,
-                    elevation = 18.dp
+                    tintOverride = surfaceColor
                 )
         ) {
             Box(
@@ -406,11 +379,7 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .size(58.dp)
                     .clip(RoundedCornerShape(FluxGetRadius.Card))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(primary, colors.accentStroke)
-                        )
-                    )
+                    .background(primary)
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_fluxget_logo),
@@ -484,9 +453,9 @@ internal fun ThemeLivePreviewHero(
     ) {
         // Back card showing opposite theme polarity peeking subtly
         MiniFluxGetPreviewCard(
-            background = oppositeBg.copy(alpha = 0.90f),
+            background = oppositeBg,
             surface = oppositeSurface,
-            border = oppositeInk.copy(alpha = 0.14f),
+            border = oppositeInk.copy(alpha = 0.16f),
             ink = oppositeInk,
             accent = colors.primary,
             progress = 0.42f,
@@ -496,15 +465,15 @@ internal fun ThemeLivePreviewHero(
                     translationX = (-34f + polarityShift * 14f).dp.toPx()
                     translationY = (-14f - drift * 4f).dp.toPx()
                     rotationZ = -7f + polarityShift * 2f
-                    alpha = 0.88f
+                    alpha = 0.92f
                 }
         )
 
-        // Front live glass card reflecting active theme
+        // Front live flat card reflecting active theme
         MiniFluxGetPreviewCard(
-            background = colors.glassSurfaceStrong,
-            surface = colors.surfaceVariant.copy(alpha = if (colors.isLight) 0.72f else 0.78f),
-            border = colors.glassSpecularTop,
+            background = colors.cardBackground,
+            surface = colors.surfaceVariant,
+            border = colors.divider,
             ink = colors.onSurface,
             accent = colors.primary,
             progress = 0.76f,
@@ -515,7 +484,6 @@ internal fun ThemeLivePreviewHero(
                     translationX = (22f + polarityShift * -6f).dp.toPx()
                     translationY = (12f + drift * 4f).dp.toPx()
                     rotationZ = 3f - polarityShift * 1.4f
-                    shadowElevation = 20.dp.toPx()
                 }
         )
     }
@@ -538,11 +506,7 @@ private fun MiniFluxGetPreviewCard(
         modifier = modifier
             .clip(shape)
             .background(background)
-            .border(
-                1.dp,
-                Brush.verticalGradient(listOf(border, border.copy(alpha = 0.25f))),
-                shape
-            )
+            .border(1.dp, border, shape)
             .padding(16.dp)
     ) {
         Row(
@@ -721,8 +685,7 @@ internal fun LiveUpdateHaloHero(
                 .offset(y = (-2f + pulse * 4f).dp)
                 .fluxGlassSurface(
                     shape = RoundedCornerShape(FluxGetRadius.GlassSheet),
-                    strong = true,
-                    elevation = 16.dp
+                    strong = true
                 )
                 .padding(horizontal = 14.dp, vertical = 14.dp)
         ) {

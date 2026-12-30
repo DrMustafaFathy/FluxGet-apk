@@ -30,7 +30,7 @@ fun FluxGetDropdownMenu(
         shape = PopupShape,
         containerColor = colors.popupBackground,
         tonalElevation = 0.dp,
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.dp, colors.popupStroke),
         content = content
     )

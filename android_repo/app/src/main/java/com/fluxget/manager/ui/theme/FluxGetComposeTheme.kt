@@ -45,17 +45,17 @@ data class FluxGetColors(
     val isLight: Boolean,
     val accentStroke: Color = primary,
     val liveEmerald: Color = if (isLight) FLUX_LIVE_EMERALD_LIGHT else FLUX_LIVE_EMERALD_DARK,
-    val capsuleBackground: Color = addressBarColor.copy(alpha = if (isLight) 0.92f else 0.90f),
-    val capsuleBorder: Color = divider.copy(alpha = if (isLight) 0.95f else 0.90f),
-    val capsuleAmbientGlow: Color = primary.copy(alpha = if (isLight) 0.16f else 0.24f),
+    val capsuleBackground: Color = addressBarColor,
+    val capsuleBorder: Color = divider,
+    val capsuleAmbientGlow: Color = Color.Transparent,
     val onPrimaryFixed: Color = FLUX_INDIGO_ON_PRIMARY,
-    val glassSurface: Color = if (isLight) Color.White.copy(alpha = 0.72f) else surfaceVariant.copy(alpha = 0.62f),
-    val glassSurfaceStrong: Color = if (isLight) Color.White.copy(alpha = 0.86f) else cardBackground.copy(alpha = 0.82f),
-    val glassSpecularTop: Color = if (isLight) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.18f),
-    val glassSpecularBottom: Color = if (isLight) divider.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.04f),
-    val meshHighlight: Color = if (isLight) FluxGetGlassPalette.MeshLightLime else FluxGetGlassPalette.MeshDarkEmerald,
-    val meshPrimary: Color = if (isLight) FluxGetGlassPalette.MeshLightSky else primary,
-    val meshSecondary: Color = if (isLight) FluxGetGlassPalette.MeshLightMist else FluxGetGlassPalette.MeshDarkAbyss
+    val glassSurface: Color = cardBackground,
+    val glassSurfaceStrong: Color = cardBackground,
+    val glassSpecularTop: Color = divider,
+    val glassSpecularBottom: Color = divider,
+    val meshHighlight: Color = primary,
+    val meshPrimary: Color = background,
+    val meshSecondary: Color = surface
 )
 
 val LocalFluxGetColors = compositionLocalOf<FluxGetColors> {

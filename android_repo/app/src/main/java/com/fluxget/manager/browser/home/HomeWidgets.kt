@@ -90,7 +90,7 @@ private fun HomeWidgetCard(modifier: Modifier = Modifier, onClick: (() -> Unit)?
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .fluxGlassSurface(shape = shape, strong = true, elevation = 6.dp)
+            .fluxGlassSurface(shape = shape, strong = true)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         content()

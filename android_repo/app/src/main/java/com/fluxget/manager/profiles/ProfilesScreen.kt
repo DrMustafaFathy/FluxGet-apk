@@ -73,7 +73,7 @@ internal fun ProfileAvatar(name: String, color: Int, sizeDp: Int) {
     ) {
         Text(
             name.trim().firstOrNull()?.uppercase() ?: "?",
-            color = Color.White,
+            color = Color(0xFFF1F2F7),
             fontSize = (sizeDp * 0.45f).sp,
             fontWeight = FontWeight.Medium
         )

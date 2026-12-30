@@ -63,7 +63,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -132,14 +131,7 @@ internal fun SpeedGraph(samples: List<Long>, color: Color, modifier: Modifier = 
             lineTo(points.first().x, size.height)
             close()
         }
-        drawPath(
-            area,
-            brush = Brush.verticalGradient(
-                colors = listOf(color.copy(alpha = 0.22f), color.copy(alpha = 0.04f), Color.Transparent),
-                startY = 0f,
-                endY = size.height
-            )
-        )
+        drawPath(area, color = color.copy(alpha = 0.08f))
         drawPath(line, color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawCircle(color, radius = 3.5.dp.toPx(), center = points.last())
     }

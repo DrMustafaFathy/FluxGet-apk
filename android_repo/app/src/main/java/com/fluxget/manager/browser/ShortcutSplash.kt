@@ -74,7 +74,7 @@ private fun SplashContent(splash: ShortcutSplash) {
     val context = LocalContext.current
     val shortcut = splash.shortcut
     val background = shortcut.themeColor?.let { Color(it) } ?: colors.surface
-    val textColor = if (shortcut.themeColor == null) colors.onSurface else if (background.luminance() > 0.5f) Color.Black else Color.White
+    val textColor = if (shortcut.themeColor == null) colors.onSurface else if (background.luminance() > 0.5f) Color(0xFF161821) else Color(0xFFF1F2F7)
     val icon by produceState<ShortcutIcon?>(null, shortcut) {
         value = withContext(Dispatchers.IO) { ShortcutIconRenderer.render(context, shortcut) }
     }

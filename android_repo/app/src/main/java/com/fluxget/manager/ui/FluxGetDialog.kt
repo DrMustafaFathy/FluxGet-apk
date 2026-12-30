@@ -221,7 +221,7 @@ fun HoldToConfirmButton(
         label = "holdButtonScale"
     )
     val shape = RoundedCornerShape(FluxGetRadius.Medium)
-    val resolvedContent = if (progress.value > 0.55f) Color.White else contentColor
+    val resolvedContent = if (progress.value > 0.55f) Color(0xFFF1F2F7) else contentColor
 
     Box(
         contentAlignment = Alignment.Center,

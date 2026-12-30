@@ -47,11 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -175,8 +170,6 @@ internal fun BrowserFloatingPill(
 
     val glassFill = colors.capsuleBackground
     val glassBorder = BorderStroke(1.dp, if (hasMediaSignal) colors.accentStroke else colors.capsuleBorder)
-    val glowColor = colors.capsuleAmbientGlow
-    val highlightTop = if (colors.isLight) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f)
 
     val edgeMarginPx = with(density) { 16.dp.toPx() }
     val tuckPaddingPx = with(density) { 28.dp.toPx() }
@@ -255,7 +248,7 @@ internal fun BrowserFloatingPill(
                 shape = CircleShape,
                 color = glassFill,
                 border = glassBorder,
-                shadowElevation = 10.dp,
+                shadowElevation = 0.dp,
                 tonalElevation = 0.dp,
                 modifier = Modifier
                     .onSizeChanged {
@@ -263,21 +256,6 @@ internal fun BrowserFloatingPill(
                         pillHeightPx = it.height
                     }
                     .offset { IntOffset(pillOffsetX.roundToInt(), pillOffsetY.roundToInt()) }
-                    .drawBehind {
-                        val glowInsetX = size.width * 0.04f
-                        val glowHeight = size.height * 0.85f
-                        val glowTop = size.height * 0.28f
-                        drawRoundRect(
-                            brush = Brush.radialGradient(
-                                colors = listOf(glowColor, Color.Transparent),
-                                center = Offset(size.width / 2f, size.height * 0.92f),
-                                radius = maxOf(size.width * 0.56f, size.height * 1.1f)
-                            ),
-                            topLeft = Offset(glowInsetX, glowTop),
-                            size = Size(size.width - glowInsetX * 2f, glowHeight),
-                            cornerRadius = CornerRadius(glowHeight / 2f, glowHeight / 2f)
-                        )
-                    }
                     .onGloballyPositioned { coords ->
                         if (!docked) {
                             val b = coords.boundsInWindow()
@@ -337,7 +315,6 @@ internal fun BrowserFloatingPill(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .background(Brush.verticalGradient(listOf(highlightTop, Color.Transparent)))
                         .padding(horizontal = 8.dp, vertical = 6.dp)
                 ) {
                     val hideChevron: @Composable () -> Unit = {
@@ -526,7 +503,7 @@ internal fun BrowserFloatingPill(
                 shape = handleShape,
                 color = glassFill,
                 border = glassBorder,
-                shadowElevation = 8.dp,
+                shadowElevation = 0.dp,
                 tonalElevation = 0.dp,
                 modifier = Modifier
                     .onSizeChanged {
@@ -535,18 +512,6 @@ internal fun BrowserFloatingPill(
                     }
                     .offset { IntOffset(handleX.roundToInt(), handleY.roundToInt()) }
                     .graphicsLayer { translationX = handleTranslationX }
-                    .drawBehind {
-                        drawRoundRect(
-                            brush = Brush.radialGradient(
-                                colors = listOf(glowColor, Color.Transparent),
-                                center = Offset(size.width / 2f, size.height * 0.88f),
-                                radius = maxOf(size.width, size.height) * 0.9f
-                            ),
-                            topLeft = Offset.Zero,
-                            size = size,
-                            cornerRadius = CornerRadius(20.dp.toPx(), 20.dp.toPx())
-                        )
-                    }
                     .onGloballyPositioned { coords ->
                         if (docked) {
                             val b = coords.boundsInWindow()

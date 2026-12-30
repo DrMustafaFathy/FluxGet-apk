@@ -87,11 +87,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -118,7 +116,6 @@ import com.fluxget.manager.ui.FluxGlassBadge
 import com.fluxget.manager.ui.FluxGlassLiveDot
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.listscreen.ListSortOrder
-import com.fluxget.manager.ui.theme.FluxGetGlassPalette
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
@@ -520,7 +517,7 @@ internal fun DownloadsSearchSortRow(
             modifier = Modifier
                 .weight(1f)
                 .height(FluxGetMinTouchTarget)
-                .fluxGlassSurface(shape = CircleShape, strong = true, elevation = 4.dp)
+                .fluxGlassSurface(shape = CircleShape, strong = true)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -575,7 +572,7 @@ internal fun DownloadsSearchSortRow(
                 modifier = Modifier
                     .size(FluxGetMinTouchTarget)
                     .fluxGetPressScale(sortInteraction)
-                    .fluxGlassSurface(shape = CircleShape, strong = true, elevation = 4.dp)
+                    .fluxGlassSurface(shape = CircleShape, strong = true)
                     .semantics { role = Role.Button }
                     .clickable(interactionSource = sortInteraction, indication = null) { sortMenuOpen = true },
                 contentAlignment = Alignment.Center
@@ -641,37 +638,10 @@ private fun PulseCard(
         label = "pulseChevronRotation"
     )
     val tabularStyle = remember { TextStyle(fontFeatureSettings = TABULAR_NUMS_FEATURE) }
-    val heroFillModifier = if (transferring) {
-        Modifier
-            .shadow(
-                elevation = 16.dp,
-                shape = pulseShape,
-                ambientColor = colors.primary.copy(alpha = 0.30f),
-                spotColor = colors.primary.copy(alpha = 0.36f),
-                clip = false
-            )
-            .clip(pulseShape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        colors.primary,
-                        FluxGetGlassPalette.CardStackIndigoEnd
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.08f))
-                ),
-                pulseShape
-            )
-    } else {
-        Modifier.fluxGlassSurface(shape = pulseShape, strong = true, elevation = 8.dp)
-    }
-    val heroInk = if (transferring) FluxGetGlassPalette.CardStackInkLight else colors.onSurface
-    val heroMuted = if (transferring) FluxGetGlassPalette.CardStackInkLight.copy(alpha = 0.78f) else colors.secondaryText
-    val heroGraphColor = if (transferring) FluxGetGlassPalette.CardStackInkLight else colors.accentStroke
+    val heroFillModifier = Modifier.fluxGlassSurface(shape = pulseShape, strong = true)
+    val heroInk = colors.onSurface
+    val heroMuted = colors.secondaryText
+    val heroGraphColor = colors.accentStroke
 
     Column(
         Modifier
@@ -724,8 +694,8 @@ private fun PulseCard(
                 if (freeBytes >= 0L) {
                     FluxGlassBadge(
                         text = stringResource(R.string.downloads_pulse_free_space, formatFileSize(freeBytes)),
-                        containerColor = if (transferring) Color.White.copy(alpha = 0.20f) else colors.surfaceVariant,
-                        contentColor = heroInk
+                        containerColor = colors.surfaceVariant,
+                        contentColor = colors.secondaryText
                     )
                     Spacer(Modifier.width(6.dp))
                 }
@@ -798,7 +768,7 @@ private fun PulseCard(
                         labelColor = heroMuted,
                         modifier = Modifier.weight(1f)
                     )
-                    PulseStatDivider(heroInk.copy(alpha = 0.18f))
+                    PulseStatDivider(colors.divider)
                     PulseStat(
                         value = if (remaining > 0L) formatFileSize(remaining) else "--",
                         label = stringResource(R.string.downloads_pulse_left),
@@ -806,7 +776,7 @@ private fun PulseCard(
                         labelColor = heroMuted,
                         modifier = Modifier.weight(1f).padding(start = 12.dp)
                     )
-                    PulseStatDivider(heroInk.copy(alpha = 0.18f))
+                    PulseStatDivider(colors.divider)
                     PulseStat(
                         value = etaSeconds?.let { formatEta(context, it) } ?: "--",
                         label = stringResource(R.string.downloads_pulse_eta),
@@ -825,19 +795,16 @@ private fun PulseAllActionButton(pausing: Boolean, onHero: Boolean = false, onCl
     val colors = LocalFluxGetColors.current
     val interaction = remember { MutableInteractionSource() }
     val bg = when {
-        onHero -> Color.White.copy(alpha = 0.22f)
         pausing -> colors.surfaceVariant
-        else -> colors.primary.copy(alpha = 0.16f)
+        else -> colors.primary.copy(alpha = 0.14f)
     }
     val border = when {
-        onHero -> Color.White.copy(alpha = 0.35f)
-        pausing -> colors.divider.copy(alpha = 0.7f)
-        else -> colors.primary.copy(alpha = 0.45f)
+        pausing -> colors.divider
+        else -> colors.primary
     }
     val tint = when {
-        onHero -> FluxGetGlassPalette.CardStackInkLight
         pausing -> colors.onSurface
-        else -> colors.accentStroke
+        else -> colors.primary
     }
     Box(
         Modifier
@@ -1004,8 +971,7 @@ internal fun DownloadCard(
                 .fluxGlassSurface(
                     shape = shape,
                     strong = true,
-                    tintOverride = if (isSelected) colors.primary.copy(alpha = 0.16f) else null,
-                    elevation = 4.dp
+                    tintOverride = if (isSelected) colors.primary.copy(alpha = 0.12f) else null
                 )
                 .then(
                     if (isSelected) Modifier.border(1.5.dp, colors.primary, shape)
@@ -1411,8 +1377,7 @@ private fun UpNextRow(
                 .fluxGlassSurface(
                     shape = shape,
                     strong = true,
-                    tintOverride = if (isSelected) colors.primary.copy(alpha = 0.16f) else null,
-                    elevation = 3.dp
+                    tintOverride = if (isSelected) colors.primary.copy(alpha = 0.12f) else null
                 )
                 .then(
                     if (isSelected) Modifier.border(1.5.dp, colors.primary, shape)

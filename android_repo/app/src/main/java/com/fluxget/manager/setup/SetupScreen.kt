@@ -184,17 +184,7 @@ fun SetupScreen(activity: SetupActivity, state: SetupUiState) {
             .fillMaxSize()
             .background(colors.background)
     ) {
-        val hillHeight = when (steps[state.index.coerceIn(0, steps.lastIndex)]) {
-            SetupStep.WELCOME -> 0.48f
-            SetupStep.LOOK -> 0.42f
-            SetupStep.SEARCH -> 0.36f
-            else -> 0.44f
-        }
-        FluxGlassMeshBackground(
-            hillHeightFraction = hillHeight,
-            intensity = if (colors.isLight) 1.05f else 1.0f,
-            showTopAura = true
-        )
+        FluxGlassMeshBackground()
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()

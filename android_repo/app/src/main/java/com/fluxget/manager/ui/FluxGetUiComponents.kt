@@ -37,12 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -233,58 +227,17 @@ fun FluxGetLoadingSkeleton(
 @Composable
 fun FluxGetFloatingCapsule(
     modifier: Modifier = Modifier,
-    glowColor: Color = LocalFluxGetColors.current.capsuleAmbientGlow,
+    glowColor: Color = Color.Transparent,
     backgroundColor: Color = LocalFluxGetColors.current.capsuleBackground,
     borderColor: Color = LocalFluxGetColors.current.capsuleBorder,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
     content: @Composable RowScope.() -> Unit
 ) {
-    val colors = LocalFluxGetColors.current
-    val highlightTop = if (colors.isLight) Color.White.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.12f)
-    val rimTop = if (colors.isLight) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.22f)
-    val rimBottom = borderColor.copy(alpha = if (colors.isLight) 0.58f else 0.52f)
-    val glassFill = backgroundColor.copy(alpha = if (colors.isLight) 0.84f else 0.78f)
     Box(
         modifier = modifier
-            .drawBehind {
-                val glowInsetX = size.width * 0.04f
-                val glowHeight = size.height * 0.85f
-                val glowTop = size.height * 0.28f
-                val centerX = size.width / 2f
-                val centerY = size.height * 0.92f
-                val radius = maxOf(size.width * 0.56f, size.height * 1.1f)
-                drawRoundRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(glowColor, Color.Transparent),
-                        center = Offset(centerX, centerY),
-                        radius = radius
-                    ),
-                    topLeft = Offset(glowInsetX, glowTop),
-                    size = Size(size.width - glowInsetX * 2f, glowHeight),
-                    cornerRadius = CornerRadius(glowHeight / 2f, glowHeight / 2f)
-                )
-            }
-            .shadow(
-                elevation = 14.dp,
-                shape = CircleShape,
-                ambientColor = colors.primary.copy(alpha = if (colors.isLight) 0.14f else 0.24f),
-                spotColor = colors.primary.copy(alpha = if (colors.isLight) 0.20f else 0.30f),
-                clip = false
-            )
             .clip(CircleShape)
-            .background(glassFill)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(highlightTop, Color.Transparent)
-                )
-            )
-            .border(
-                BorderStroke(
-                    width = 1.dp,
-                    brush = Brush.verticalGradient(colors = listOf(rimTop, rimBottom))
-                ),
-                CircleShape
-            )
+            .background(backgroundColor)
+            .border(BorderStroke(width = 1.dp, color = borderColor), CircleShape)
     ) {
         Row(
             modifier = Modifier.padding(contentPadding),

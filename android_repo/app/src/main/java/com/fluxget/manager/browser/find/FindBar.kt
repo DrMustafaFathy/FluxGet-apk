@@ -223,7 +223,7 @@ private fun FindBarContent(activity: MainActivity, state: MainUiState) {
         shape = FindBarShape,
         color = colors.popupBackground,
         border = BorderStroke(1.dp, colors.popupStroke),
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth().widthIn(max = FindBarMaxWidth)
     ) {
         Column(Modifier.padding(8.dp)) {
@@ -453,7 +453,7 @@ private fun FindResultsPanel(activity: MainActivity, state: MainUiState) {
         shape = FindBarShape,
         color = colors.popupBackground,
         border = BorderStroke(1.dp, colors.popupStroke),
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth().widthIn(max = FindBarMaxWidth).heightIn(max = maxHeight)
     ) {
         Column {

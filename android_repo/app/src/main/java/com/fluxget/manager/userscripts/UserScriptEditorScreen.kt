@@ -77,7 +77,7 @@ fun UserScriptEditorScreen(
     val unsavedDesc = stringResource(R.string.user_scripts_editor_unsaved_desc)
 
     Column(Modifier.fillMaxSize().background(colors.background)) {
-        Surface(color = colors.surface, shadowElevation = 3.dp, modifier = Modifier.statusBarsPadding()) {
+        Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
             Row(
                 Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically

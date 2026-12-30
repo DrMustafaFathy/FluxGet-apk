@@ -483,7 +483,7 @@ private fun ShortcutCard(
             .padding(bottom = 12.dp)
             .clip(RoundedCornerShape(14.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        elevation = if (dragging) 6.dp else 0.dp,
+        elevation = 0.dp,
         bottomSpacing = 0.dp
     ) {
         Row(

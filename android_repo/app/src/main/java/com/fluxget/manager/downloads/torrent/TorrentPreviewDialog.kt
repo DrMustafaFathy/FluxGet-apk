@@ -36,10 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -372,18 +371,9 @@ private fun SkeletonBlock(
     Box(
         modifier
             .height(height)
+            .graphicsLayer { alpha = 0.55f + 0.45f * kotlin.math.abs(kotlin.math.sin(shimmer * kotlin.math.PI.toFloat())) }
             .clip(shape)
             .background(baseColor)
-            .drawBehind {
-                val x = (shimmer * 1.6f - 0.3f) * size.width
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, highlightColor, Color.Transparent),
-                        startX = x - size.width * 0.3f,
-                        endX = x + size.width * 0.3f
-                    )
-                )
-            }
     )
 }
 

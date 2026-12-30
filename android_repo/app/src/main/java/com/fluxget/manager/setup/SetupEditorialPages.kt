@@ -62,7 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -249,7 +248,7 @@ private fun FloatingLanguagePill(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .heightIn(min = FluxGetMinTouchTarget)
             .fluxGetPressScale(interaction)
-            .fluxGlassSurface(shape = CircleShape, strong = true, elevation = 8.dp)
+            .fluxGlassSurface(shape = CircleShape, strong = true)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(bounded = true),
@@ -305,8 +304,8 @@ private fun CompactConsentRow(
             .fluxGlassSurface(
                 shape = RoundedCornerShape(FluxGetRadius.Large),
                 strong = false,
-                tintOverride = colors.glassSurfaceStrong.copy(alpha = if (colors.isLight) 0.72f else 0.56f),
-                borderAlphaMultiplier = if (nudgeActive) 0f else 0.9f
+                tintOverride = colors.cardBackground,
+                borderAlphaMultiplier = if (nudgeActive) 0f else 1f
             )
             .then(
                 if (nudgeActive) Modifier.border(1.dp, borderTint, RoundedCornerShape(FluxGetRadius.Large))
@@ -425,7 +424,7 @@ internal fun SetupEditorialLookPage(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .fluxGlassSurface(shape = CircleShape, strong = false, elevation = 6.dp)
+                .fluxGlassSurface(shape = CircleShape, strong = false)
                 .padding(4.dp)
                 .rise(2)
         ) {
@@ -598,7 +597,7 @@ private fun SearchEngineTile(
         label = "engine_tile_scale"
     )
     val container by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.glassSurfaceStrong,
+        targetValue = if (selected) colors.primary else colors.cardBackground,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "engine_tile_bg"
     )
@@ -618,18 +617,11 @@ private fun SearchEngineTile(
                 scaleY = scale
             }
             .fluxGetPressScale(interaction)
-            .shadow(
-                elevation = if (selected) 14.dp else 4.dp,
-                shape = shape,
-                ambientColor = colors.primary.copy(alpha = if (selected) 0.28f else 0.08f),
-                spotColor = colors.primary.copy(alpha = if (selected) 0.34f else 0.12f),
-                clip = false
-            )
             .fluxGlassSurface(
                 shape = shape,
                 strong = true,
                 tintOverride = container,
-                borderAlphaMultiplier = if (selected) 1.3f else 1f
+                borderAlphaMultiplier = if (selected) 0f else 1f
             )
             .selectable(
                 selected = selected,
@@ -670,7 +662,7 @@ private fun SearchEngineTile(
                     .size(54.dp)
                     .clip(CircleShape)
                     .background(
-                        if (selected) Color.White
+                        if (selected) Color(0xFFF7F8FB)
                         else colors.surfaceVariant
                     )
             ) {
@@ -808,7 +800,7 @@ private fun EssentialActionRow(
             .fillMaxWidth()
             .heightIn(min = 68.dp)
             .fluxGetPressScale(interaction)
-            .fluxGlassSurface(shape = shape, strong = true, elevation = 6.dp)
+            .fluxGlassSurface(shape = shape, strong = true)
             .clickable(
                 enabled = !enabled,
                 interactionSource = interaction,

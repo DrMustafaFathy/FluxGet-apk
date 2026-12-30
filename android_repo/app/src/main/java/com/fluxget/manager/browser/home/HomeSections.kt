@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
@@ -71,24 +70,13 @@ internal fun HomeHero(isIncognito: Boolean, showGlow: Boolean, compact: Boolean,
     val showText = style != HOMEPAGE_HERO_LOGO
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (showLogo) Box(modifier = Modifier.size(glowSize), contentAlignment = Alignment.Center) {
-            if (showGlow) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.30f), Color.Transparent)),
-                            CircleShape
-                        )
-                )
-            }
             Box(
                 modifier = Modifier
                     .size(cardSize)
                     .fluxGlassSurface(
                         shape = shape,
                         strong = true,
-                        tintOverride = colors.glassSurfaceStrong.copy(alpha = (colors.glassSurfaceStrong.alpha * LocalHomeCardAlpha.current).coerceIn(0f, 1f)),
-                        elevation = 10.dp
+                        tintOverride = colors.cardBackground.copy(alpha = (colors.cardBackground.alpha * LocalHomeCardAlpha.current).coerceIn(0f, 1f))
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -165,7 +153,7 @@ internal fun HomeSearchPill(
             .fillMaxWidth()
             .height(height)
             .fluxGetPressScale(interaction)
-            .fluxGlassSurface(shape = pillShape, strong = true, elevation = if (colors.isLight) 8.dp else 12.dp)
+            .fluxGlassSurface(shape = pillShape, strong = true)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) {
         Row(
@@ -222,8 +210,7 @@ internal fun HomeQuickActions(actions: List<HomeAction>) {
                                 .size(56.dp)
                                 .fluxGlassSurface(
                                     shape = RoundedCornerShape(LocalHomeCardCorner.current * 0.9f),
-                                    strong = true,
-                                    elevation = 4.dp
+                                    strong = true
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
@@ -271,7 +258,7 @@ internal fun HomeEmptyFavorites(onAdd: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .fluxGetPressScale(interaction)
-            .fluxGlassSurface(shape = shape, strong = true, elevation = 4.dp)
+            .fluxGlassSurface(shape = shape, strong = true)
             .clickable(interactionSource = interaction, indication = null, onClick = onAdd)
     ) {
         Row(
@@ -303,7 +290,7 @@ internal fun HomeRecentCard(sites: List<HomeSite>, onOpen: (HomeSite) -> Unit, m
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .fluxGlassSurface(shape = shape, strong = true, elevation = 4.dp)
+            .fluxGlassSurface(shape = shape, strong = true)
     ) {
         Column {
             sites.forEachIndexed { index, site ->
@@ -424,23 +411,12 @@ internal fun HomeDesktopHero(isIncognito: Boolean, showGlow: Boolean, compact: B
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showLogo) Box(modifier = Modifier.size(cardSize + 24.dp), contentAlignment = Alignment.Center) {
-                if (showGlow) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(
-                                Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.28f), Color.Transparent)),
-                                CircleShape
-                            )
-                    )
-                }
                 Box(
                     modifier = Modifier
                         .size(cardSize)
                         .fluxGlassSurface(
                             shape = shape,
-                            strong = true,
-                            elevation = 10.dp
+                            strong = true
                         ),
                     contentAlignment = Alignment.Center
                 ) {

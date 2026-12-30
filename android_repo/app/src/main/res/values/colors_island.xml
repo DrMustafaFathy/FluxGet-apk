@@ -8,5 +8,5 @@
     <color name="island_shade_glass_stroke">#26000000</color>
     <color name="island_shade_icon_tint">#14181D</color>
     <color name="island_shade_primary_bg">#14181D</color>
-    <color name="island_shade_primary_icon">#FFFFFF</color>
+    <color name="island_shade_primary_icon">#F1F2F7</color>
 </resources>

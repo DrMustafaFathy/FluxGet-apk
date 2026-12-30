@@ -107,7 +107,6 @@ import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.FluxGetDialogButton
 import com.fluxget.manager.ui.FluxGetDialogFooter
 import com.fluxget.manager.ui.FluxGetFloatingCapsule
-import com.fluxget.manager.ui.fluxGlassBackdropBlur
 import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
 import com.fluxget.manager.ui.theme.FluxGetMotion
@@ -308,15 +307,9 @@ fun DownloadsScreen(
             .background(colors.background)
     ) {
         Box(
-            Modifier
-                .fillMaxSize()
-                .fluxGlassBackdropBlur(radiusDp = 18.dp, enabled = quickAddOpen)
+            Modifier.fillMaxSize()
         ) {
-            FluxGlassMeshBackground(
-                hillHeightFraction = if (state.section == DownloadsSection.QUEUE) 0.36f else 0.28f,
-                intensity = if (colors.isLight) 0.72f else 0.62f,
-                showTopAura = true
-            )
+            FluxGlassMeshBackground()
             Column(Modifier.fillMaxSize()) {
                 Column(
                     Modifier

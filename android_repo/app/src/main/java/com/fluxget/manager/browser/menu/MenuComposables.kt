@@ -255,7 +255,7 @@ fun BrowserMenuPreview(
         Surface(
             color = colors.cardBackground,
             shape = RoundedCornerShape(FluxGetRadius.Sheet),
-            shadowElevation = 8.dp,
+            shadowElevation = 0.dp,
             border = BorderStroke(1.dp, colors.divider),
             modifier = modifier.width(PopupMenuWidth)
         ) {

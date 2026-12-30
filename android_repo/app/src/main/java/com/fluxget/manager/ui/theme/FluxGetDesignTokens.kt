@@ -36,34 +36,14 @@ object FluxGetIncognitoColors {
     val CardThumbnailBackground = Color(0xFF191722)
     val OnCard = Color(0xFFF1EEF9)
     val OnCardSecondary = Color(0xFFA8A1B8)
-    val Accent = Color(0xFFC4B5FD)
-    val MeshPrimary = Color(0xFF4C1D95)
-    val MeshSecondary = Color(0xFF312E81)
-    val MeshHighlight = Color(0xFF8B5CF6)
+    val Accent = Color(0xFFB4A9E0)
 }
 
 object FluxGetGlassPalette {
-    val MeshLightLime = Color(0xFFC7F56E)
-    val MeshLightSky = Color(0xFF84B4EB)
-    val MeshLightMist = Color(0xFFC7D2FE)
-    val MeshDarkIndigo = Color(0xFF4F46E5)
-    val MeshDarkAbyss = Color(0xFF1E1B4B)
-    val MeshDarkEmerald = Color(0xFF34D399)
-
-    val CardStackIndigoStart = Color(0xFF4338CA)
-    val CardStackIndigoEnd = Color(0xFF6366F1)
-    val CardStackLimeStart = Color(0xFFB4F04E)
-    val CardStackLimeEnd = Color(0xFFD9F99D)
-    val CardStackAmberStart = Color(0xFFF59E0B)
-    val CardStackAmberEnd = Color(0xFFFCD34D)
-    val CardStackPlumStart = Color(0xFF6D28D9)
-    val CardStackPlumEnd = Color(0xFFA78BFA)
-    val CardStackSlateStart = Color(0xFF334155)
-    val CardStackSlateEnd = Color(0xFF64748B)
-    val CardStackInkDark = Color(0xFF0E1117)
-    val CardStackInkLight = Color(0xFFF8FAFC)
-    val ScrimDark = Color(0xFF05060A)
-    val ScrimLight = Color(0xFFF1F4F9)
+    val CardStackInkDark = Color(0xFF161821)
+    val CardStackInkLight = Color(0xFFF1F2F7)
+    val ScrimDark = Color(0xFF0A0B0F)
+    val ScrimLight = Color(0xFF161821)
 }
 
 object FluxGetRadius {
@@ -73,9 +53,9 @@ object FluxGetRadius {
     val Medium = 14.dp
     val Card = 16.dp
     val Large = 20.dp
-    val CardHero = 22.dp
+    val CardHero = 20.dp
     val Sheet = 24.dp
-    val GlassSheet = 28.dp
+    val GlassSheet = 24.dp
 }
 
 val FluxGetShapes = Shapes(

@@ -61,7 +61,6 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -894,7 +893,6 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
                                 .padding(CellPadding)
                                 .graphicsLayer { scaleX = liftScale; scaleY = liftScale }
                                 .zIndex(10f)
-                                .shadow(12.dp, RoundedCornerShape(if (listView) 14.dp else 16.dp))
                         ) {
                             if (listView) {
                                 TabMenuListRow(
@@ -942,7 +940,6 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
                                 .padding(vertical = 6.dp)
                                 .graphicsLayer { scaleX = liftScale; scaleY = liftScale }
                                 .zIndex(10f)
-                                .shadow(12.dp, RoundedCornerShape(18.dp))
                         ) {
                             TabGroupHeader(
                                 group = draggedGroup.copy(collapsed = true),

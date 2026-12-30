@@ -193,7 +193,7 @@ internal fun TabStrip(
 @Composable
 private fun TabStripGroupChip(group: TabGroup, count: Int, onToggle: () -> Unit, onOpen: () -> Unit) {
     val base = Color(group.color)
-    val content = if (base.luminance() > 0.55f) FluxGetContrastInk else Color.White
+    val content = if (base.luminance() > 0.55f) FluxGetContrastInk else Color(0xFFF1F2F7)
     val name = tabGroupDisplayName(group)
     val toggleLabel = stringResource(if (group.collapsed) R.string.tab_group_expand else R.string.tab_group_collapse)
     Row(

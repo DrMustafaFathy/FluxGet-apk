@@ -70,8 +70,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.luminance
@@ -119,7 +117,7 @@ internal fun formatArgb(argb: Int): String {
 }
 
 private fun barIconColor(bar: Color): Color =
-    if (bar.luminance() > 0.5f) Color(0xFF1B1B1F) else Color.White
+    if (bar.luminance() > 0.5f) Color(0xFF161821) else Color(0xFFF1F2F7)
 
 private enum class PreviewScreen(val labelRes: Int) {
     HOME(R.string.home),
@@ -509,7 +507,6 @@ private fun MockHome(modifier: Modifier) {
             .fillMaxWidth()
             .clipToBounds()
             .background(colors.background)
-            .background(Brush.verticalGradient(listOf(topTint, Color.Transparent)))
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -534,14 +531,6 @@ private fun MockHero(greeting: String) {
     val shape = RoundedCornerShape(22.dp)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.30f), Color.Transparent)),
-                        CircleShape
-                    )
-            )
             Box(
                 Modifier
                     .size(52.dp)
@@ -578,7 +567,7 @@ private fun MockSearchPill() {
         color = colors.addressBarColor,
         shape = RoundedCornerShape(28.dp),
         border = BorderStroke(1.dp, colors.divider),
-        shadowElevation = if (colors.isLight) 2.dp else 0.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth().height(56.dp)
     ) {
         Row(
@@ -744,7 +733,6 @@ private fun MockMenu() {
     Column(
         Modifier
             .width(240.dp)
-            .shadow(3.dp, shape)
             .clip(shape)
             .background(colors.popupBackground)
             .border(1.dp, colors.popupStroke, shape)
