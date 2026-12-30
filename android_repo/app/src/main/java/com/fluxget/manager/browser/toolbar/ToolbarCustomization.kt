@@ -25,6 +25,7 @@ import com.fluxget.manager.browser.home.HOMEPAGE_SHAPE_PILL
 import com.fluxget.manager.browser.home.HOMEPAGE_SHAPE_ROUNDED
 import com.fluxget.manager.browser.home.HOMEPAGE_SHAPE_SQUARE
 import com.fluxget.manager.browser.home.PREF_HOMEPAGE_SEARCH_SHAPE
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 const val PREF_SEARCH_BAR_SHAPE = "search_bar_shape"
 const val PREF_PROGRESS_STYLE = "progress_bar_style"
@@ -39,8 +40,8 @@ fun resolveSearchBarShape(prefs: SharedPreferences): String =
         ?: HOMEPAGE_SHAPE_PILL
 
 fun searchBarShape(shape: String): Shape = when (shape) {
-    HOMEPAGE_SHAPE_ROUNDED -> RoundedCornerShape(16.dp)
-    HOMEPAGE_SHAPE_SQUARE -> RoundedCornerShape(6.dp)
+    HOMEPAGE_SHAPE_ROUNDED -> RoundedCornerShape(FluxGetRadius.Card)
+    HOMEPAGE_SHAPE_SQUARE -> RoundedCornerShape(FluxGetRadius.XSmall)
     else -> RoundedCornerShape(50)
 }
 

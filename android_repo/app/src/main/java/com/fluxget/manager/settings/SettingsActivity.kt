@@ -62,6 +62,7 @@ import com.fluxget.manager.settings.search.SettingsSearchResults
 import com.fluxget.manager.settings.search.SettingsSearchToolbar
 import com.fluxget.manager.ui.OverlayHostActivity
 import com.fluxget.manager.ui.theme.FluxGetComposeTheme
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import android.os.Process
 import androidx.compose.material.icons.Icons
@@ -338,7 +339,7 @@ private fun SettingsDetailPane(
 private fun SettingsToolbar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     val colors = LocalFluxGetColors.current
     Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.onSurface)
             }

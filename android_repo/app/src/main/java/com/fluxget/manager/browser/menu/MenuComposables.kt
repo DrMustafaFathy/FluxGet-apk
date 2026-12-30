@@ -490,7 +490,7 @@ private fun MenuItemRow(entry: MenuEntryUi, height: Dp, switchStyle: Boolean = f
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Small))
                     .background(colors.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {

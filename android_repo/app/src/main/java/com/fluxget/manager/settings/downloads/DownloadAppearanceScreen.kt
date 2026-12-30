@@ -87,6 +87,7 @@ import com.fluxget.manager.ui.SelectableCard
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.formatFileSize
 import com.fluxget.manager.util.get
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private const val DIALOG_PROGRESS = "progress"
 private const val DIALOG_DENSITY = "density"
@@ -169,7 +170,7 @@ private fun DownloadPreviewCard(appearance: DownloadAppearance) {
     val tallScreen = LocalConfiguration.current.screenHeightDp >= 700
     var manualVisible by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val visible = manualVisible ?: tallScreen
-    Surface(color = colors.cardBackground, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Sheet), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 12.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

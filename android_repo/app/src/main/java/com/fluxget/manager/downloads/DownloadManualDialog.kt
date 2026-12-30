@@ -95,6 +95,7 @@ import androidx.preference.PreferenceManager
 import okhttp3.Request
 import com.fluxget.manager.util.get
 import com.fluxget.manager.mediacapture.MediaCapturePrefs
+import androidx.compose.material3.MaterialTheme
 
 data class ManualDownloadSubmission(
     val url: String,
@@ -692,7 +693,7 @@ fun DownloadManualDialog(
                         Text(
                             text = stringResource(R.string.download_manual_supported_formats),
                             color = colors.secondaryText,
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
                         )
@@ -704,7 +705,7 @@ fun DownloadManualDialog(
                                 Text(
                                     text = formatLabel,
                                     color = colors.onSurface,
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier
                                         .clip(CircleShape)
@@ -765,7 +766,7 @@ fun DownloadManualDialog(
                             label = { Text(stringResource(R.string.download_dialog_extension_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true
                         )
                     }
-                    fileSizeText?.let { Text(it, color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
+                    fileSizeText?.let { Text(it, color = colors.secondaryText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
                 }
             }
 
@@ -780,7 +781,7 @@ fun DownloadManualDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.download_location_label), color = colors.secondaryText, fontSize = 11.sp)
+                                Text(stringResource(R.string.download_location_label), color = colors.secondaryText, style = MaterialTheme.typography.labelSmall)
                                 Text(
                                     if (locationMode == DownloadSettingsKeys.MODE_CUSTOM) stringResource(R.string.download_location_option_custom) else stringResource(R.string.download_location_option_default),
                                     color = colors.onSurface, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp)
@@ -824,14 +825,14 @@ fun DownloadManualDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.download_categorize_title), color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.download_categorize_title), color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(stringResource(R.string.download_categorize_summary), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         FluxGetSwitch(checked = categorizeEnabled)
                     }
                     destinationPreviewText?.let {
                         Text(
-                            it, color = colors.secondaryText, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                            it, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
                             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)
                         )
                     }
@@ -846,7 +847,7 @@ fun DownloadManualDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.download_retry_enabled_title), color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.download_retry_enabled_title), color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(stringResource(R.string.download_retry_enabled_summary), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         FluxGetSwitch(checked = retryEnabled)
@@ -856,7 +857,7 @@ fun DownloadManualDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.download_unmetered_only_title), color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.download_unmetered_only_title), color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(stringResource(R.string.download_dialog_unmetered_summary), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         FluxGetSwitch(checked = unmeteredOnly)
@@ -865,7 +866,7 @@ fun DownloadManualDialog(
                     if (streamPlan == null) {
                         Text(
                             stringResource(R.string.download_split_parts_title), color = colors.onSurface,
-                            fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
+                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
                         )
                         Text(
                             autoOrCountLabel(splitParts, R.plurals.download_split_parts_value),
@@ -879,7 +880,7 @@ fun DownloadManualDialog(
 
                         Text(
                             stringResource(R.string.download_multithreading_title), color = colors.onSurface,
-                            fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp)
+                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp)
                         )
                         Text(
                             autoOrCountLabel(multithreadingParts, R.plurals.download_multithreading_value),
@@ -893,7 +894,7 @@ fun DownloadManualDialog(
                     } else {
                         Text(
                             stringResource(R.string.download_concurrent_segments_title), color = colors.onSurface,
-                            fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
+                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
                         )
                         Text(
                             autoOrCountLabel(concurrentSegments, R.plurals.download_concurrent_segments_value),
@@ -908,7 +909,7 @@ fun DownloadManualDialog(
 
                     Text(
                         stringResource(R.string.download_dialog_speed_limit_title), color = colors.onSurface,
-                        fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
                     )
                     Text(
                         stringResource(R.string.download_dialog_speed_limit_desc), color = colors.secondaryText,
@@ -927,7 +928,7 @@ fun DownloadManualDialog(
                                 Modifier.clickable { speedUnitMenuOpen = true }.padding(horizontal = 12.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(speedUnitLabel, color = colors.onSurface, fontSize = 14.sp)
+                                Text(speedUnitLabel, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
                                 Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = colors.iconTint, modifier = Modifier.padding(start = 2.dp).size(18.dp))
                             }
                             FluxGetDropdownMenu(
@@ -952,7 +953,7 @@ fun DownloadManualDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.download_schedule_this_title), color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.download_schedule_this_title), color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(stringResource(R.string.download_schedule_this_summary), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         FluxGetSwitch(checked = scheduleEnabled)
@@ -976,5 +977,5 @@ fun DownloadManualDialog(
 @Composable
 private fun DialogSectionLabel(text: String) {
     val colors = LocalFluxGetColors.current
-    Text(text, color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+    Text(text, color = colors.primary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
 }

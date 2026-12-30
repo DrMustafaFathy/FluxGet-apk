@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ import com.fluxget.manager.ui.FluxGetScheduleDateTimeRows
 import com.fluxget.manager.ui.FluxGetSlider
 import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 internal fun CompactDownloadRequestContent(
@@ -102,17 +104,19 @@ internal fun CompactDownloadRequestContent(
                 color = colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 2.dp)
             )
-            Text(fileSizeText, color = colors.secondaryText, fontSize = 11.sp, modifier = Modifier.padding(start = 2.dp, top = 3.dp))
+            Text(fileSizeText, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 2.dp, top = 3.dp))
         } else {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.Link,
-                    contentDescription = stringResource(R.string.download_dialog_link_clip_label),
-                    tint = colors.iconTint,
-                    modifier = Modifier.size(24.dp).clickable { onCopyLink() }.padding(4.dp)
-                )
+            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onCopyLink() }) {
+                    Icon(
+                        Icons.Rounded.Link,
+                        contentDescription = stringResource(R.string.download_dialog_link_clip_label),
+                        tint = colors.iconTint,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Text(
-                    url, color = colors.secondaryText, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                    url, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
                     maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
                     modifier = Modifier.weight(1f).padding(start = 6.dp)
                 )
@@ -131,7 +135,7 @@ internal fun CompactDownloadRequestContent(
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(fileSizeText, color = colors.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 2.dp))
+                Text(fileSizeText, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f).padding(start = 2.dp))
                 if (canPlay) DownloadPlayButton(compact = true, onClick = onPlay)
             }
         }
@@ -227,7 +231,7 @@ internal fun CompactSliderRow(title: String, valueText: String, value: Int, rang
     val colors = LocalFluxGetColors.current
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, color = colors.onSurface, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Text(valueText, color = colors.secondaryText, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+        Text(valueText, color = colors.secondaryText, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
     }
     FluxGetSlider(
         value = value.toFloat(),
@@ -262,7 +266,7 @@ internal fun CompactLocationRow(mode: String, onModeSelected: (String) -> Unit) 
             onDismissRequest = { menuOpen = false }
         ) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.download_location_option_default), color = colors.popupText, fontSize = 14.sp) },
+                text = { Text(stringResource(R.string.download_location_option_default), color = colors.popupText, style = MaterialTheme.typography.bodyMedium) },
                 onClick = { menuOpen = false; onModeSelected(DownloadSettingsKeys.MODE_DEFAULT) }
             )
             DropdownMenuItem(
@@ -308,7 +312,7 @@ internal fun CompactSpeedLimitRow(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false }
             ) {
-                DropdownMenuItem(text = { Text(kbLabel, color = colors.popupText, fontSize = 14.sp) }, onClick = { onUnitChange(kbLabel); menuOpen = false })
+                DropdownMenuItem(text = { Text(kbLabel, color = colors.popupText, style = MaterialTheme.typography.bodyMedium) }, onClick = { onUnitChange(kbLabel); menuOpen = false })
                 DropdownMenuItem(text = { Text(mbLabel, color = colors.popupText, fontSize = 14.sp) }, onClick = { onUnitChange(mbLabel); menuOpen = false })
             }
         }

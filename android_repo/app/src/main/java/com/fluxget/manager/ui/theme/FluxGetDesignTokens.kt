@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,10 @@ fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = TABULAR_NUMS_FEA
 val FluxGetMinTouchTarget = 48.dp
 val FluxGetTopBarHeight = 60.dp
 val FluxGetContrastInk = Color(0xFF1B1B1F)
+val FluxGetLightContrastInk = Color(0xFFF1F2F7)
+
+fun fluxGetContrastInkFor(background: Color, threshold: Float = 0.5f): Color =
+    if (background.luminance() > threshold) FluxGetContrastInk else FluxGetLightContrastInk
 
 object FluxGetIncognitoColors {
     val CardBackground = Color(0xFF23202E)

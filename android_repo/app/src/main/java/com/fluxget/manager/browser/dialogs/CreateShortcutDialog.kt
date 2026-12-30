@@ -61,6 +61,7 @@ import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.rememberFluxGetFavicon
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.delay
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 data class CreateShortcutRequest(
     val pageUrl: String,
@@ -190,7 +191,7 @@ internal fun CreateShortcutDialog(
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Medium))
                     .clickable { iconEditorOpen = true },
                 contentAlignment = Alignment.Center
             ) {

@@ -494,7 +494,7 @@ private fun QuickDownloadLocationDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
                             .clickable {
                                 state.selectLocationMode(DownloadSettingsKeys.MODE_CUSTOM)
                                 state.selectSavedLocation(uri)
@@ -528,7 +528,7 @@ private fun QuickDownloadLocationDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                     .clickable(onClick = onPickFolder)
                     .padding(horizontal = 8.dp, vertical = 12.dp)
             ) {
@@ -587,7 +587,7 @@ private fun ConcurrentDownloadsDialog(
                     modifier = Modifier.weight(1f)
                 )
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(FluxGetRadius.Small),
                     color = colors.primary.copy(alpha = 0.14f),
                     modifier = Modifier.padding(start = 12.dp)
                 ) {

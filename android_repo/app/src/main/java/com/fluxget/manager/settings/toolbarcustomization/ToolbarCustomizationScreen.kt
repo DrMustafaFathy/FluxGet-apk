@@ -77,8 +77,10 @@ import com.fluxget.manager.browser.toolbar.titleRes
 import com.fluxget.manager.translation.PREF_TRANSLATION_SHOW_BUTTON
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.FluxGetSwitch
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlin.math.roundToInt
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val ReorderRowHeight = 56.dp
 
@@ -157,7 +159,7 @@ fun ToolbarCustomizationScreen(
     Surface(color = colors.background, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onExit) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.onSurface)
                     }
@@ -208,7 +210,7 @@ fun ToolbarCustomizationScreen(
                     ) {
                         SectionLabel(stringResource(R.string.toolbar_customization_layout_section))
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.cardBackground).padding(12.dp)
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Large)).background(colors.cardBackground).padding(12.dp)
                         ) {
                             ToggleRow(
                                 title = stringResource(R.string.toolbar_customization_compact),
@@ -222,7 +224,7 @@ fun ToolbarCustomizationScreen(
 
                         SectionLabel(stringResource(R.string.toolbar_customization_style_section))
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.cardBackground).padding(12.dp)
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Large)).background(colors.cardBackground).padding(12.dp)
                         ) {
                             ChoiceRow(
                                 title = stringResource(R.string.homepage_search_shape_title),
@@ -243,7 +245,7 @@ fun ToolbarCustomizationScreen(
 
                         SectionLabel(stringResource(R.string.toolbar_customization_top_section))
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.cardBackground).padding(12.dp)
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Large)).background(colors.cardBackground).padding(12.dp)
                         ) {
                             ToggleRow(
                                 title = stringResource(R.string.pref_show_home_button_title),
@@ -278,7 +280,7 @@ fun ToolbarCustomizationScreen(
                                     val on = button !in state.hidden
                                     Box(
                                         Modifier
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
                                             .toggleable(value = on, role = Role.Switch, onValueChange = {
                                                 state.toggleHidden(button)
                                                 onChanged()
@@ -298,7 +300,7 @@ fun ToolbarCustomizationScreen(
 
                         SectionLabel(stringResource(R.string.toolbar_customization_bottom_section))
                         Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.cardBackground).padding(12.dp)
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Large)).background(colors.cardBackground).padding(12.dp)
                         ) {
                             ToggleRow(
                                 title = stringResource(R.string.toolbar_customization_labels),
@@ -364,7 +366,7 @@ private fun ChoiceRow(title: String, value: String, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = 4.dp),
@@ -393,7 +395,7 @@ private fun ToggleRow(title: String, summary: String, checked: Boolean, onToggle
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
             .heightIn(min = 52.dp)
             .padding(horizontal = 4.dp),
@@ -450,7 +452,7 @@ private fun <T : Any> ReorderableList(
                             scaleY = lift
                         }
                         .padding(vertical = 3.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(FluxGetRadius.Medium))
                         .background(if (isDragging) colors.surface else colors.surfaceVariant)
                         .padding(start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -496,7 +498,7 @@ private fun <T : Any> ReorderableList(
                         )
                     }
                     Box(
-                        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(colors.primary.copy(alpha = 0.12f)),
+                        Modifier.size(34.dp).clip(RoundedCornerShape(FluxGetRadius.Small)).background(colors.primary.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(icon(item), contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
@@ -575,7 +577,7 @@ private fun AddActionButton(current: List<BottomBarAction>, onPick: (BottomBarAc
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Medium))
                 .clickable(enabled = enabled, role = Role.Button) { open = true }
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

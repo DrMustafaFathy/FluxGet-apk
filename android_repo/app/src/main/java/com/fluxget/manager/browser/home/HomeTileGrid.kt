@@ -70,6 +70,7 @@ import androidx.compose.ui.zIndex
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.launch
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private const val REORDER_DELAY_MS = 180L
 
@@ -305,7 +306,7 @@ internal fun HomeTileCell(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Large))
                 .background(colors.cardBackground.copy(alpha = cardAlpha))
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = 8.dp, vertical = 16.dp)
@@ -333,7 +334,7 @@ internal fun HomeTileCell(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Card))
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(vertical = 8.dp)
         ) {
@@ -399,7 +400,7 @@ internal fun HomeTileVisual(
                                 Box(
                                     modifier = Modifier
                                         .size(inner)
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(RoundedCornerShape(FluxGetRadius.XSmall))
                                         .background(colors.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {

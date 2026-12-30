@@ -56,8 +56,10 @@ import com.fluxget.manager.settings.privacy.PrivacySettings
 import com.fluxget.manager.settings.translations.TranslationSettings
 import com.fluxget.manager.ui.listscreen.FluxGetSearchField
 import com.fluxget.manager.ui.rememberMaxContentWidth
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.text.Normalizer
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 class SettingsSearchEntry internal constructor(
     val destination: SettingsDestination,
@@ -175,7 +177,7 @@ fun SettingsSearchToolbar(
 ) {
     val colors = LocalFluxGetColors.current
     Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.onSurface)
             }
@@ -254,7 +256,7 @@ private fun SearchResultCard(resolved: ResolvedEntry, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Medium),
         colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
         border = BorderStroke(1.dp, colors.divider)
     ) {

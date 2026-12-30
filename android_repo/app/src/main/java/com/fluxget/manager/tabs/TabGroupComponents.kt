@@ -87,6 +87,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.RowScope
 import com.fluxget.manager.ui.FluxGetColorSwatchGrid
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 object TabGroupPrefs {
     const val PREF_SHOW_GROUP_BAR = "show_tab_group_bar"
@@ -138,7 +139,7 @@ internal fun TabGroupBar(
         Row(
             Modifier
                 .widthIn(max = 150.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Card))
                 .background(tabGroupTint(state.group.color, colors.isLight))
                 .clickable(onClick = onOpenGroup)
                 .semantics { contentDescription = openDescription }
@@ -189,7 +190,7 @@ internal fun TabGroupBar(
 private fun TabGroupBarItem(tab: TabPreview, active: Boolean, groupColor: Int, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     val favicon = rememberTabFavicon(tab)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(FluxGetRadius.Small)
     Box(
         Modifier
             .size(34.dp)
@@ -505,7 +506,7 @@ private fun RowScope.SelectionAction(icon: ImageVector, label: String, enabled: 
     Column(
         Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Card))
             .clickable(enabled = enabled, onClick = onClick)
             .alpha(if (enabled) 1f else 0.38f)
             .padding(vertical = 8.dp),
@@ -605,7 +606,7 @@ internal fun TabGroupPickerDialog(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Medium))
                     .clickable { onPick(group.id) }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -633,7 +634,7 @@ internal fun TabGroupPickerDialog(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Medium))
                 .clickable(onClick = onNewGroup)
                 .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -38,6 +38,7 @@ import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.text.NumberFormat
 import java.util.Locale
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private const val SAMPLE_TEXT_SIZE = 16f
 private const val SAMPLE_LINE_HEIGHT = 24f
@@ -166,7 +167,7 @@ private fun FontSizeBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Sheet))
                 .background(lerp(colors.cardBackground, colors.primary, 0.16f))
                 .alpha(if (enabled) 1f else 0.6f)
                 .padding(horizontal = 20.dp, vertical = 18.dp)

@@ -85,7 +85,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -103,11 +102,13 @@ import com.fluxget.manager.ui.FluxGetCheckbox
 import com.fluxget.manager.ui.ThemeSwatchUtils
 import com.fluxget.manager.ui.rememberFluxGetFavicon
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 import com.fluxget.manager.ui.theme.rememberIsLightTheme
 import kotlin.math.PI
 import kotlin.math.sin
 import com.fluxget.manager.ui.theme.ACCENT_OPTIONS
 import com.fluxget.manager.ui.CustomSearchEngineDialog
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 data class IntensitySwatchColors(
     val noTintBg: Color, val noTintSurface: Color,
@@ -207,7 +208,7 @@ private fun LanguageCard(language: String, modifier: Modifier = Modifier, onClic
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.cardBackground)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(12.dp)
@@ -269,8 +270,8 @@ private fun ConsentCard(activity: SetupActivity, state: SetupUiState, modifier: 
                 translationX = sin(v * PI.toFloat() * 6f) * (1f - v) * 14.dp.toPx()
             }
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .border(if (state.consentChecked) 2.dp else 1.dp, stroke, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
+            .border(if (state.consentChecked) 2.dp else 1.dp, stroke, RoundedCornerShape(FluxGetRadius.Large))
             .background(container)
             .padding(vertical = 8.dp)
     ) {
@@ -481,7 +482,7 @@ private fun AccentChip(
     val ring by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 320f), label = "swatch_ring")
     val appear = rememberEntranceProgress()
     LaunchedEffect(Unit) { if (appear.value < 1f) appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
-    val onColor = if (color.luminance() > 0.5f) Color(0xFF161821) else Color(0xFFF1F2F7)
+    val onColor = fluxGetContrastInkFor(color)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -622,8 +623,8 @@ private fun EngineCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .border(if (selected) 2.dp else 1.dp, stroke, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
+            .border(if (selected) 2.dp else 1.dp, stroke, RoundedCornerShape(FluxGetRadius.Large))
             .background(container)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = if (onEdit != null) 4.dp else 14.dp)
@@ -645,7 +646,7 @@ private fun EngineCard(
                     contentDescription = null,
                     modifier = Modifier
                         .size(26.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(FluxGetRadius.XSmall))
                 )
             } else {
                 Text(
@@ -719,7 +720,7 @@ private fun StatusBanner(text: String) {
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.primary.copy(alpha = 0.16f))
             .padding(16.dp)
     ) {

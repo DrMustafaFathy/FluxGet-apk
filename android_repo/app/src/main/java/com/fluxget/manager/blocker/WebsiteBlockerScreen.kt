@@ -87,10 +87,13 @@ import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.listscreen.SelectionOptionsMenu
 import com.fluxget.manager.ui.listscreen.SortMenu
 import com.fluxget.manager.ui.status.FilterListItemOptionsMenu
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.formatFileSize
 import java.util.Date
 import java.util.Locale
+import com.fluxget.manager.ui.theme.FluxGetRadius
+import androidx.compose.material3.MaterialTheme
 
 fun categoryTitleRes(id: String): Int = when (id) {
     WebsiteBlockerCategoryIds.GAMBLING -> R.string.website_blocker_category_gambling
@@ -248,7 +251,7 @@ fun WebsiteBlockerScreen(
                                 Text(
                                     stringResource(R.string.website_blocker_empty_filtered),
                                     color = colors.secondaryText,
-                                    fontSize = 14.sp,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp)
                                 )
@@ -335,7 +338,7 @@ private fun WebsiteBlockerHeroCard(
             Text(
                 statusText,
                 color = heroMuted,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 20.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
             )
@@ -348,9 +351,9 @@ private fun WebsiteBlockerHeroCard(
                 Modifier
                     .padding(top = 12.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Card))
                     .background(colors.cardBackground)
-                    .border(1.dp, colors.divider, RoundedCornerShape(16.dp))
+                    .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Card))
                     .toggleable(value = masterEnabled, enabled = !working, role = Role.Switch, onValueChange = onToggle)
                     .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -359,7 +362,7 @@ private fun WebsiteBlockerHeroCard(
                 Text(
                     stringResource(R.string.website_blocker_master_switch_title),
                     color = colors.onSurface,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -375,7 +378,7 @@ private fun WebsiteBlockerHeroCard(
 private fun HeroStat(value: String, label: String, fg: Color, muted: Color, modifier: Modifier) {
     Column(
         modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Card))
             .background(fg.copy(alpha = 0.12f))
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
@@ -383,7 +386,7 @@ private fun HeroStat(value: String, label: String, fg: Color, muted: Color, modi
         Text(
             label,
             color = muted,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             lineHeight = 15.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -398,14 +401,14 @@ private fun PendingChangesCard(onApply: () -> Unit, modifier: Modifier = Modifie
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(lerp(colors.cardBackground, colors.primary, 0.16f))
             .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.PendingActions, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(R.string.website_blocker_pending_title), color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.website_blocker_pending_title), color = colors.onSurface, style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(R.string.website_blocker_pending_message),
                 color = colors.secondaryText,
@@ -417,7 +420,7 @@ private fun PendingChangesCard(onApply: () -> Unit, modifier: Modifier = Modifie
         Text(
             stringResource(R.string.website_blocker_pending_action),
             color = colors.onPrimary,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             modifier = Modifier
@@ -435,7 +438,7 @@ private fun ErrorBannerCard(message: String, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.colorErrorContainer)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -457,7 +460,7 @@ private fun AdditionalWebsitesCard(
         Modifier
             .fillMaxWidth()
             .alpha(if (masterEnabled) 1f else 0.38f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.cardBackground)
             .clickable(enabled = masterEnabled && !interactionLocked, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -465,7 +468,7 @@ private fun AdditionalWebsitesCard(
     ) {
         CategoryIconTile(Icons.Rounded.Language, highlighted = count > 0)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(stringResource(R.string.additional_websites_title), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.additional_websites_title), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(R.string.additional_websites_summary, count),
                 color = colors.secondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp)
@@ -488,7 +491,7 @@ private fun CategoryFilterBar(
         Text(
             stringResource(R.string.website_blocker_section_categories),
             color = colors.primary,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
@@ -514,7 +517,7 @@ private fun FilterPill(label: String, count: Int, selected: Boolean, onClick: ()
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = if (selected) colors.onPrimary else colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = if (selected) colors.onPrimary else colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         Text(
             count.toString(),
             color = if (selected) colors.onPrimary.copy(alpha = 0.8f) else colors.secondaryText,
@@ -530,7 +533,7 @@ private fun CategoryIconTile(icon: ImageVector, highlighted: Boolean) {
     Box(
         Modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(if (highlighted) colors.primary.copy(alpha = 0.18f) else colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
@@ -562,7 +565,7 @@ private fun WebsiteBlockerToolbar(
     var selectionItemOptionsMenuOpen by remember { mutableStateOf(false) }
 
     Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
                     if (state.isInSelectionMode) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
@@ -701,7 +704,7 @@ private fun WebsiteBlockerCategoryCard(
         modifier
             .fillMaxWidth()
             .alpha(cardAlpha)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(cardColor)
             .combinedClickable(enabled = masterEnabled && !interactionLocked, onClick = onClick, onLongClick = onLongClick)
             .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
@@ -709,7 +712,7 @@ private fun WebsiteBlockerCategoryCard(
     ) {
         CategoryIconTile(categoryIcon(category.id), highlighted = category.isEnabled)
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 4.dp)) {
-            Text(title, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(categoryDescriptionRes(category.id)),
                 color = colors.secondaryText, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -718,7 +721,7 @@ private fun WebsiteBlockerCategoryCard(
             Text(
                 statusText,
                 color = if (category.isDownloaded) colors.primary else colors.secondaryText,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

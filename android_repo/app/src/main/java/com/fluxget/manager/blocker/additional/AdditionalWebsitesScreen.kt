@@ -61,10 +61,12 @@ import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.FluxGetOutlinedTextField
 import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.listscreen.FluxGetSearchField
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.util.Date
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.platform.LocalContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun AdditionalWebsitesScreen(
@@ -189,7 +191,7 @@ private fun AdditionalWebsitesToolbar(
     val showToolbarIcons = !state.isInSelectionMode && !state.isSearchMode
 
     Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
                     if (state.isInSelectionMode) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
@@ -234,7 +236,7 @@ private fun AdditionalWebsitesSwitchCard(enabled: Boolean, count: Int, onToggle:
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(if (enabled) lerp(colors.cardBackground, colors.primary, 0.16f) else colors.cardBackground)
             .toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle)
             .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
@@ -243,7 +245,7 @@ private fun AdditionalWebsitesSwitchCard(enabled: Boolean, count: Int, onToggle:
         Box(
             Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Medium))
                 .background(if (enabled) colors.primary.copy(alpha = 0.18f) else colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
@@ -338,14 +340,14 @@ private fun AdditionalWebsiteRuleRow(
         modifier
             .fillMaxWidth()
             .alpha(if (masterEnabled) 1f else 0.6f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(cardColor)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant),
+            Modifier.size(40.dp).clip(RoundedCornerShape(FluxGetRadius.Tile)).background(colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Rounded.Language, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(20.dp))

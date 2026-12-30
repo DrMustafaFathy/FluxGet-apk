@@ -44,6 +44,7 @@ import com.fluxget.manager.ui.theme.ACCENT_OPTIONS
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.rememberIsLightTheme
 import com.fluxget.manager.util.LocaleHelper
+import androidx.compose.material3.MaterialTheme
 
 private val OptionContentPadding = SettingsPickerOptionContentPadding
 private val OptionBottomSpacing = SettingsPickerOptionBottomSpacing
@@ -77,7 +78,7 @@ fun ThemeSelectorDialog(current: String, onSelect: (String) -> Unit, onDismiss: 
             ) {
                 DrawableImage(option.drawableRes, modifier = Modifier.size(44.dp))
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                    Text(stringResource(option.titleRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(option.titleRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     Text(stringResource(option.descRes), color = colors.secondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 CheckSlot(current == option.key, colors.primary)
@@ -91,7 +92,7 @@ private fun AccentSectionLabel(text: String) {
     Text(
         text,
         color = LocalFluxGetColors.current.primary,
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 24.dp, top = 4.dp, bottom = 8.dp)
     )
@@ -117,7 +118,7 @@ fun AccentColorDialog(current: String, theme: String, onSelect: (String) -> Unit
                 ) {
                     AccentSwatch(palette.color(ThemeSlot.BACKGROUND), palette.color(ThemeSlot.SURFACE), palette.color(ThemeSlot.PRIMARY))
                     Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                        Text(theme.name, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(theme.name, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             theme.description.ifBlank { stringResource(R.string.custom_theme_tap_to_apply) },
                             color = colors.secondaryText, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -141,7 +142,7 @@ fun AccentColorDialog(current: String, theme: String, onSelect: (String) -> Unit
             ) {
                 AccentSwatch(Color(swatch.bg), Color(swatch.surface), Color(swatch.accent))
                 Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                    Text(stringResource(option.titleRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(option.titleRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     Text(stringResource(option.descRes), color = colors.secondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 CheckSlot(current == option.key, colors.primary)
@@ -179,7 +180,7 @@ fun AddressBarPositionDialog(
             ) {
                 AddressBarPreview(option.key, bg, surface, onSurface)
                 Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-                    Text(stringResource(option.titleRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(option.titleRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     Text(stringResource(option.descRes), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 CheckSlot(current == option.key, colors.primary)
@@ -225,7 +226,7 @@ fun ScrollHideModeDialog(
                 ) {
                     ScrollHidePreview(kind, addressBarPosition, bg, surface, onSurface, animate = kind != "off")
                     Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-                        Text(stringResource(titleRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(titleRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(stringResource(descRes), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                     }
                     CheckSlot(selected, colors.primary)
@@ -271,7 +272,7 @@ fun ExitConfirmationDialog(
             ) {
                 FluxGetRadioButton(selected = sel)
                 Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-                    Text(stringResource(option.titleRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(option.titleRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     Text(stringResource(option.descRes), color = colors.secondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 if (option.showDefault) DefaultChip(stringResource(R.string.default_label), colors.primary)
@@ -294,7 +295,7 @@ fun LanguageSelectorDialog(current: String, onSelect: (String) -> Unit, onDismis
             modifier = Modifier.scrollToSelection(scrollState, systemSelected)
         ) {
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(stringResource(R.string.language_system), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.language_system), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Text(stringResource(R.string.language_system_desc), color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
             }
             CheckSlot(systemSelected, colors.primary)
@@ -308,7 +309,7 @@ fun LanguageSelectorDialog(current: String, onSelect: (String) -> Unit, onDismis
                 modifier = Modifier.scrollToSelection(scrollState, selected)
             ) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text(stringResource(option.nameRes), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(option.nameRes), color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     if (option.tag == LocaleHelper.BASE_LANGUAGE_TAG) {
                         Text(
                             stringResource(R.string.language_base_desc),

@@ -83,6 +83,7 @@ import com.fluxget.manager.settings.lookandfeel.languageSummaryText
 import com.fluxget.manager.ui.FluxGetCheckbox
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.rememberFluxGetFavicon
+import com.fluxget.manager.ui.theme.FluxGetLightContrastInk
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
@@ -662,7 +663,7 @@ private fun SearchEngineTile(
                     .size(54.dp)
                     .clip(CircleShape)
                     .background(
-                        if (selected) Color(0xFFF7F8FB)
+                        if (selected) FluxGetLightContrastInk
                         else colors.surfaceVariant
                     )
             ) {

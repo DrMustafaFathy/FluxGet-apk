@@ -52,6 +52,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.ignoreErrors
 import kotlinx.coroutines.launch
 import com.fluxget.manager.ui.FluxGetDialogStatusBarEffect
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun DownloadLogViewer(
@@ -131,7 +132,7 @@ internal fun DownloadLogViewer(
                         stringResource(R.string.download_log_disabled_notice),
                         color = colors.secondaryText, fontSize = 13.sp, lineHeight = 18.sp,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                            .clip(RoundedCornerShape(12.dp)).background(colors.primary.copy(alpha = 0.08f)).padding(12.dp)
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile)).background(colors.primary.copy(alpha = 0.08f)).padding(12.dp)
                     )
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {

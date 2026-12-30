@@ -48,6 +48,7 @@ import com.fluxget.manager.util.formatFileSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 /**
  * Dialog allowing users to change which files of an already-started torrent download.
@@ -140,7 +141,7 @@ fun TorrentFilesDialog(
                         fontSize = 13.sp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
                             .background(colors.cardBackground)
                             .padding(14.dp)
                     )
@@ -211,9 +212,9 @@ fun TorrentFilesDialog(
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                                     .background(colors.surfaceVariant.copy(alpha = 0.5f))
-                                    .border(1.dp, colors.divider, RoundedCornerShape(12.dp))
+                                    .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Tile))
                                     .clickable {
                                         selectedIndices = if (checked) selectedIndices - file.index
                                         else selectedIndices + file.index

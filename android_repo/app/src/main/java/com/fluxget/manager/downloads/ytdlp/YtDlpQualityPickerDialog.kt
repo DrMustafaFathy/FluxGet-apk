@@ -63,6 +63,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val thumbnailClient: OkHttpClient by lazy {
     OkHttpClient.Builder()
@@ -336,7 +337,7 @@ fun YtDlpQualityPickerDialog(
                             modifier = Modifier
                                 .width(104.dp)
                                 .aspectRatio(16f / 9f)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(FluxGetRadius.Small))
                                 .background(colors.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
@@ -457,12 +458,12 @@ private fun FormatOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .background(if (selected) colors.primary.copy(alpha = 0.12f) else colors.cardBackground)
             .border(
                 width = 1.dp,
                 color = if (selected) colors.primary else colors.divider,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(FluxGetRadius.Tile)
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),

@@ -38,6 +38,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.ignoreErrors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 class ShareToWebAppActivity : FluxGetActivity() {
 
@@ -123,7 +124,7 @@ private fun ShareTargetRow(shortcut: WebAppShortcut, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically

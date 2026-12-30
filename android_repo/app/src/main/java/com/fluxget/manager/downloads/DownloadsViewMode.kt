@@ -22,6 +22,7 @@ import com.fluxget.manager.settings.downloads.DownloadSettingsKeys
 import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.FluxGetRadioButton
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 enum class LibraryViewMode(val key: String, val label: Int) {
     GRID("grid", R.string.downloads_view_mode_grid),
@@ -71,7 +72,7 @@ fun LibraryViewModeDialog(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                     .background(if (selected) colors.primary.copy(alpha = 0.10f) else Color.Transparent)
                     .clickable { onSelect(mode) }
                     .padding(horizontal = 12.dp, vertical = 12.dp),

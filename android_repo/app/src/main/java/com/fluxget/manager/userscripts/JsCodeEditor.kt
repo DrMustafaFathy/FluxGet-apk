@@ -80,6 +80,7 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 import kotlin.math.abs
 import com.fluxget.manager.ui.rememberSyncedTextFieldState
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val PATTERN_KEYWORDS = Pattern.compile(
     "\\b(var|let|const|function|return|if|else|for|while|do|break|continue|switch|case|default|new|delete|typeof|instanceof|in|of|try|catch|finally|throw|class|extends|super|this|null|undefined|true|false|void|yield|async|await|static|get|set|import|export|from|as)\\b"
@@ -350,8 +351,8 @@ private fun KeyCapButton(
     var boxModifier = Modifier
         .padding(end = 6.dp)
         .size(width = 38.dp, height = 34.dp)
-        .background(colors.cardBackground, RoundedCornerShape(6.dp))
-        .border(1.dp, colors.divider, RoundedCornerShape(6.dp))
+        .background(colors.cardBackground, RoundedCornerShape(FluxGetRadius.XSmall))
+        .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.XSmall))
         .clickable(enabled = enabled, onClick = onClick)
     if (description != null) {
         boxModifier = boxModifier.semantics { contentDescription = description }

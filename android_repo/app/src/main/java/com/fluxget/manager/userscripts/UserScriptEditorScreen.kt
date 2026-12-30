@@ -53,6 +53,7 @@ import com.fluxget.manager.ui.FluxGetDialogStatusBarEffect
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.rememberFluxGetSheetState
 import com.fluxget.manager.ui.theme.FluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import androidx.compose.ui.platform.LocalConfiguration
 
@@ -79,7 +80,7 @@ fun UserScriptEditorScreen(
     Column(Modifier.fillMaxSize().background(colors.background)) {
         Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp),
+                Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {

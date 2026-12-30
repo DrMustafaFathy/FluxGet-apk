@@ -127,6 +127,7 @@ import com.fluxget.manager.ui.listscreen.ConfirmDialogHost
 import com.fluxget.manager.ui.theme.AppearancePrefs
 import com.fluxget.manager.userscripts.UserScriptInstallPromptDialog
 import com.fluxget.manager.util.get
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun MainScreen(activity: MainActivity, state: MainUiState) {
@@ -930,7 +931,7 @@ private fun BottomNavButtons(
                         Box(
                             modifier = Modifier
                                 .defaultMinSize(minWidth = 24.dp, minHeight = 22.dp)
-                                .border(1.8.dp, colors.accentStroke, RoundedCornerShape(6.dp))
+                                .border(1.8.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
                                 .padding(horizontal = 4.dp, vertical = 1.dp),
                             contentAlignment = Alignment.Center
                         ) {

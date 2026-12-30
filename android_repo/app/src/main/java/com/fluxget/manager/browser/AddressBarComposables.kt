@@ -95,6 +95,7 @@ import com.fluxget.manager.translation.EmptyPageTranslationState
 import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.stripUrlForDisplay
 import androidx.compose.material3.LocalTextStyle
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 private fun AddressBarHomeButton(
@@ -104,7 +105,7 @@ private fun AddressBarHomeButton(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
-    val shape = if (useDownloadsIcon) CircleShape else RoundedCornerShape(12.dp)
+    val shape = if (useDownloadsIcon) CircleShape else RoundedCornerShape(FluxGetRadius.Tile)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(if (useDownloadsIcon) 44.dp else 40.dp)
@@ -529,7 +530,7 @@ internal fun AddressBarRow(
                         modifier = Modifier
                             .padding(start = 10.dp)
                             .size(width = 34.dp, height = 26.dp)
-                            .border(2.dp, colors.accentStroke, RoundedCornerShape(6.dp))
+                            .border(2.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
                             .combinedClickable(
                                 onClick = onTabCountClick,
                                 onLongClickLabel = stringResource(if (isIncognito) R.string.new_incognito_tab else R.string.new_tab),
@@ -608,7 +609,7 @@ private fun AddressBarEditMenu(
         Surface(
             color = colors.popupBackground,
             contentColor = colors.popupText,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(FluxGetRadius.Tile),
             border = BorderStroke(1.dp, colors.popupStroke),
             shadowElevation = 0.dp
         ) {

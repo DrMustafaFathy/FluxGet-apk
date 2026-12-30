@@ -37,6 +37,7 @@ import com.fluxget.manager.settings.common.SettingsScreenScaffold
 import com.fluxget.manager.settings.common.SettingsSection
 import com.fluxget.manager.ui.theme.FluxGetColors
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
@@ -44,7 +45,7 @@ private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 private fun AboutCard(label: String, colors: FluxGetColors, content: @Composable () -> Unit) {
     Surface(
         color = colors.cardBackground,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Medium),
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
     ) {
         Column(Modifier.padding(16.dp)) {

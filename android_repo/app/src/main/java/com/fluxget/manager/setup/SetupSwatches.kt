@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import com.fluxget.manager.R
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 val AccelerateDecelerateEasing = Easing { fraction ->
     (cos((fraction + 1) * PI) / 2.0 + 0.5).toFloat()
@@ -56,7 +57,7 @@ fun AccentSwatch(bg: Color, surface: Color, accent: Color, modifier: Modifier = 
     Box(
         modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Small))
             .background(bg)
     ) {
         Box(

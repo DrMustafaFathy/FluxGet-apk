@@ -40,6 +40,7 @@ import com.fluxget.manager.ui.theme.FluxGetComposeTheme
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 class BookmarksWidgetConfigActivity : FluxGetActivity() {
 
@@ -140,7 +141,7 @@ private fun ChoiceRow(label: String, depth: Int, selected: Boolean, onClick: () 
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(start = 12.dp + 16.dp * depth, end = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically

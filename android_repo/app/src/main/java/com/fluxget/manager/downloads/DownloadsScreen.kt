@@ -977,7 +977,7 @@ private fun DownloadsDeleteConfirmDialog(count: Int, onDismiss: () -> Unit, onCo
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(stringResource(R.string.downloads_delete_confirm_message, count), color = colors.onSurface, fontSize = 14.sp)
             Row(
-                Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(10.dp)).clickable { deleteFromStorage = !deleteFromStorage }.padding(vertical = 4.dp),
+                Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(FluxGetRadius.Small)).clickable { deleteFromStorage = !deleteFromStorage }.padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FluxGetCheckbox(checked = deleteFromStorage, onCheckedChange = { deleteFromStorage = it })

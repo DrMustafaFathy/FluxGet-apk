@@ -87,6 +87,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val CalendarRowHeight = 40.dp
 private val CalendarBodyHeight = CalendarRowHeight * 7
@@ -171,7 +172,7 @@ private fun PickerNavRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onToggleYears)
+            Modifier.clip(RoundedCornerShape(FluxGetRadius.Large)).clickable(onClick = onToggleYears)
                 .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -215,7 +216,7 @@ private fun FluxGetYearGrid(selectedYear: Int, onYearSelected: (Int) -> Unit, mo
         items(count) { index ->
             val year = minYear + index
             val selected = year == selectedYear
-            val shape = RoundedCornerShape(20.dp)
+            val shape = RoundedCornerShape(FluxGetRadius.Large)
             Box(
                 Modifier.height(40.dp).clip(shape)
                     .background(if (selected) colors.primary else Color.Transparent)
@@ -306,7 +307,7 @@ private fun FluxGetCalendar(
                     val rowStart = gridStart.plusWeeks(row.toLong())
                     val rowSelected = weekSelection && rowStart == selectedMonday
                     val rowModifier = Modifier.fillMaxWidth().height(CalendarRowHeight)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(FluxGetRadius.Large))
                         .background(if (rowSelected) colors.primary.copy(alpha = 0.18f) else Color.Transparent)
                     Row(
                         if (weekSelection) rowModifier.clickable { onDateSelected(rowStart) } else rowModifier,
@@ -389,7 +390,7 @@ private fun FluxGetWheelColumn(
     Box(modifier.height(WheelItemHeight * WheelVisibleItems), contentAlignment = Alignment.Center) {
         Box(
             Modifier.fillMaxWidth().height(WheelItemHeight)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Tile))
                 .background(colors.primary.copy(alpha = 0.12f))
         )
         LazyColumn(
@@ -458,7 +459,7 @@ private fun FluxGetTimeWheels(
 private fun PickerChip(text: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     Box(
-        modifier.clip(RoundedCornerShape(12.dp))
+        modifier.clip(RoundedCornerShape(FluxGetRadius.Tile))
             .background(if (active) colors.primary.copy(alpha = 0.24f) else colors.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp),
@@ -546,7 +547,7 @@ fun FluxGetMonthPickerDialog(
                                 val m = r * 3 + c + 1
                                 val selected = m == month
                                 val isCurrent = year == currentMonth.year && m == currentMonth.monthValue
-                                val shape = RoundedCornerShape(24.dp)
+                                val shape = RoundedCornerShape(FluxGetRadius.Sheet)
                                 Box(
                                     Modifier.weight(1f).fillMaxHeight().clip(shape)
                                         .background(if (selected) colors.primary else Color.Transparent)

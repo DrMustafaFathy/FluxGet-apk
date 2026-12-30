@@ -84,6 +84,8 @@ import com.fluxget.manager.ui.rememberSheetFlingConnection
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.text.DateFormat
 import java.util.Date
+import com.fluxget.manager.ui.theme.FluxGetRadius
+import androidx.compose.material3.MaterialTheme
 
 internal data class SiteInfoCertificate(
     val issuedTo: String?,
@@ -173,14 +175,14 @@ private fun SiteInfoHeader(request: SiteInfoRequest) {
     val favicon = rememberFluxGetFavicon(request.url, incognito = request.isIncognito)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(colors.dialogSectionBackground),
+            Modifier.size(48.dp).clip(RoundedCornerShape(FluxGetRadius.Medium)).background(colors.dialogSectionBackground),
             contentAlignment = Alignment.Center
         ) {
             if (favicon != null) {
                 Image(
                     bitmap = favicon.asImageBitmap(),
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.size(26.dp).clip(RoundedCornerShape(FluxGetRadius.XSmall))
                 )
             } else {
                 Icon(Icons.Rounded.Public, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(24.dp))
@@ -198,7 +200,7 @@ private fun SiteInfoHeader(request: SiteInfoRequest) {
             Text(
                 request.url,
                 color = colors.secondaryText,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp)
@@ -243,7 +245,7 @@ private fun ConnectionCard(request: SiteInfoRequest) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, bottom = 14.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                     .background(colors.colorErrorContainer)
                     .padding(12.dp)
             ) {
@@ -272,14 +274,14 @@ private fun ConnectionCard(request: SiteInfoRequest) {
                     Text(
                         stringResource(R.string.site_info_certificate),
                         color = colors.onSurface,
-                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium
                     )
                     certificate.issuedBy?.let {
                         Text(
                             stringResource(R.string.site_info_verified_by, it),
                             color = colors.secondaryText,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 2.dp)
@@ -317,7 +319,7 @@ private fun ConnectionCard(request: SiteInfoRequest) {
 private fun CertificateField(label: String, value: String) {
     val colors = LocalFluxGetColors.current
     Column {
-        Text(label, color = colors.secondaryText, fontSize = 12.sp)
+        Text(label, color = colors.secondaryText, style = MaterialTheme.typography.bodySmall)
         Text(value, color = colors.onSurface, fontSize = 14.sp, modifier = Modifier.padding(top = 1.dp))
     }
 }
@@ -337,7 +339,7 @@ private fun PermissionsCard(
             Text(
                 stringResource(R.string.site_info_permissions),
                 color = colors.primary,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).padding(vertical = 8.dp)
             )
@@ -383,7 +385,7 @@ private fun PermissionRow(permission: SiteInfoPermission, onPermissionChange: (t
             Text(
                 stringResource(permissionTitleRes(permission.type)),
                 color = colors.onSurface,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)
             )
@@ -403,7 +405,7 @@ private fun PermissionRow(permission: SiteInfoPermission, onPermissionChange: (t
                 Text(
                     stringResource(if (allowed) R.string.site_permission_state_allowed else R.string.site_permission_state_denied),
                     color = if (allowed) colors.primary else colors.colorError,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 4.dp)
                 )
@@ -443,7 +445,7 @@ private fun SiteInfoActionRow(icon: ImageVector, title: String, summary: String,
     ) {
         SiteInfoIconTile(icon, colors.primary)
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
-            Text(title, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(summary, color = colors.secondaryText, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(
@@ -461,7 +463,7 @@ private fun SiteInfoCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.dialogSectionBackground),
         content = content
     )

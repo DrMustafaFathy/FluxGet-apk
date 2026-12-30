@@ -419,7 +419,7 @@ internal fun DownloadsQueueContent(
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         stringResource(R.string.downloads_empty_filtered),
-                        color = LocalFluxGetColors.current.secondaryText, fontSize = 14.sp, textAlign = TextAlign.Center,
+                        color = LocalFluxGetColors.current.secondaryText, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(32.dp)
                     )
                 }
@@ -1038,11 +1038,9 @@ internal fun DownloadCard(
                         Text(
                             info.headline,
                             color = if (info.isError) colors.colorError else colors.secondaryText,
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp,
+                            style = MaterialTheme.typography.bodySmall.merge(tabularStyle),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = tabularStyle
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1084,16 +1082,16 @@ internal fun DownloadCard(
                 Text(
                     info.detail,
                     color = if (info.isError) colors.colorError else colors.secondaryText, fontSize = 13.sp, lineHeight = 18.sp,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Tile)).background(
                         if (info.isError) colors.colorError.copy(alpha = 0.10f) else colors.surfaceVariant
                     ).padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
             if (info.hint != null) {
-                Text(info.hint, color = colors.secondaryText, fontSize = 12.sp, lineHeight = 16.sp)
+                Text(info.hint, color = colors.secondaryText, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
             }
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onToggleExpand).padding(vertical = 2.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Small)).clickable(onClick = onToggleExpand).padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -1138,11 +1136,11 @@ private fun ExpandedDetails(
             val nonZero = history.filter { it > 0L }
             val average = if (nonZero.isNotEmpty()) nonZero.sum() / nonZero.size else 0L
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.primary.copy(alpha = 0.06f)).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(FluxGetRadius.Card)).background(colors.primary.copy(alpha = 0.06f)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row {
-                    Text(stringResource(R.string.downloads_speed_graph_title), color = colors.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.downloads_speed_graph_title), color = colors.onSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text(
                         stringResource(R.string.downloads_speed_avg_peak, formatFileSize(average), formatFileSize(history.max())),
                         color = colors.secondaryText, fontSize = 12.sp
@@ -1156,7 +1154,7 @@ private fun ExpandedDetails(
                 Text(
                     if (item.isStream) stringResource(R.string.downloads_segments_summary, item.segmentsCompleted, item.segmentsTotal)
                     else stringResource(R.string.downloads_parts_title),
-                    color = colors.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    color = colors.onSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold
                 )
                 if (item.isStream && parts.size > 16) {
                     val cell = when {
@@ -1178,7 +1176,7 @@ private fun ExpandedDetails(
         }
         val host = sourceHost(item)
         if (host != null) {
-            Text(host, color = colors.secondaryText, fontSize = 12.sp)
+            Text(host, color = colors.secondaryText, style = MaterialTheme.typography.bodySmall)
         }
         if (item.isTorrent && item.status in DownloadStatus.NOT_FINISHED) {
             Text(
@@ -1191,13 +1189,13 @@ private fun ExpandedDetails(
                     item.torrentDhtNodes
                 ),
                 color = colors.secondaryText,
-                fontSize = 12.sp
+                style = MaterialTheme.typography.bodySmall
             )
             if (item.torrentTrackerStatus.isNotBlank()) {
                 Text(
                     stringResource(R.string.torrent_details_tracker, item.torrentTrackerStatus),
                     color = colors.secondaryText,
-                    fontSize = 12.sp
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
@@ -1309,7 +1307,7 @@ private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
         Spacer(Modifier.width(5.dp))
-        Text(label, color = colors.secondaryText, fontSize = 11.sp)
+        Text(label, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -1327,7 +1325,7 @@ private fun SettingChip(text: String, icon: ImageVector, active: Boolean, onClic
     ) {
         Icon(icon, contentDescription = null, tint = if (active) colors.primary else colors.secondaryText, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = if (active) colors.primary else colors.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(text, color = if (active) colors.primary else colors.onSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -1415,11 +1413,9 @@ private fun UpNextRow(
                 Text(
                     listOf(stringResource(R.string.download_status_queued), meta).filter { it.isNotBlank() }.joinToString(DOT),
                     color = colors.secondaryText,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TABULAR_NUMS_FEATURE),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS_FEATURE),
                     modifier = Modifier.padding(top = 2.dp)
                 )
                 if (started && pct >= 0) {
@@ -1459,7 +1455,7 @@ internal fun DownloadsEmptyState(title: String, hint: String?, actionLabel: Stri
             )
             if (hint != null) {
                 Text(
-                    hint, color = colors.secondaryText, fontSize = 14.sp, lineHeight = 19.sp, textAlign = TextAlign.Center,
+                    hint, color = colors.secondaryText, style = MaterialTheme.typography.bodyMedium, lineHeight = 19.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 6.dp)
                 )
             }

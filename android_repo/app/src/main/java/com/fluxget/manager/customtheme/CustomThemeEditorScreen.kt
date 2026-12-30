@@ -60,6 +60,7 @@ import com.fluxget.manager.ui.listscreen.ConfirmDialogConfig
 import com.fluxget.manager.ui.listscreen.ConfirmDialogHost
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import androidx.compose.ui.text.style.TextAlign
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun CustomThemeEditorScreen(
@@ -287,7 +288,7 @@ internal fun SegmentedToggle(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(colors.surfaceVariant)
             .padding(4.dp)
     ) {
@@ -297,7 +298,7 @@ internal fun SegmentedToggle(
                 Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Small))
                     .background(if (isSelected) colors.primary else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
                 contentAlignment = Alignment.Center

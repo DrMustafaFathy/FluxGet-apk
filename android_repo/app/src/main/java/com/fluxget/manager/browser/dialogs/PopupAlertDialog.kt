@@ -23,6 +23,7 @@ import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import android.text.Html
 import android.widget.TextView
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 data class PopupAlertRequest(
     val sourceHost: String,
@@ -71,7 +72,7 @@ internal fun PopupAlertDialog(request: PopupAlertRequest, onDismiss: () -> Unit)
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp)
             )
-            Surface(color = colors.cardBackground, shape = RoundedCornerShape(14.dp)) {
+            Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Medium)) {
                 Text(
                     request.newUrl,
                     color = colors.onSurface,

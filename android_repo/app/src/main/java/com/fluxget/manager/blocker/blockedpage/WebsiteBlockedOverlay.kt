@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import android.net.Uri
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun WebsiteBlockedOverlay(
@@ -96,7 +97,7 @@ fun WebsiteBlockedOverlay(
                 Modifier
                     .padding(top = 20.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                     .background(colors.cardBackground)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
@@ -113,7 +114,7 @@ fun WebsiteBlockedOverlay(
             Button(
                 onClick = onReturnToPrevious,
                 colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(FluxGetRadius.Sheet),
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
                 modifier = Modifier.padding(top = 32.dp)
             ) {

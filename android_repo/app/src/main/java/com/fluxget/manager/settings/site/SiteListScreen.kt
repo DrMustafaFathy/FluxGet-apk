@@ -61,8 +61,10 @@ import androidx.compose.ui.unit.sp
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.rememberFluxGetFavicon
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import androidx.compose.material.icons.Icons
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun SiteListScreen(
@@ -188,7 +190,7 @@ private fun SiteListToolbar(
 
     Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
@@ -276,7 +278,7 @@ private fun SiteListRow(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(cardColor)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),

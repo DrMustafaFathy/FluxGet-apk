@@ -53,6 +53,7 @@ import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val BACKGROUND_PRESETS = listOf(0xFFF5F6FA.toInt(), 0xFF1B1B1F.toInt()) + ProfileRepository.palette
 
@@ -230,7 +231,7 @@ private fun ShapeOption(shape: ShortcutIconShape, selected: Boolean, modifier: M
     val preview: Shape = when (shape) {
         ShortcutIconShape.CIRCLE -> CircleShape
         ShortcutIconShape.SQUARE -> RoundedCornerShape(7.dp)
-        ShortcutIconShape.AUTO -> RoundedCornerShape(12.dp)
+        ShortcutIconShape.AUTO -> RoundedCornerShape(FluxGetRadius.Tile)
     }
     val label = stringResource(
         when (shape) {
@@ -240,11 +241,11 @@ private fun ShapeOption(shape: ShortcutIconShape, selected: Boolean, modifier: M
         }
     )
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Card),
         color = if (selected) colors.primary.copy(alpha = 0.12f) else colors.dialogSectionBackground,
         border = if (selected) BorderStroke(1.5.dp, colors.primary) else null,
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Card))
             .semantics { this.selected = selected }
             .clickable(role = Role.RadioButton, onClick = onClick)
     ) {

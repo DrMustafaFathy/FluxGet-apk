@@ -352,7 +352,7 @@ private fun SiteIcon(site: HomeSite, boxSize: Dp, iconSize: Dp, corner: Dp, back
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = null,
-                modifier = Modifier.size(iconSize).clip(RoundedCornerShape(6.dp))
+                modifier = Modifier.size(iconSize).clip(RoundedCornerShape(FluxGetRadius.XSmall))
             )
         } else {
             Text(

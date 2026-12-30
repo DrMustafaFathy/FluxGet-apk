@@ -70,6 +70,7 @@ import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.formatFileSize
 import kotlinx.coroutines.delay
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 data class TranslateBarRequest(
     val webView: FluxGetWebView,
@@ -456,7 +457,7 @@ private fun TranslateLanguageChip(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Small))
                 .background(colors.surfaceVariant)
                 .clickable(enabled = enabled, onClickLabel = label) { onExpandedChange(true) }
                 .heightIn(min = 36.dp)

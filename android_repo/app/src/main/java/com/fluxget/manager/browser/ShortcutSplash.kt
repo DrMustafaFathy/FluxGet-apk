@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +33,7 @@ import com.fluxget.manager.shortcuts.ShortcutIconImage
 import com.fluxget.manager.shortcuts.ShortcutIconRenderer
 import com.fluxget.manager.shortcuts.WebAppShortcut
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -74,7 +74,7 @@ private fun SplashContent(splash: ShortcutSplash) {
     val context = LocalContext.current
     val shortcut = splash.shortcut
     val background = shortcut.themeColor?.let { Color(it) } ?: colors.surface
-    val textColor = if (shortcut.themeColor == null) colors.onSurface else if (background.luminance() > 0.5f) Color(0xFF161821) else Color(0xFFF1F2F7)
+    val textColor = if (shortcut.themeColor == null) colors.onSurface else fluxGetContrastInkFor(background)
     val icon by produceState<ShortcutIcon?>(null, shortcut) {
         value = withContext(Dispatchers.IO) { ShortcutIconRenderer.render(context, shortcut) }
     }

@@ -109,7 +109,7 @@ fun SettingsScreenScaffold(
 }
 
 val FluxGetColors.dialogSectionBackground: Color
-    get() = lerp(popupBackground, Color(0xFFF7F8FB), 0.08f)
+    get() = lerp(popupBackground, onSurface, 0.06f)
 
 val SettingsRowDividerInset = 72.dp
 
@@ -194,7 +194,7 @@ fun SettingsValueBadge(
 ) {
     val colors = LocalFluxGetColors.current
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Small),
         color = colors.primary.copy(alpha = 0.12f),
         modifier = modifier
     ) {

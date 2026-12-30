@@ -62,6 +62,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private const val MAX_TORRENT_FILE_BYTES: Long = 10L * 1024L * 1024L
 
@@ -150,7 +151,7 @@ fun TorrentPreviewDialog(
                         fontSize = 13.sp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
                             .background(colors.colorError.copy(alpha = 0.10f))
                             .padding(12.dp)
                     )
@@ -222,9 +223,9 @@ fun TorrentPreviewDialog(
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                                     .background(colors.surfaceVariant.copy(alpha = 0.5f))
-                                    .border(1.dp, colors.divider, RoundedCornerShape(12.dp))
+                                    .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Tile))
                                     .clickable {
                                         selectedIndices = if (checked) selectedIndices - file.index
                                         else selectedIndices + file.index
@@ -321,7 +322,7 @@ private fun TorrentPreviewSkeleton() {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Small))
                     .background(colors.cardBackground)
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -332,7 +333,7 @@ private fun TorrentPreviewSkeleton() {
                     baseColor = base,
                     highlightColor = highlight,
                     shimmer = shimmer,
-                    shape = RoundedCornerShape(6.dp)
+                    shape = RoundedCornerShape(FluxGetRadius.XSmall)
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(

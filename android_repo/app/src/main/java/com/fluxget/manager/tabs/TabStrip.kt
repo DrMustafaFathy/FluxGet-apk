@@ -49,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -60,7 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.listscreen.ListMenuItem
-import com.fluxget.manager.ui.theme.FluxGetContrastInk
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 
@@ -193,7 +192,7 @@ internal fun TabStrip(
 @Composable
 private fun TabStripGroupChip(group: TabGroup, count: Int, onToggle: () -> Unit, onOpen: () -> Unit) {
     val base = Color(group.color)
-    val content = if (base.luminance() > 0.55f) FluxGetContrastInk else Color(0xFFF1F2F7)
+    val content = fluxGetContrastInkFor(base, threshold = 0.55f)
     val name = tabGroupDisplayName(group)
     val toggleLabel = stringResource(if (group.collapsed) R.string.tab_group_expand else R.string.tab_group_collapse)
     Row(

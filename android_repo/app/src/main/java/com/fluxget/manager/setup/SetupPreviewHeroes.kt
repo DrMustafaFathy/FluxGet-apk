@@ -63,6 +63,7 @@ import com.fluxget.manager.ui.rememberFluxGetFavicon
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.text.BreakIterator
 import androidx.compose.ui.geometry.RoundRect
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
@@ -105,7 +106,7 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                 Box(
                     Modifier
                         .size(22.dp)
-                        .border(2.dp, colors.secondaryText, RoundedCornerShape(6.dp))
+                        .border(2.dp, colors.secondaryText, RoundedCornerShape(FluxGetRadius.XSmall))
                 )
                 Icon(Icons.Rounded.MoreVert, null, tint = colors.secondaryText, modifier = Modifier.size(22.dp))
             }
@@ -146,7 +147,7 @@ internal fun BrowserPreviewHero(modifier: Modifier = Modifier) {
                         Modifier
                             .weight(1f)
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
                             .background(if (i == 0) primary.copy(alpha = 0.22f) else colors.surfaceVariant)
                     )
                 }
@@ -402,7 +403,7 @@ internal fun SearchHero(engineName: String, engineUrl: String, modifier: Modifie
                             contentDescription = null,
                             modifier = Modifier
                                 .size(24.dp)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(FluxGetRadius.XSmall))
                         )
                     } else {
                         Text(initial, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onPrimary)

@@ -4,7 +4,9 @@
   "requestedNameNote": "User requested 'Streakly'; no Streakly codebase exists in this workspace. Audited and redesigned FluxGet Android (android_repo/).",
   "mode": "preserve",
   "auditDate": "2026-12-29",
-  "platformTargets": ["Android (Kotlin / Jetpack Compose / Material 3)"],
+  "platformTargets": [
+    "Android (Kotlin / Jetpack Compose / Material 3)"
+  ],
   "unverifiedRuntimeChecks": [
     "No Gradle / javac / kotlinc compiler available in this container",
     "No Android emulator or adb device available for live rendering, screenshots, or touch testing",
@@ -32,16 +34,76 @@
   },
   "baselineScores": {
     "categories": {
-      "navigation": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0 },
-      "anatomy": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
-      "typography": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
-      "color": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
-      "surfaces": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 },
-      "states": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
-      "interaction": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 },
-      "forms": { "score": 2.5, "grade": "C+", "high": 1, "medium": 1, "polish": 0 },
-      "performance": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0 },
-      "copy": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 1 }
+      "navigation": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 0
+      },
+      "anatomy": {
+        "score": 2.5,
+        "grade": "C+",
+        "high": 1,
+        "medium": 1,
+        "polish": 0
+      },
+      "typography": {
+        "score": 2.5,
+        "grade": "C+",
+        "high": 1,
+        "medium": 1,
+        "polish": 0
+      },
+      "color": {
+        "score": 2.5,
+        "grade": "C+",
+        "high": 1,
+        "medium": 1,
+        "polish": 0
+      },
+      "surfaces": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 1
+      },
+      "states": {
+        "score": 2.5,
+        "grade": "C+",
+        "high": 1,
+        "medium": 1,
+        "polish": 0
+      },
+      "interaction": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 1
+      },
+      "forms": {
+        "score": 2.5,
+        "grade": "C+",
+        "high": 1,
+        "medium": 1,
+        "polish": 0
+      },
+      "performance": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 0
+      },
+      "copy": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 1
+      }
     },
     "designScoreMean": 3.0,
     "designScoreGrade": "B",
@@ -91,7 +153,9 @@
       "category": "anatomy",
       "tell": "#14",
       "summary": "Hardcoded top padding (56dp/104dp) in VideoPlayerOverlay ignores WindowInsets.statusBars and displayCutout.",
-      "locations": ["browser/video/VideoPlayerOverlay.kt"],
+      "locations": [
+        "browser/video/VideoPlayerOverlay.kt"
+      ],
       "status": "open"
     },
     {
@@ -141,7 +205,10 @@
       "category": "color",
       "tell": "#2",
       "summary": "16 Brush.*Gradient usages across 8 files; most are legitimate scrims/user wallpapers, with minor decorative radial glows in HomeSections and CustomThemePreview.",
-      "locations": ["browser/home/HomeSections.kt", "customtheme/CustomThemePreview.kt"],
+      "locations": [
+        "browser/home/HomeSections.kt",
+        "customtheme/CustomThemePreview.kt"
+      ],
       "status": "fixed"
     },
     {
@@ -168,7 +235,9 @@
       "category": "surfaces",
       "tell": null,
       "summary": "SelectableCard dims unselected cards to alpha 0.45f with a heavy 3dp selected border.",
-      "locations": ["ui/FluxGetChoiceComponents.kt"],
+      "locations": [
+        "ui/FluxGetChoiceComponents.kt"
+      ],
       "status": "open"
     },
     {
@@ -177,7 +246,10 @@
       "category": "states",
       "tell": "#37/#38",
       "summary": "Blank screen shown while loading on BookmarksScreen and HistoryScreen (state.isLoading -> Unit).",
-      "locations": ["bookmarks/BookmarksScreen.kt", "history/HistoryScreen.kt"],
+      "locations": [
+        "bookmarks/BookmarksScreen.kt",
+        "history/HistoryScreen.kt"
+      ],
       "status": "open"
     },
     {
@@ -186,7 +258,11 @@
       "category": "states",
       "tell": null,
       "summary": "Inconsistent empty states without a shared FluxGetEmptyState or FluxGetLoadingSkeleton component.",
-      "locations": ["customtheme/CustomThemesScreen.kt", "grabber/GrabberScreen.kt", "downloads/DownloadsQueue.kt"],
+      "locations": [
+        "customtheme/CustomThemesScreen.kt",
+        "grabber/GrabberScreen.kt",
+        "downloads/DownloadsQueue.kt"
+      ],
       "status": "open"
     },
     {
@@ -195,7 +271,12 @@
       "category": "interaction",
       "tell": "#35",
       "summary": "Fragmented press feedback: duplicate bouncy springs (dampingRatio 0.5-0.6) in TabMenuComponents and SetupScreen; PillButton/primary controls lack unified fluxGetPressScale.",
-      "locations": ["tabs/TabMenuComponents.kt", "setup/SetupScreen.kt", "downloads/DownloadsQueue.kt", "ui/FluxGetChoiceComponents.kt"],
+      "locations": [
+        "tabs/TabMenuComponents.kt",
+        "setup/SetupScreen.kt",
+        "downloads/DownloadsQueue.kt",
+        "ui/FluxGetChoiceComponents.kt"
+      ],
       "status": "open"
     },
     {
@@ -204,7 +285,9 @@
       "category": "interaction",
       "tell": null,
       "summary": "RevealGlyph in SetupScreen uses an overly bouncy spring (dampingRatio = 0.48f).",
-      "locations": ["setup/SetupScreen.kt"],
+      "locations": [
+        "setup/SetupScreen.kt"
+      ],
       "status": "open"
     },
     {
@@ -229,7 +312,10 @@
       "category": "forms",
       "tell": null,
       "summary": "FluxGetSearchField and MainSettingsScreen bypass MaterialTheme.typography and FluxGetRadius tokens.",
-      "locations": ["ui/listscreen/FluxGetSearchField.kt", "settings/main/MainSettingsScreen.kt"],
+      "locations": [
+        "ui/listscreen/FluxGetSearchField.kt",
+        "settings/main/MainSettingsScreen.kt"
+      ],
       "status": "open"
     },
     {
@@ -238,7 +324,10 @@
       "category": "performance",
       "tell": "#13",
       "summary": "Unbounded user collections rendered via verticalScroll + forEach in ProfilesScreen and CustomThemesScreen (11 other files are bounded static option lists).",
-      "locations": ["profiles/ProfilesScreen.kt", "customtheme/CustomThemesScreen.kt"],
+      "locations": [
+        "profiles/ProfilesScreen.kt",
+        "customtheme/CustomThemesScreen.kt"
+      ],
       "status": "open"
     },
     {
@@ -247,7 +336,9 @@
       "category": "copy",
       "tell": "#33",
       "summary": "Em-dashes in user-visible res/values/strings.xml copy (lines 698, 703, 1020, 1022).",
-      "locations": ["app/src/main/res/values/strings.xml"],
+      "locations": [
+        "app/src/main/res/values/strings.xml"
+      ],
       "status": "open"
     },
     {
@@ -256,7 +347,9 @@
       "category": "copy",
       "tell": "#1",
       "summary": "Emoji heart character in support_fluxget_markdown string resource.",
-      "locations": ["app/src/main/res/values/strings.xml"],
+      "locations": [
+        "app/src/main/res/values/strings.xml"
+      ],
       "status": "fixed"
     }
   ],
@@ -282,16 +375,79 @@
   },
   "postRedesignScores": {
     "categories": {
-      "navigation": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "anatomy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "typography": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "813 raw fontSize overrides remain in untouched screens across the 631-file repo." },
-      "color": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0, "note": "Flat solid redesign closed FINDING-007: zero decorative gradients, glows, blur, or pure #FFFFFF/#000000 surfaces." },
-      "surfaces": { "score": 3.5, "grade": "A-", "high": 0, "medium": 1, "polish": 0, "note": "Hardcoded RoundedCornerShape calls remain in untouched screens outside the core redesign pass." },
-      "states": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "interaction": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "forms": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "performance": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 },
-      "copy": { "score": 4.0, "grade": "A", "high": 0, "medium": 0, "polish": 0 }
+      "navigation": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "anatomy": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "typography": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 0,
+        "note": "813 raw fontSize overrides remain in untouched screens across the 631-file repo."
+      },
+      "color": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0,
+        "note": "Flat solid redesign closed FINDING-007: zero decorative gradients, glows, blur, or pure #FFFFFF/#000000 surfaces."
+      },
+      "surfaces": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "polish": 0,
+        "note": "Hardcoded RoundedCornerShape calls remain in untouched screens outside the core redesign pass."
+      },
+      "states": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "interaction": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "forms": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "performance": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      },
+      "copy": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 0
+      }
     },
     "designScoreMean": 3.9,
     "designScoreGrade": "A",
@@ -322,5 +478,116 @@
     "fluxGlassSurfaceElevationArgs": 0,
     "bannedCompanionPurpleHexHits": 0,
     "flatIndigo4F46E5HitsInTheme": 5
-  }
+  },
+  "latestAuditDate": "2026-12-30",
+  "latestPass": "static-only (fix pass: all high and core medium findings)",
+  "latestMetrics": {
+    "kotlinFiles": 639,
+    "rawFontSizeOverrides": 702,
+    "materialThemeTypographyUsages": 270,
+    "roundedCornerShapeCalls": 376,
+    "roundedCornerShapeRawDp": 82,
+    "roundedCornerShapeFluxGetRadius": 231,
+    "fluxGetRadiusUsages": 256,
+    "iconsRounded": 1101,
+    "iconsFilled": 0,
+    "iconsOutlined": 0,
+    "iconsDefault": 0,
+    "inlineColorHexOutsideThemeCustomWheel": 0,
+    "iconButtonNullContentDescription": 0,
+    "secondaryTopBarsOff60dp": 0,
+    "modifierShadowCalls": 0,
+    "renderEffectBlurHits": 0,
+    "blankIsLoadingHits": 0,
+    "emDashInStringsXml": 0,
+    "emojiInKotlinOrStrings": 0
+  },
+  "latestScores": {
+    "categories": {
+      "navigation": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "anatomy": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "typography": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "note": "702 raw fontSize overrides remain in secondary/preview files (down from 806)."
+      },
+      "color": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "surfaces": {
+        "score": 3.5,
+        "grade": "A-",
+        "high": 0,
+        "medium": 1,
+        "note": "82 non-standard raw dp RoundedCornerShape calls remain (down from 236)."
+      },
+      "states": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0,
+        "polish": 1
+      },
+      "interaction": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "forms": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "performance": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      },
+      "copy": {
+        "score": 4.0,
+        "grade": "A",
+        "high": 0,
+        "medium": 0
+      }
+    },
+    "designScoreMean": 3.9,
+    "designScoreGrade": "A",
+    "designScoreCappedByHigh": false,
+    "aiSlopScoreMean": 3.95,
+    "aiSlopScoreGrade": "A",
+    "aiSlopScoreCappedByHigh": false
+  },
+  "latestFixedFindings": [
+    "FINDING-001",
+    "FINDING-002",
+    "FINDING-004",
+    "FINDING-005",
+    "FINDING-009"
+  ],
+  "latestPartiallyFixedFindings": [
+    "FINDING-003 (104 replacements across top 10 UI files; 702 raw fontSize remain)",
+    "FINDING-006 (154 exact 1:1 FluxGetRadius replacements across 66 files; 82 non-standard raw dp remain)"
+  ],
+  "latestOpenPolishFindings": [
+    "FINDING-007",
+    "FINDING-008"
+  ]
 }

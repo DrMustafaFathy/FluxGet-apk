@@ -64,6 +64,7 @@ import com.fluxget.manager.ui.FluxGetTopBar
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 
 @Composable
 internal fun ProfileAvatar(name: String, color: Int, sizeDp: Int) {
@@ -73,7 +74,7 @@ internal fun ProfileAvatar(name: String, color: Int, sizeDp: Int) {
     ) {
         Text(
             name.trim().firstOrNull()?.uppercase() ?: "?",
-            color = Color(0xFFF1F2F7),
+            color = fluxGetContrastInkFor(Color(color)),
             fontSize = (sizeDp * 0.45f).sp,
             fontWeight = FontWeight.Medium
         )

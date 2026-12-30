@@ -53,6 +53,7 @@ import com.fluxget.manager.ui.FluxGetOutlinedTextField
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import androidx.compose.ui.graphics.Color
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 internal class HomeMenuEntry(val icon: ImageVector, val label: String, val onClick: () -> Unit)
 
@@ -328,7 +329,7 @@ private fun HomeFolderRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {

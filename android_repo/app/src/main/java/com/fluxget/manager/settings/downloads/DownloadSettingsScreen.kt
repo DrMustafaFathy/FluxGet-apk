@@ -61,6 +61,7 @@ import android.text.format.DateFormat
 import androidx.compose.material.icons.Icons
 import com.fluxget.manager.settings.common.SettingSpec
 import java.util.Calendar
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun DownloadSettingsScreen(
@@ -338,7 +339,7 @@ private fun SavedLocationsList(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Tile))
                 .clickable { onSelect(uri) }
                 .padding(start = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -362,7 +363,7 @@ private fun SavedLocationsList(
         Modifier
             .fillMaxWidth()
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .clickable(onClick = onAdd)
             .padding(horizontal = 4.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

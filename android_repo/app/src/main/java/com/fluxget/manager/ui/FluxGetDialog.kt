@@ -64,6 +64,7 @@ import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -221,7 +222,7 @@ fun HoldToConfirmButton(
         label = "holdButtonScale"
     )
     val shape = RoundedCornerShape(FluxGetRadius.Medium)
-    val resolvedContent = if (progress.value > 0.55f) Color(0xFFF1F2F7) else contentColor
+    val resolvedContent = if (progress.value > 0.55f) fluxGetContrastInkFor(fillColor) else contentColor
 
     Box(
         contentAlignment = Alignment.Center,

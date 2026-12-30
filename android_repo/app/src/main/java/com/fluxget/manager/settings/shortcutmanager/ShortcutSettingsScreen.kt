@@ -64,9 +64,11 @@ import com.fluxget.manager.shortcuts.ShortcutIconStore
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.FluxGetOutlinedTextField
 import com.fluxget.manager.ui.FluxGetSwitch
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun ShortcutSettingsScreen(
@@ -88,7 +90,7 @@ fun ShortcutSettingsScreen(
         Column(Modifier.fillMaxSize()) {
             Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 8.dp),
+                    Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(start = 4.dp, end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onExit) {
@@ -135,7 +137,7 @@ fun ShortcutSettingsScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(64.dp)
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(FluxGetRadius.Card))
                                         .clickable { iconEditorOpen = true },
                                     contentAlignment = Alignment.Center
                                 ) {

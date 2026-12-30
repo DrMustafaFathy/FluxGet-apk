@@ -73,6 +73,7 @@ import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.rememberFluxGetFavicon
 import com.fluxget.manager.ui.listscreen.FluxGetSearchField
 import com.fluxget.manager.ui.theme.FluxGetRadius
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.formatRelativeTimestamp
 import android.net.Uri
@@ -364,7 +365,7 @@ private fun BookmarksToolbar(
     val showToolbarIcons = !state.isInSelectionMode && !state.isSearchMode
 
     Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
                     if (state.isInSelectionMode) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
@@ -601,7 +602,7 @@ private fun FabMenuPill(text: String, icon: ImageVector, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     Row(
         Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.buttonBackground)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),

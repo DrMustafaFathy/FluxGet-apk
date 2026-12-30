@@ -67,6 +67,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import androidx.preference.PreferenceManager
+import com.fluxget.manager.ui.theme.FluxGetRadius
+import androidx.compose.material3.MaterialTheme
 
 internal class MegaFolderSubmission(
     val entries: List<MegaDownloadEntry>,
@@ -212,7 +214,7 @@ internal fun MegaDownloadDialog(
         FluxGetDialogStatusBarEffect()
         BoxWithConstraints {
             val maxContentHeight = (maxHeight - 140.dp).coerceIn(120.dp, 560.dp)
-            Surface(shape = RoundedCornerShape(24.dp), color = colors.popupBackground) {
+            Surface(shape = RoundedCornerShape(FluxGetRadius.Sheet), color = colors.popupBackground) {
                 Column {
                     Text(
                         if (link is MegaLink.Folder) stringResource(R.string.mega_dialog_title_folder) else stringResource(R.string.mega_dialog_title_file),
@@ -226,12 +228,12 @@ internal fun MegaDownloadDialog(
                         ) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = colors.primary)
                             Text(
-                                stringResource(R.string.mega_dialog_loading), color = colors.secondaryText, fontSize = 14.sp,
+                                stringResource(R.string.mega_dialog_loading), color = colors.secondaryText, style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(start = 16.dp)
                             )
                         }
                         is MegaDialogState.Failed -> Text(
-                            current.message, color = colors.onSurface, fontSize = 14.sp,
+                            current.message, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                         )
                         is MegaDialogState.Ready -> LazyColumn(
@@ -267,7 +269,7 @@ internal fun MegaDownloadDialog(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Column(Modifier.weight(1f)) {
-                                                        Text(stringResource(R.string.download_location_label), color = colors.secondaryText, fontSize = 11.sp)
+                                                        Text(stringResource(R.string.download_location_label), color = colors.secondaryText, style = MaterialTheme.typography.labelSmall)
                                                         Text(
                                                             if (locationMode == DownloadSettingsKeys.MODE_CUSTOM) stringResource(R.string.download_location_option_custom)
                                                             else stringResource(R.string.download_location_option_default),
@@ -295,7 +297,7 @@ internal fun MegaDownloadDialog(
                                                 )
                                             }
                                             if (storageInfoText.isNotEmpty()) {
-                                                Text(storageInfoText, color = colors.secondaryText, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                                Text(storageInfoText, color = colors.secondaryText, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                                             }
                                         }
                                     }
@@ -324,7 +326,7 @@ internal fun MegaDownloadDialog(
                             if (allFiles.isEmpty()) {
                                 item(key = "empty") {
                                     Text(
-                                        stringResource(R.string.mega_folder_empty), color = colors.secondaryText, fontSize = 14.sp,
+                                        stringResource(R.string.mega_folder_empty), color = colors.secondaryText, style = MaterialTheme.typography.bodyMedium,
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                                     )
                                 }
@@ -338,7 +340,7 @@ internal fun MegaDownloadDialog(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            stringResource(R.string.mega_select_all), color = colors.onSurface, fontSize = 14.sp,
+                                            stringResource(R.string.mega_select_all), color = colors.onSurface, style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
                                         )
                                         FluxGetCheckbox(
@@ -366,14 +368,14 @@ internal fun MegaDownloadDialog(
                                         )
                                         Column(Modifier.weight(1f).padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
                                             Text(
-                                                row.node.name, color = colors.onSurface, fontSize = 14.sp,
+                                                row.node.name, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium,
                                                 maxLines = 2, overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 if (row.node.isFolder) {
                                                     pluralStringResource(R.plurals.mega_folder_file_count, row.files.size, row.files.size, formatFileSize(row.files.sumOf { it.size }))
                                                 } else formatFileSize(row.node.size),
-                                                color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)
+                                                color = colors.secondaryText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp)
                                             )
                                         }
                                         FluxGetCheckbox(checked = checked, onCheckedChange = { toggle(it) })
@@ -426,7 +428,7 @@ internal fun MegaDownloadDialog(
 @Composable
 private fun SectionLabel(text: String) {
     val colors = LocalFluxGetColors.current
-    Text(text, color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+    Text(text, color = colors.primary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
 }
 
 @Composable
@@ -437,7 +439,7 @@ private fun ToggleRow(title: String, summary: String, checked: Boolean, onToggle
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(title, color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             Text(summary, color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
         FluxGetSwitch(checked = checked)

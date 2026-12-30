@@ -188,7 +188,7 @@ private fun MediaInfoChipView(chip: MediaInfoChip) {
         lineHeight = 13.sp,
         fontWeight = if (chip.kind == MediaInfoChipKind.ALERT) FontWeight.SemiBold else FontWeight.Medium,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.XSmall))
             .background(if (chip.kind == MediaInfoChipKind.ALERT) accent.copy(alpha = 0.14f) else colors.onSurface.copy(alpha = 0.08f))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
@@ -263,7 +263,7 @@ internal fun MediaCaptureRow(
         Box(
             Modifier
                 .size(42.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Tile))
                 .background(if (isVideo) colors.primary.copy(alpha = 0.14f) else colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {

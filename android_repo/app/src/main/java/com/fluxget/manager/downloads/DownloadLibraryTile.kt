@@ -40,6 +40,7 @@ import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.formatFileSize
 import com.fluxget.manager.util.formatRelativeTimestamp
 import kotlin.math.roundToInt
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private class TileRects(
     val artX: Float,
@@ -447,7 +448,7 @@ private fun TileChip(text: String, style: TileStyle) {
         color = colors.accentStroke,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.XSmall))
             .background(colors.surfaceVariant)
             .padding(horizontal = style.chipPaddingH, vertical = style.chipPaddingV)
     )

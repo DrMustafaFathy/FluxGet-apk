@@ -46,6 +46,7 @@ import com.fluxget.manager.ui.theme.FluxGetColors
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import android.graphics.Typeface
 import androidx.compose.material.icons.Icons
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 private fun CrashReportCard(
@@ -55,7 +56,7 @@ private fun CrashReportCard(
     onCopy: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Surface(color = colors.cardBackground, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Tile), modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -237,7 +238,7 @@ fun CrashReportScreen(
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        Surface(color = colors.cardBackground, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Tile), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Text(
                     stringResource(R.string.crash_steps_title),
@@ -259,7 +260,7 @@ fun CrashReportScreen(
             }
         }
 
-        Surface(color = colors.cardBackground, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Tile), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(

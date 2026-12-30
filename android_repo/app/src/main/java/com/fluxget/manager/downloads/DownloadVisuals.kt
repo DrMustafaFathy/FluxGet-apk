@@ -89,6 +89,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import android.content.Context
 import android.net.Uri
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 sealed interface DownloadRowProgress {
     data object None : DownloadRowProgress
@@ -279,7 +280,7 @@ internal fun StatChip(text: String, icon: ImageVector? = null, emphasized: Boole
         else -> colors.secondaryText
     }
     Row(
-        Modifier.clip(RoundedCornerShape(10.dp)).background(colors.primary.copy(alpha = 0.08f)).padding(horizontal = 9.dp, vertical = 5.dp),
+        Modifier.clip(RoundedCornerShape(FluxGetRadius.Small)).background(colors.primary.copy(alpha = 0.08f)).padding(horizontal = 9.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {

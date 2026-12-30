@@ -92,6 +92,7 @@ import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val WideLayoutMinWidth = 640.dp
 private val SidePanelWidth = 320.dp
@@ -427,7 +428,7 @@ private fun GrabberMinSizeDialog(current: Long, onDismiss: () -> Unit, onSelect:
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(FluxGetRadius.Tile))
                     .background(if (selected) colors.primary.copy(alpha = 0.10f) else Color.Transparent)
                     .clickable(role = Role.RadioButton) { onSelect(bytes) }
                     .padding(horizontal = 12.dp, vertical = 12.dp),

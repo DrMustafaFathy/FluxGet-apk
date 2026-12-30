@@ -31,6 +31,7 @@ import com.fluxget.manager.ui.FluxGetDialogActionFooter
 import com.fluxget.manager.ui.FluxGetOutlinedTextField
 import com.fluxget.manager.ui.FluxGetRadioButton
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun MoveToFolderDialog(
@@ -126,7 +127,7 @@ private fun FolderOption(label: String, selected: Boolean, onClick: () -> Unit) 
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .background(if (selected) colors.primary.copy(alpha = 0.10f) else Color.Transparent)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),

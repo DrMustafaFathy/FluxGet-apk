@@ -90,7 +90,10 @@ import com.fluxget.manager.browser.menu.icon
 import com.fluxget.manager.browser.menu.titleRes
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.FluxGetSwitch
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun MenuCustomizationScreen(
@@ -236,7 +239,7 @@ fun MenuCustomizationScreen(
 private fun MenuCustomizationToolbar(onBack: () -> Unit, onResetClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.onSurface)
             }
@@ -322,7 +325,7 @@ private fun MenuPreviewCard(state: MenuCustomizationUiState, onExpand: () -> Uni
     val colors = LocalFluxGetColors.current
     Surface(
         color = colors.cardBackground,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Sheet),
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
     ) {
         Row(
@@ -334,7 +337,7 @@ private fun MenuPreviewCard(state: MenuCustomizationUiState, onExpand: () -> Uni
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.homepage_preview_title),
-                    color = colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                    color = colors.onSurface, style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     stringResource(R.string.menu_customization_preview_hint),
@@ -377,7 +380,7 @@ private fun MenuLayoutCard(state: MenuCustomizationUiState, onChanged: () -> Uni
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Large))
                 .background(colors.cardBackground)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -418,7 +421,7 @@ private fun MenuLayoutCard(state: MenuCustomizationUiState, onChanged: () -> Uni
 @Composable
 private fun MenuOptionGroup(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = LocalFluxGetColors.current.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = LocalFluxGetColors.current.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         content()
     }
 }
@@ -467,7 +470,7 @@ private fun MenuSwitchRow(title: String, summary: String, checked: Boolean, onTo
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
             .toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
             .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -479,7 +482,7 @@ private fun MenuSwitchRow(title: String, summary: String, checked: Boolean, onTo
             Text(
                 title,
                 color = colors.onSurface,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f, fill = false)
             )
@@ -503,7 +506,7 @@ private fun MenuNavSlotsCard(state: MenuCustomizationUiState, onChanged: () -> U
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Large))
                 .background(colors.cardBackground)
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -533,7 +536,7 @@ private fun MenuNavSlotsCard(state: MenuCustomizationUiState, onChanged: () -> U
                 Text(
                     stringResource(R.string.menu_customization_nav_bar_desc),
                     color = colors.secondaryText,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     lineHeight = 16.sp,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
@@ -552,7 +555,7 @@ private fun MenuNavSlotButton(slot: MenuNavSlot, current: List<MenuNavSlot>, mod
             Modifier
                 .fillMaxWidth()
                 .height(68.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Card))
                 .background(colors.surfaceVariant)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.menu_customization_nav_bar_change)) { open = true }
                 .padding(horizontal = 2.dp),
@@ -563,7 +566,7 @@ private fun MenuNavSlotButton(slot: MenuNavSlot, current: List<MenuNavSlot>, mod
             Text(
                 label,
                 color = colors.onSurface,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 6.dp)
@@ -600,7 +603,7 @@ private fun <T> MenuOptionsDropdown(
                     Text(
                         label,
                         color = if (isMarked(value)) colors.secondaryText else colors.popupText,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                 },
@@ -628,13 +631,13 @@ private fun MenuSectionHeader(section: MenuSection, count: Int, isEmpty: Boolean
             Text(
                 count.toString(),
                 color = colors.secondaryText,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 8.dp)
             )
             Text(
                 stringResource(section.descriptionRes()),
                 color = colors.secondaryText,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
@@ -647,8 +650,8 @@ private fun MenuSectionHeader(section: MenuSection, count: Int, isEmpty: Boolean
                     .padding(top = 8.dp)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, colors.divider, RoundedCornerShape(14.dp)),
+                    .clip(RoundedCornerShape(FluxGetRadius.Medium))
+                    .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Medium)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(stringResource(R.string.menu_customization_section_empty), color = colors.secondaryText, fontSize = 13.sp)
@@ -673,7 +676,7 @@ private fun MenuCustomizeItemRow(
         modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(colors.cardBackground)
             .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -692,7 +695,7 @@ private fun MenuCustomizeItemRow(
         Box(
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Small))
                 .background(colors.primary.copy(alpha = if (visible) 0.12f else 0.06f)),
             contentAlignment = Alignment.Center
         ) {
@@ -706,7 +709,7 @@ private fun MenuCustomizeItemRow(
         Text(
             text = label,
             color = if (visible) colors.onSurface else colors.secondaryText,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -725,7 +728,7 @@ private fun MenuCustomizeItemRow(
                 Text(
                     stringResource(section.titleRes()),
                     color = colors.onSurface,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1
                 )
@@ -758,7 +761,7 @@ private fun PinnedSettingsNote() {
             .fillMaxWidth()
             .padding(top = 16.dp, start = 4.dp, end = 4.dp)
             .navigationBarsPadding()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(colors.surfaceVariant)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -778,7 +781,7 @@ private fun PinnedSettingsNote() {
             Text(
                 stringResource(R.string.menu_customization_pinned_note),
                 color = colors.secondaryText,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 lineHeight = 16.sp,
                 modifier = Modifier.padding(top = 2.dp)
             )

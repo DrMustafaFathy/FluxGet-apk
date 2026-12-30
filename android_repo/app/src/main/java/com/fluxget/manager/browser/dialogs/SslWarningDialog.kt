@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 class SslWarningRequest(
     val host: String,
@@ -88,7 +89,7 @@ internal fun SslWarningDialog(request: SslWarningRequest, onDismiss: () -> Unit)
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(12.dp))
-            Surface(color = colors.cardBackground, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = colors.cardBackground, shape = RoundedCornerShape(FluxGetRadius.Medium), modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(reasonRes),
                     color = colors.onSurface,

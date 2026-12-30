@@ -75,10 +75,12 @@ import com.fluxget.manager.ui.listscreen.SelectionOptionsMenu
 import com.fluxget.manager.ui.listscreen.ListSortKey
 import com.fluxget.manager.ui.listscreen.SortMenu
 import com.fluxget.manager.ui.listscreen.ListSortOrder
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun UserScriptsScreen(
@@ -270,7 +272,7 @@ private fun UserScriptsToolbar(
     var selectionItemOptionsMenuOpen by remember { mutableStateOf(false) }
 
     Surface(color = colors.surface, shadowElevation = 0.dp, modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
                     if (state.isInSelectionMode) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
@@ -300,11 +302,11 @@ private fun UserScriptsToolbar(
                     Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.history_search), tint = colors.iconTint)
                 }
                 IconButton(onClick = onRefreshClick) {
-                    Icon(Icons.Rounded.Update, contentDescription = null, tint = colors.iconTint)
+                    Icon(Icons.Rounded.Update, contentDescription = stringResource(R.string.refresh), tint = colors.iconTint)
                 }
                 Box {
                     IconButton(onClick = { state.sortMenuOpen = true }) {
-                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = null, tint = colors.iconTint)
+                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.history_sort), tint = colors.iconTint)
                     }
                     SortMenu(
                         expanded = state.sortMenuOpen,
@@ -345,7 +347,7 @@ private fun UserScriptsToolbar(
                 if (state.selectedKeys.isNotEmpty()) {
                     Box {
                         IconButton(onClick = { selectionItemOptionsMenuOpen = true }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = colors.iconTint)
+                            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.history_more_options), tint = colors.iconTint)
                         }
                         UserScriptItemOptionsMenu(
                             expanded = selectionItemOptionsMenuOpen,
@@ -403,7 +405,7 @@ private fun UserScriptRow(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
             .alpha(rowAlpha)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .background(cardColor)
             .combinedClickable(enabled = masterEnabled && !interactionLocked, onClick = onClick, onLongClick = onLongClick)
             .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
@@ -440,7 +442,7 @@ private fun UserScriptRow(
         }
         Box {
             IconButton(onClick = { optionsMenuOpen = true }, enabled = masterEnabled && !interactionLocked) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = colors.iconTint)
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.history_more_options), tint = colors.iconTint)
             }
             UserScriptItemOptionsMenu(
                 expanded = optionsMenuOpen,
@@ -523,7 +525,7 @@ private fun FabMenuPill(text: String, icon: ImageVector, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
     Row(
         Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Large))
             .background(colors.buttonBackground)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),

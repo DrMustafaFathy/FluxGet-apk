@@ -54,6 +54,7 @@ import kotlinx.coroutines.delay
 import android.text.format.DateFormat
 import androidx.compose.ui.graphics.vector.ImageVector
 import java.util.Date
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun HomeWidgets(
@@ -132,7 +133,7 @@ private fun HomeInfoWidget(icon: ImageVector, label: String, title: String, subt
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Box(
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant),
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(FluxGetRadius.Tile)).background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(imageVector = icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))

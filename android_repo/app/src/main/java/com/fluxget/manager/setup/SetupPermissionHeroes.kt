@@ -69,6 +69,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.ui.geometry.Rect
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 internal fun PrivacyHero(modifier: Modifier = Modifier) {
@@ -172,7 +173,7 @@ internal fun NotificationHero(modifier: Modifier = Modifier) {
                     translationY = (1f - v) * -size.height
                     alpha = v.coerceIn(0f, 1f)
                 }
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(FluxGetRadius.Sheet))
                 .background(colors.cardBackground)
                 .padding(14.dp)
         ) {
@@ -205,7 +206,7 @@ internal fun NotificationHero(modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(FluxGetRadius.Tile))
                         .background(primary.copy(alpha = 0.18f))
                 ) {
                     Icon(Icons.Rounded.Movie, null, tint = primary, modifier = Modifier.size(26.dp))

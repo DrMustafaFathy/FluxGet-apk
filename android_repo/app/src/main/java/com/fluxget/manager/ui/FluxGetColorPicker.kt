@@ -44,6 +44,7 @@ import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import java.util.Locale
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private fun colorHexDigits(color: Color): String =
     String.format(Locale.ROOT, "%06X", color.toArgb() and 0xFFFFFF)
@@ -128,7 +129,7 @@ fun FluxGetColorPickerDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val previewShape = RoundedCornerShape(12.dp)
+                    val previewShape = RoundedCornerShape(FluxGetRadius.Tile)
                     Row(
                         Modifier.width(72.dp).height(56.dp).clip(previewShape).border(1.dp, colors.divider, previewShape)
                     ) {

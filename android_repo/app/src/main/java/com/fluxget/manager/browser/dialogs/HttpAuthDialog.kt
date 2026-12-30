@@ -36,6 +36,7 @@ import com.fluxget.manager.ui.FluxGetOutlinedPasswordField
 import com.fluxget.manager.ui.FluxGetOutlinedTextField
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.ignoreErrors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 class HttpAuthRequest(
     val host: String,
@@ -99,7 +100,7 @@ internal fun HttpAuthDialog(request: HttpAuthRequest, onDismiss: () -> Unit) {
             if (!request.isSecure) {
                 Surface(
                     color = colors.colorError.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(FluxGetRadius.Medium),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
                     Text(

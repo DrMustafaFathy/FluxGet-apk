@@ -145,14 +145,14 @@ private fun SourceIdentity(
     val host = remember(url) { url.toHttpUrlOrNull()?.host.orEmpty() }
     Row(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .clickable(onClickLabel = stringResource(R.string.grabber_edit_address_desc), role = Role.Button, onClick = onEdit)
             .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant),
+            Modifier.size(40.dp).clip(RoundedCornerShape(FluxGetRadius.Tile)).background(colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             if (favicon != null) {
@@ -249,7 +249,7 @@ internal fun GrabberTypeChips(
 @Composable
 private fun TypeChip(type: GrabberFileType, selected: Boolean, count: Int, onClick: () -> Unit) {
     val colors = LocalFluxGetColors.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(FluxGetRadius.Large)
     val content = if (selected) colors.primary else colors.onSurface
     val interaction = if (type == GrabberFileType.CUSTOM) {
         Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -382,7 +382,7 @@ private fun DownloadSplitButton(onDownload: () -> Unit, onAddPaused: () -> Unit)
     val colors = LocalFluxGetColors.current
     var menuOpen by remember { mutableStateOf(false) }
     Row(
-        Modifier.clip(RoundedCornerShape(24.dp)).background(colors.primary).height(48.dp),
+        Modifier.clip(RoundedCornerShape(FluxGetRadius.Sheet)).background(colors.primary).height(48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(

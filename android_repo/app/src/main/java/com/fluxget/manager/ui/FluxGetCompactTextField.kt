@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun FluxGetCompactTextField(
@@ -37,7 +38,7 @@ fun FluxGetCompactTextField(
 ) {
     val colors = LocalFluxGetColors.current
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(FluxGetRadius.Small)
     val state = rememberSyncedTextFieldState(value, onValueChange)
     BasicTextField(
         state = state,

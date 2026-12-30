@@ -105,6 +105,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.stripUrlForDisplay
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val FloatingBarCircleSize = 46.dp
 private const val COLLAPSE_FRACTION_THRESHOLD = 0.35f
@@ -672,7 +673,7 @@ internal fun FloatingBrowserBottomBar(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .defaultMinSize(minWidth = 26.dp, minHeight = 23.dp)
-                                .border(1.8.dp, colors.accentStroke, RoundedCornerShape(6.dp))
+                                .border(1.8.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
                                 .padding(horizontal = 5.dp, vertical = 1.dp)
                         ) {
                             Text(
@@ -771,7 +772,7 @@ private fun FloatingAddressBarEditMenu(
         Surface(
             color = colors.popupBackground,
             contentColor = colors.popupText,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(FluxGetRadius.Tile),
             border = BorderStroke(1.dp, colors.popupStroke),
             shadowElevation = 0.dp
         ) {

@@ -131,10 +131,11 @@ import kotlin.math.sign
 import android.net.Uri
 import androidx.compose.ui.graphics.Shape
 import com.fluxget.manager.privacy.IncognitoKeyboardScope
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val SuggestionContentMaxWidth = 720.dp
 private val SuggestionCardShape = RoundedCornerShape(18.dp)
-private val SuggestionRowShape = RoundedCornerShape(14.dp)
+private val SuggestionRowShape = RoundedCornerShape(FluxGetRadius.Medium)
 
 internal data class SearchEngineOption(val key: String, val name: String, val homeUrl: String)
 
@@ -271,7 +272,7 @@ internal fun SearchOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .height(40.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(FluxGetRadius.Large))
                                 .background(colors.background)
                                 .clickable { engineMenuOpen = true }
                                 .semantics { contentDescription = activeEngine.name }
@@ -720,7 +721,7 @@ private fun SuggestionRow(
             Box(
                 modifier = Modifier
                     .size(if (compact) 24.dp else 36.dp)
-                    .then(if (compact) Modifier else Modifier.clip(RoundedCornerShape(10.dp)).background(colors.surfaceVariant)),
+                    .then(if (compact) Modifier else Modifier.clip(RoundedCornerShape(FluxGetRadius.Small)).background(colors.surfaceVariant)),
                 contentAlignment = Alignment.Center
             ) {
                 if (favicon != null) {

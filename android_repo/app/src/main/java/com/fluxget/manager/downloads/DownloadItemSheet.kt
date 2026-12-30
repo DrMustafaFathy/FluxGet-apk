@@ -83,6 +83,7 @@ import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.util.formatFileSize
 import com.fluxget.manager.util.formatRelativeTimestamp
+import androidx.compose.material3.MaterialTheme
 
 private class SheetAction(
     val label: String,
@@ -334,7 +335,7 @@ internal fun DownloadItemSheet(
                             Text(
                                 text = statusLabel,
                                 color = statusColor,
-                                fontSize = 11.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .clip(CircleShape)
@@ -516,7 +517,7 @@ internal fun DownloadItemSheet(
                                 Text(
                                     stringResource(R.string.downloads_more_options),
                                     color = colors.onSurface,
-                                    fontSize = 14.sp,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -582,7 +583,7 @@ internal fun DownloadItemSheet(
                             Text(
                                 text = stringResource(R.string.download_menu_share),
                                 color = colors.onSurface,
-                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -727,7 +728,7 @@ private fun SheetSpecCell(
         Text(
             text = label,
             color = colors.secondaryText,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -770,7 +771,7 @@ private fun SheetActionTile(action: SheetAction, modifier: Modifier) {
         Text(
             action.label,
             color = if (action.tint == colors.colorError) colors.colorError else colors.onSurface,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             lineHeight = 14.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
@@ -799,7 +800,7 @@ private fun SheetActionRow(action: SheetAction) {
         Text(
             action.label,
             color = colors.onSurface,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )

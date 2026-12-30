@@ -70,6 +70,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 /**
  * Runs a strictly sandboxed, muted, 1x1 hidden WebView capture session for Facebook and TikTok
@@ -480,7 +481,7 @@ fun BackgroundCaptureProgressDialog(
     ) {
         Surface(
             color = colors.surface,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(FluxGetRadius.Sheet),
             tonalElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {

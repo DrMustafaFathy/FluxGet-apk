@@ -98,10 +98,12 @@ import com.fluxget.manager.ui.listscreen.ListFastScroller
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.listscreen.SelectionOptionsMenu
+import com.fluxget.manager.ui.theme.FluxGetTopBarHeight
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.util.formatRelativeTimestamp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 fun ShortcutManagerScreen(
@@ -303,7 +305,7 @@ private fun ShortcutManagerToolbar(
 
     Surface(color = colors.background, modifier = Modifier.statusBarsPadding()) {
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().height(FluxGetTopBarHeight).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
@@ -481,7 +483,7 @@ private fun ShortcutCard(
         cardColor,
         modifier = modifier
             .padding(bottom = 12.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Medium))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         elevation = 0.dp,
         bottomSpacing = 0.dp

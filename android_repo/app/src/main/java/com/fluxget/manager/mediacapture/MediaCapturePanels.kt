@@ -66,6 +66,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
 import com.fluxget.manager.util.get
 import com.fluxget.manager.util.set
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private val SIZE_PRESETS = listOf(
     100 to MediaCaptureSizeUnit.KB,
@@ -227,7 +228,7 @@ internal fun MediaCaptureSettingsPanel(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 Spacer(Modifier.width(8.dp))
-                val toggleShape = RoundedCornerShape(12.dp)
+                val toggleShape = RoundedCornerShape(FluxGetRadius.Tile)
                 Row(
                     Modifier
                         .height(56.dp)
@@ -264,7 +265,7 @@ internal fun MediaCaptureSettingsPanel(
                         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                         style = TextStyle(fontFeatureSettings = TABULAR_NUMS_FEATURE),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.Card))
                             .background(if (active) colors.primary.copy(alpha = 0.16f) else colors.surfaceVariant)
                             .clickable {
                                 amountText = amount.toString()
@@ -290,7 +291,7 @@ private fun MediaCaptureToggleRow(title: String, summary: String?, checked: Bool
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(FluxGetRadius.Small))
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically

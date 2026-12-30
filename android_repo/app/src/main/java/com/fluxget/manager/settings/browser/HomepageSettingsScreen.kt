@@ -123,6 +123,7 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
 private fun HomepageSwitchRow(
@@ -172,7 +173,7 @@ private fun HomepagePreviewCard(layout: HomepageLayout, profileId: String?, enab
     val colors = LocalFluxGetColors.current
     Surface(
         color = colors.cardBackground,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(FluxGetRadius.Sheet),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
