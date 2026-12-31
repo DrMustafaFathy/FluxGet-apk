@@ -34,6 +34,7 @@ import com.fluxget.manager.settings.common.SettingsSection
 import com.fluxget.manager.settings.common.dialogSectionBackground
 import com.fluxget.manager.ui.CheckSlot
 import com.fluxget.manager.ui.FluxGetDialog
+import com.fluxget.manager.ui.FluxGetDialogActionFooter
 import com.fluxget.manager.ui.FluxGetDialogButton
 import com.fluxget.manager.ui.FluxGetDialogFooter
 import com.fluxget.manager.ui.FluxGetDropdownMenu
@@ -223,9 +224,10 @@ fun MultiNetworkWarningDialog(
         title = stringResource(R.string.download_multi_network_warning_title),
         onDismiss = onDismiss,
         footer = {
-            FluxGetDialogFooter(
-                dismiss = { FluxGetDialogButton(stringResource(R.string.action_cancel), onDismiss) },
-                confirm = { FluxGetDialogButton(stringResource(R.string.download_multi_network_warning_enable), onConfirm, primary = true) }
+            FluxGetDialogActionFooter(
+                onCancel = onDismiss,
+                positiveLabel = stringResource(R.string.download_multi_network_warning_enable),
+                onPositive = onConfirm
             )
         }
     ) {
@@ -233,7 +235,8 @@ fun MultiNetworkWarningDialog(
             text = stringResource(R.string.download_multi_network_warning_message),
             color = colors.secondaryText,
             fontSize = 14.sp,
-            lineHeight = 20.sp
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
     }
 }

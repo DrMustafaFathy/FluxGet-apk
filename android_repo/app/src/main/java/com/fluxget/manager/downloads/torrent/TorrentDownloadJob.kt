@@ -10,9 +10,12 @@ import com.fluxget.manager.downloads.DownloadNotificationHelper
 import com.fluxget.manager.downloads.DownloadStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Bridges [TorrentEngine] with FluxGet's download queue, foreground service, notifications, and SQLite persistence.
@@ -44,9 +47,11 @@ object TorrentDownloadJob {
         DownloadNotificationHelper.showProgressNotification(context, current)
 
         val doneSignal = CompletableDeferred<Unit>()
+        val completedItem = AtomicReference<DownloadItem?>(null)
 
         val listener = object : TorrentEngine.Listener {
             override fun onProgress(progress: TorrentProgress) {
+                if (completedItem.get() != null) return
                 if (FluxGetDownloadManager.isStale(current) || FluxGetDownloadManager.isRemoved(current.id)) {
                     doneSignal.complete(Unit)
                     return
@@ -111,8 +116,12 @@ object TorrentDownloadJob {
                     errorMessage = null
                 )
                 DownloadLog.i(current.id, "TORRENT") { "Completed hash=$infoHash saved=${targetFile?.absolutePath ?: saveDir}" }
+                if (FluxGetDownloadManager.isRemoved(current.id)) {
+                    doneSignal.complete(Unit)
+                    return
+                }
+                completedItem.compareAndSet(null, current)
                 doneSignal.complete(Unit)
-                FluxGetDownloadManager.completeTorrentNow(context, current)
             }
 
             override fun onError(infoHash: String, message: String) {
@@ -140,11 +149,25 @@ object TorrentDownloadJob {
         try {
             currentCoroutineContext().ensureActive()
             doneSignal.await()
-            if (DownloadLifecycle.isStopping(current.id)) {
+            val finished = completedItem.get()
+            if (finished != null) {
+                withContext(NonCancellable) {
+                    DownloadLifecycle.forget(finished.id)
+                    DownloadLifecycle.complete(context, finished)
+                }
+            } else if (DownloadLifecycle.isStopping(current.id)) {
                 TorrentEngine.pause(hash)
                 DownloadLifecycle.settleStopped(context, current)
             }
         } catch (ce: CancellationException) {
+            val finished = completedItem.get()
+            if (finished != null) {
+                withContext(NonCancellable) {
+                    DownloadLifecycle.forget(finished.id)
+                    DownloadLifecycle.complete(context, finished)
+                }
+                return
+            }
             TorrentEngine.pause(hash)
             if (DownloadLifecycle.isStopping(current.id)) {
                 DownloadLifecycle.settleStopped(context, current)

@@ -1391,6 +1391,7 @@ object FluxGetDownloadManager {
         DownloadLog.i(id, "USER") { "Manual retry requested" }
         val item = downloadsFlow.value.find { it.id == id } ?: return
         if (item.status != DownloadStatus.FAILED) return
+        item.torrent?.let { TorrentEngine.clearCompletedMarker(it.infoHash) }
         val reset = item.copy(retryAttempt = 0, retryDelaySec = 0, errorMessage = null, speedBytesPerSec = 0L)
         DownloadLifecycle.dispatch(context, reset, ::publish)
     }
