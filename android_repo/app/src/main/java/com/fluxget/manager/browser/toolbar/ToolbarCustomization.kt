@@ -87,7 +87,7 @@ enum class BottomBarAction(val id: String) {
     val canLongPress: Boolean get() = this != MENU
 
     companion object {
-        val DEFAULT: List<BottomBarAction> = listOf(HOME, NEW_TAB, TABS, MENU)
+        val DEFAULT: List<BottomBarAction> = listOf(DOWNLOADS, NEW_TAB, TABS, MENU)
         fun fromId(id: String): BottomBarAction? = entries.find { it.id == id }
     }
 }

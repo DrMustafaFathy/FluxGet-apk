@@ -844,7 +844,6 @@ internal fun SetupDonePage(state: SetupUiState, metrics: PageMetrics, scrollStat
     val appName = stringResource(R.string.app_name)
     val accent = ACCENT_OPTIONS.firstOrNull { it.key == state.accent }
     val position = when (state.addressBarPosition) {
-        "floating" -> R.string.address_bar_position_floating
         "bottom" -> R.string.address_bar_position_bottom
         "split" -> R.string.address_bar_position_split
         else -> R.string.address_bar_position_top

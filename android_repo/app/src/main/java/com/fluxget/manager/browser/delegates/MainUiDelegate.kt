@@ -52,10 +52,9 @@ private const val SUGGESTION_TAB_LIMIT = 3
 
 internal fun MainActivity.applyAddressBarPosition() {
     uiState.addressBarPosition = when (prefs[ToolbarPrefs.ADDRESS_BAR_POSITION]) {
-        "top" -> AddressBarPosition.TOP
         "bottom" -> AddressBarPosition.BOTTOM
         "split" -> AddressBarPosition.SPLIT
-        else -> AddressBarPosition.FLOATING
+        else -> AddressBarPosition.TOP
     }
     remeasureBars()
 }

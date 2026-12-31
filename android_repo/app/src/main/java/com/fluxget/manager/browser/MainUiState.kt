@@ -49,7 +49,7 @@ import com.fluxget.manager.userscripts.UserScriptInstallPromptRequest
 
 internal data class MegaOffer(val link: MegaLink, val userAgent: String)
 
-internal enum class AddressBarPosition { FLOATING, TOP, BOTTOM, SPLIT }
+internal enum class AddressBarPosition { TOP, BOTTOM, SPLIT }
 
 internal enum class SuggestionType { FIND_IN_PAGE, TAB, BOOKMARK, HISTORY, SUGGESTION }
 
@@ -62,7 +62,7 @@ internal data class SuggestionItem(
 
 internal class MainUiState(private val desktopMode: DesktopMode) {
 
-    var addressBarPosition by mutableStateOf(AddressBarPosition.FLOATING)
+    var addressBarPosition by mutableStateOf(AddressBarPosition.TOP)
 
     var addressBarTextTop by mutableStateOf("")
     var addressBarTextBottom by mutableStateOf("")
@@ -104,9 +104,6 @@ internal class MainUiState(private val desktopMode: DesktopMode) {
 
     var topBarFraction by mutableFloatStateOf(0f)
     var bottomBarFraction by mutableFloatStateOf(0f)
-    var floatingPillScrollDocked by mutableStateOf(false)
-    var floatingPillDismissTick by mutableIntStateOf(0)
-    val floatingPillBounds = android.graphics.RectF()
 
     var topBarAnimating: Boolean = false
     var bottomBarAnimating: Boolean = false

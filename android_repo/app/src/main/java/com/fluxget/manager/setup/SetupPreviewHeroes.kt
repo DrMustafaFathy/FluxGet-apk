@@ -185,7 +185,7 @@ internal fun LayoutPreviewHero(addressBarPosition: String, menuStyle: String, hi
     val springSpec = spring<Float>(dampingRatio = 0.72f, stiffness = 260f)
     val topVisible by animateFloatAsState(if (addressBarPosition != "bottom") 1f else 0f, springSpec, label = "layout_top")
     val bottomAddress by animateFloatAsState(if (addressBarPosition == "bottom") 1f else 0f, springSpec, label = "layout_bottom")
-    val bottomNav by animateFloatAsState(if (addressBarPosition == "split" || addressBarPosition == "floating") 1f else 0f, springSpec, label = "layout_nav")
+    val bottomNav by animateFloatAsState(if (addressBarPosition == "split") 1f else 0f, springSpec, label = "layout_nav")
     val hideFactor by animateFloatAsState(if (hideOnScroll) 1f else 0f, tween(420), label = "layout_hide")
     val sheet by animateFloatAsState(if (menuStyle == "bottom_sheet") 1f else 0f, tween(360), label = "layout_sheet")
     val background = colors.background

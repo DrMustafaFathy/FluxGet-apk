@@ -254,7 +254,7 @@ private fun menuEntryFor(
         CustomizableMenuItem.TRANSLATE -> MenuEntryUi(
             item, item.icon(), label,
             enabled = snapshot.canTranslatePage,
-            checked = snapshot.isPageTranslated,
+            checked = null,
             onClick = actions.onTranslate,
             onLongClick = actions.onOpenTranslationSettings
         )

@@ -167,7 +167,6 @@ fun AddressBarPositionDialog(
     FluxGetDialog(title = stringResource(R.string.pref_address_bar_position_title), onDismiss = onDismiss, scrollState = scrollState) {
         data class AddrOption(val key: String, val titleRes: Int, val descRes: Int)
         listOf(
-            AddrOption("floating", R.string.address_bar_position_floating, R.string.address_bar_position_floating_desc),
             AddrOption("top", R.string.address_bar_position_top, R.string.address_bar_position_top_desc),
             AddrOption("bottom", R.string.address_bar_position_bottom, R.string.address_bar_position_bottom_desc),
             AddrOption("split", R.string.address_bar_position_split, R.string.address_bar_position_split_desc)
@@ -215,7 +214,7 @@ fun ScrollHideModeDialog(
                 val selected = when (kind) {
                     "search_bar" -> current == "search_bar" && addressBarPosition != "bottom"
                     "navigation_bar" -> (current == "search_bar" && addressBarPosition == "bottom") ||
-                        (current == "navigation_bar" && (addressBarPosition == "split" || addressBarPosition == "floating"))
+                        (current == "navigation_bar" && addressBarPosition == "split")
                     else -> current == kind
                 }
                 SelectableCard(

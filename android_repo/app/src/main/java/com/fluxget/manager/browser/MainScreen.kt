@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -64,7 +65,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fluxget.manager.R
-import com.fluxget.manager.ui.FluxGetFloatingCapsule
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.tabular
 import androidx.compose.material3.LocalTextStyle
@@ -215,19 +215,6 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
             visible = !state.isFullscreen && !state.isHomePage && !state.searchOverlayOpen && !tabSwitcherOpen,
             modifier = Modifier.align(Alignment.BottomEnd)
         )
-        if (!state.isFullscreen && !state.isShortcutFrameless && !state.searchOverlayOpen && !tabSwitcherOpen &&
-            (state.addressBarPosition == AddressBarPosition.TOP || state.addressBarPosition == AddressBarPosition.BOTTOM)
-        ) {
-            BrowserFloatingPill(
-                state = state,
-                topInsetPx = effectiveStatusBarPx,
-                bottomInsetPx = maxOf(rawImePx, effectiveNavBarPx),
-                onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
-                onDownloadsClick = { activity.onMenuDownloads() },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
         val openTabSwitcher: () -> Unit = {
             activity.captureActiveTabThumbnail()
             tabSwitcherOpen = true
@@ -239,31 +226,6 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
         val tabStripAtTop = resolveTabBarAtTop(state.tabStripPosition, state.addressBarPosition)
         val tabGroupBarAtTop = resolveTabBarAtTop(state.tabGroupBarPosition, state.addressBarPosition)
         val chromeVisible = !state.isFullscreen && !state.isShortcutFrameless
-
-        if (!state.isFullscreen && !state.isShortcutFrameless && state.addressBarPosition == AddressBarPosition.FLOATING) {
-            FloatingBrowserTopBar(
-                activity = activity,
-                state = state,
-                statusBarPaddingPx = effectiveStatusBarPx,
-                onHomeClick = { activity.navGoHome() },
-                onAddressBarClick = { activity.openSearchOverlay(isBottom = false) },
-                onSiteInfoClick = { if (!activity.openSiteInfo()) activity.openSearchOverlay(isBottom = false) },
-                onTabCountClick = openTabSwitcher,
-                onSwipeTabChange = { direction -> activity.onSwipeTabChange(direction) },
-                modifier = Modifier.align(Alignment.TopStart)
-            )
-            FloatingBrowserBottomBar(
-                activity = activity,
-                state = state,
-                navBarPaddingPx = maxOf(rawImePx, effectiveNavBarPx),
-                onDownloadsClick = { activity.onMenuDownloads() },
-                onReloadClick = { activity.navRefreshOrStop() },
-                onNewTabClick = { if (state.isIncognito) activity.onNewIncognitoTab() else activity.onNewTab() },
-                onTabCountClick = openTabSwitcher,
-                onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
-                modifier = Modifier.align(Alignment.BottomStart)
-            )
-        }
 
         if (!state.isFullscreen && !state.isShortcutFrameless && (state.addressBarPosition == AddressBarPosition.TOP || state.addressBarPosition == AddressBarPosition.SPLIT)) {
             TopToolbar(
@@ -613,9 +575,7 @@ private fun TopToolbar(
             onMediaCaptureClick = { activity.mountMediaCaptureDialog() },
             showHomeButton = state.showHomeButton,
             stripUrlScheme = state.stripUrlScheme,
-            onHomeClick = {
-                if (state.addressBarPosition == AddressBarPosition.SPLIT) activity.onMenuDownloads() else activity.navGoHome()
-            },
+            onHomeClick = { activity.onMenuDownloads() },
             onSwipeTabChange = { direction -> activity.onSwipeTabChange(direction) },
             onSiteInfoClick = { if (!activity.openSiteInfo()) activity.openSearchOverlay(isBottom = false) },
             openTabsSwipeDirection = 1
@@ -830,7 +790,7 @@ private fun BottomToolbar(
             showHomeButton = state.showHomeButton,
             homeButtonOnRight = state.homeButtonOnRight,
             stripUrlScheme = state.stripUrlScheme,
-            onHomeClick = { activity.navGoHome() },
+            onHomeClick = { activity.onMenuDownloads() },
             onSwipeTabChange = { direction -> activity.onSwipeTabChange(direction) },
             onSiteInfoClick = { if (!activity.openSiteInfo()) activity.openSearchOverlay(isBottom = true) },
             openTabsSwipeDirection = -1,
@@ -851,6 +811,7 @@ private fun BottomNavBar(
     onOpenTabGroup: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalFluxGetColors.current
     val density = LocalDensity.current
     val navBottom = with(density) { navBarPaddingPx.toDp() }
     Column(
@@ -865,23 +826,13 @@ private fun BottomNavBar(
                     activity.updateMainContentInsets()
                 }
             }
-            .background(Color.Transparent)
+            .background(colors.surface)
+            .padding(bottom = navBottom)
     ) {
         if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup)
         if (showTabStrip) TabStripSlot(activity, state, onOpenTabGroup)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = navBottom + 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            FluxGetFloatingCapsule(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-            ) {
-                BottomNavButtons(activity, state, 0, onTabCountClick, floating = true)
-            }
-        }
+        HorizontalDivider(color = colors.divider)
+        BottomNavButtons(activity, state, 0, onTabCountClick, floating = false)
     }
 }
 

@@ -24,7 +24,6 @@ import com.fluxget.manager.ui.theme.LocalFluxGetColors
 private data class LayoutChoice(val key: String, val titleRes: Int, val descRes: Int)
 
 private val AddressBarChoices = listOf(
-    LayoutChoice("floating", R.string.address_bar_position_floating, R.string.address_bar_position_floating_desc),
     LayoutChoice("top", R.string.address_bar_position_top, R.string.address_bar_position_top_desc),
     LayoutChoice("bottom", R.string.address_bar_position_bottom, R.string.address_bar_position_bottom_desc),
     LayoutChoice("split", R.string.address_bar_position_split, R.string.address_bar_position_split_desc)

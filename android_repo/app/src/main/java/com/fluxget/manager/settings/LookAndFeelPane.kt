@@ -27,7 +27,7 @@ fun LookAndFeelPane(activity: SettingsActivity) {
         appIcon = AppIcon.current(activity)
         language = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM
         scrollHideMode = prefs[ToolbarPrefs.SCROLL_HIDE_MODE]
-        addressBarPosition = prefs[ToolbarPrefs.ADDRESS_BAR_POSITION]
+        addressBarPosition = prefs[ToolbarPrefs.ADDRESS_BAR_POSITION].let { if (it == "floating") "top" else it }
         showHomeButton = prefs.getBoolean("show_home_button", true)
         exitConfirmation = prefs.getString("exit_confirmation", "toast") ?: "toast"
     }

@@ -28,9 +28,9 @@ class SetupUiState(
     var language by mutableStateOf("system")
     var showAllAccents by mutableStateOf(false)
 
-    var addressBarPosition by mutableStateOf("floating")
+    var addressBarPosition by mutableStateOf("top")
     var menuStyle by mutableStateOf("popup")
-    var scrollHideMode by mutableStateOf("both")
+    var scrollHideMode by mutableStateOf("search_bar")
 
     var engine by mutableStateOf("google")
     var customEngineName by mutableStateOf("")

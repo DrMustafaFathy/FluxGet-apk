@@ -1,9 +1,6 @@
 package com.fluxget.manager.browser
 import com.fluxget.manager.ui.status.formatCompactCount
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Search
@@ -101,45 +98,35 @@ import com.fluxget.manager.ui.theme.FluxGetRadius
 @Composable
 private fun AddressBarHomeButton(
     onClick: () -> Unit,
-    useDownloadsIcon: Boolean,
     badgeCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
-    val shape = if (useDownloadsIcon) CircleShape else RoundedCornerShape(FluxGetRadius.Tile)
+    val shape = RoundedCornerShape(FluxGetRadius.Tile)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.size(if (useDownloadsIcon) 44.dp else 40.dp)
+        modifier = modifier.size(40.dp)
     ) {
         Surface(
             shape = shape,
-            color = if (useDownloadsIcon) colors.capsuleBackground else colors.addressBarColor,
-            border = BorderStroke(1.dp, if (useDownloadsIcon) colors.capsuleBorder else colors.divider),
+            color = colors.addressBarColor,
+            border = BorderStroke(1.dp, colors.divider),
             shadowElevation = 0.dp,
             modifier = Modifier
-                .size(if (useDownloadsIcon) 44.dp else 40.dp)
+                .size(40.dp)
                 .clip(shape)
                 .clickable(onClick = onClick)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                if (useDownloadsIcon) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_island_logo_black),
-                        contentDescription = stringResource(R.string.menu_downloads),
-                        tint = if (badgeCount > 0) colors.accentStroke else colors.iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Home,
-                        contentDescription = stringResource(R.string.home),
-                        tint = colors.iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_island_logo_black),
+                    contentDescription = stringResource(R.string.menu_downloads),
+                    tint = if (badgeCount > 0) colors.accentStroke else colors.iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
-        if (useDownloadsIcon && badgeCount > 0) {
+        if (badgeCount > 0) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -246,10 +233,10 @@ internal fun AddressBarRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val isSplit = activity.uiState.addressBarPosition == AddressBarPosition.SPLIT
-        val downloadsBadgeCount = if (isSplit) {
-            val allDownloads by FluxGetDownloadManager.downloadsFlow.collectAsState()
-            remember(allDownloads) { allDownloads.count { it.status in DownloadStatus.RUNNING_OR_QUEUED } }
-        } else 0
+        val allDownloads by FluxGetDownloadManager.downloadsFlow.collectAsState()
+        val downloadsBadgeCount = remember(allDownloads) {
+            allDownloads.count { it.status in DownloadStatus.RUNNING_OR_QUEUED }
+        }
         if (isIncognito) {
             Icon(
                 imageVector = Icons.Rounded.VisibilityOff,
@@ -258,18 +245,17 @@ internal fun AddressBarRow(
                 modifier = Modifier.padding(end = 8.dp).size(20.dp)
             )
         }
-        if ((showHomeButton || !isSplit) && !homeButtonOnRight) {
+        if (!homeButtonOnRight) {
             AddressBarHomeButton(
                 onClick = onHomeClick,
-                useDownloadsIcon = isSplit,
                 badgeCount = downloadsBadgeCount,
                 modifier = Modifier.padding(end = 8.dp)
             )
         }
         Surface(
-            color = if (isSplit) colors.capsuleBackground else colors.addressBarColor,
+            color = colors.addressBarColor,
             shape = searchBarShape(activity.uiState.toolbarLayout.searchShape),
-            border = BorderStroke(1.dp, if (isSplit) colors.capsuleBorder else colors.divider),
+            border = BorderStroke(1.dp, colors.divider),
             shadowElevation = 0.dp,
             modifier = Modifier
                 .weight(1f)
@@ -423,37 +409,15 @@ internal fun AddressBarRow(
                 }
             }
         }
-        if ((showHomeButton || !isSplit) && homeButtonOnRight) {
+        if (homeButtonOnRight) {
             AddressBarHomeButton(
                 onClick = onHomeClick,
-                useDownloadsIcon = isSplit,
                 badgeCount = downloadsBadgeCount,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
-        if (!isSplit) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .padding(start = 6.dp)
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .clickable(
-                        onClickLabel = stringResource(if (isIncognito) R.string.new_incognito_tab else R.string.new_tab),
-                        onClick = { if (isIncognito) activity.onNewIncognitoTab() else activity.onNewTab() }
-                    )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = stringResource(if (isIncognito) R.string.new_incognito_tab else R.string.new_tab),
-                    tint = colors.iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-        }
         val bottomActions = activity.uiState.toolbarLayout.bottomActions
         activity.uiState.toolbarLayout.visibleButtons.forEach { button ->
-            if (!isSplit && button == ToolbarButton.MEDIA_CAPTURE) return@forEach
             if (isSplit && button == ToolbarButton.TAB_COUNT && com.fluxget.manager.browser.toolbar.BottomBarAction.TABS in bottomActions) return@forEach
             if (isSplit && button == ToolbarButton.MENU && com.fluxget.manager.browser.toolbar.BottomBarAction.MENU in bottomActions) return@forEach
             when (button) {

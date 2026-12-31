@@ -84,7 +84,7 @@ class SetupActivity : FluxGetActivity(), OverlayHostActivity {
             accent = prefs[AppearancePrefs.ACCENT]
             intensity = prefs[AppearancePrefs.INTENSITY]
             language = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM
-            addressBarPosition = prefs[ToolbarPrefs.ADDRESS_BAR_POSITION]
+            addressBarPosition = prefs[ToolbarPrefs.ADDRESS_BAR_POSITION].let { if (it == "floating") "top" else it }
             menuStyle = "popup"
             scrollHideMode = ToolbarPrefs.scrollHideModeFor(prefs[ToolbarPrefs.SCROLL_HIDE_MODE], addressBarPosition)
             val storedEngine = searchEngineFor(prefs)

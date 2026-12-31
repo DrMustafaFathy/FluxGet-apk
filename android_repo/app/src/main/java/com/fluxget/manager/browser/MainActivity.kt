@@ -651,7 +651,6 @@ open class MainActivity : FluxGetActivity(), OverlayHostActivity, SnackbarHostAc
                 swipeGuardInitX = ev.x
                 swipeGuardInitY = ev.y
                 swipeGuardBlocked = false
-                maybeDismissFloatingPill(ev)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (!swipeGuardBlocked) {
@@ -676,24 +675,6 @@ open class MainActivity : FluxGetActivity(), OverlayHostActivity, SnackbarHostAc
             }
         }
         return super.dispatchTouchEvent(ev)
-    }
-
-    private fun maybeDismissFloatingPill(ev: MotionEvent) {
-        if (uiState.isFullscreen || uiState.isHomePage || uiState.searchOverlayOpen) return
-        if (uiState.addressBarPosition == AddressBarPosition.SPLIT || uiState.addressBarPosition == AddressBarPosition.FLOATING) return
-        if (uiState.floatingPillBounds.isEmpty) return
-        val x = ev.rawX
-        val y = ev.rawY
-        if (uiState.floatingPillBounds.contains(x, y)) return
-        val loc = IntArray(2)
-        swipeRefreshView.getLocationInWindow(loc)
-        val top = loc[1] + uiState.contentPaddingTopPx
-        val bottom = loc[1] + swipeRefreshView.height - uiState.contentPaddingBottomPx
-        val left = loc[0]
-        val right = loc[0] + swipeRefreshView.width
-        if (x >= left && x <= right && y >= top && y <= bottom) {
-            uiState.floatingPillDismissTick++
-        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
