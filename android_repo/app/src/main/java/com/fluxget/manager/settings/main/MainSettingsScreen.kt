@@ -134,19 +134,11 @@ fun MainSettingsScreen(
         }
     )
     val totalSpeedSummary = if (downloadState.totalSpeedLimitAmount <= 0) {
-        stringResource(R.string.download_total_speed_limit_unlimited)
+        stringResource(R.string.download_speed_limit_unlimited)
     } else {
         stringResource(R.string.download_speed_limit_value, downloadState.totalSpeedLimitAmount, totalUnitLabel)
     }
-    val concurrentSummary = if (downloadState.concurrentDownloads == 24) {
-        stringResource(R.string.download_concurrent_value_easter_egg)
-    } else {
-        pluralStringResource(
-            R.plurals.download_concurrent_value,
-            downloadState.concurrentDownloads,
-            downloadState.concurrentDownloads
-        )
-    }
+    val concurrentSummary = downloadState.concurrentDownloads.toString()
     val themeSummary = stringResource(
         when (theme) {
             "dark" -> R.string.theme_dark

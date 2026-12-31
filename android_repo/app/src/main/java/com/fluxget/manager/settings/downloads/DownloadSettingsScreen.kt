@@ -259,7 +259,7 @@ fun DownloadSettingsScreen(
                 DownloadSettings.TOTAL_SPEED_LIMIT,
                 onClick = { state.openDialog = DownloadSettingsDialog.TOTAL_SPEED_LIMIT },
                 valueLabel = if (state.totalSpeedLimitAmount <= 0) {
-                    stringResource(R.string.download_total_speed_limit_unlimited)
+                    stringResource(R.string.download_speed_limit_unlimited)
                 } else {
                     stringResource(R.string.download_speed_limit_value, state.totalSpeedLimitAmount, totalUnitLabel)
                 }

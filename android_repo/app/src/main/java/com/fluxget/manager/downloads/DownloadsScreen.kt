@@ -231,10 +231,10 @@ fun DownloadsScreen(
         }
     }
     LaunchedEffect(pagerState.settledPage) {
-        if (!state.sectionInitialized && allItems.isEmpty()) return@LaunchedEffect
         val pageSection = if (pagerState.settledPage == 0) DownloadsSection.QUEUE else DownloadsSection.LIBRARY
         if (state.section != pageSection) {
             state.section = pageSection
+            state.sectionInitialized = true
         }
     }
 
@@ -333,6 +333,7 @@ fun DownloadsScreen(
                         activeCount = allItems.count { it.status in DownloadStatus.ACTIVELY_WORKING },
                         onSelect = { target ->
                             state.section = target
+                            state.sectionInitialized = true
                             val page = if (target == DownloadsSection.QUEUE) 0 else 1
                             pagerScope.launch { pagerState.animateScrollToPage(page) }
                         }
