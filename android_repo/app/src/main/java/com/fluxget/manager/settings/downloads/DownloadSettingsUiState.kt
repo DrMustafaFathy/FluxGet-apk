@@ -15,7 +15,7 @@ import com.fluxget.manager.downloads.FluxGetDownloadManager
 import com.fluxget.manager.settings.common.stored
 
 enum class DownloadSettingsDialog {
-    RETRY_COUNT, RETRY_INTERVAL, SPEED_LIMIT, TOTAL_SPEED_LIMIT, DUPLICATE_HANDLING
+    RETRY_COUNT, RETRY_INTERVAL, SPEED_LIMIT, TOTAL_SPEED_LIMIT, DUPLICATE_HANDLING, MULTI_NETWORK_WARNING
 }
 
 class DownloadSettingsUiState(private val context: Context) {
@@ -32,6 +32,7 @@ class DownloadSettingsUiState(private val context: Context) {
     var duplicateHandling by prefs.stored(DownloadSettingsKeys.DUPLICATE_HANDLING)
 
     var unmeteredOnly by prefs.stored(DownloadSettingsKeys.UNMETERED_ONLY)
+    var multiNetwork by prefs.stored(DownloadSettingsKeys.MULTI_NETWORK)
     var scheduleEnabled by prefs.stored(DownloadSettingsKeys.SCHEDULE_ENABLED) { DownloadScheduleMonitor.onScheduleChanged(context) }
     var scheduleStartMinutes by prefs.stored(DownloadSettingsKeys.SCHEDULE_START_MINUTES) { DownloadScheduleMonitor.onScheduleChanged(context) }
     var scheduleEndMinutes by prefs.stored(DownloadSettingsKeys.SCHEDULE_END_MINUTES) { DownloadScheduleMonitor.onScheduleChanged(context) }

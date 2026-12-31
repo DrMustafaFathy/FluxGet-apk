@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -63,6 +65,7 @@ import com.fluxget.manager.settings.common.SettingsSectionLabel
 import com.fluxget.manager.settings.common.SettingsValueBadge
 import com.fluxget.manager.settings.downloads.DownloadSettingsKeys
 import com.fluxget.manager.settings.downloads.DownloadSettingsUiState
+import com.fluxget.manager.settings.downloads.MultiNetworkWarningDialog
 import com.fluxget.manager.settings.downloads.SpeedLimitDialog
 import com.fluxget.manager.settings.lookandfeel.LanguageSelectorDialog
 import com.fluxget.manager.settings.lookandfeel.ThemeSelectorDialog
@@ -84,7 +87,8 @@ private enum class QuickDialog {
     TOTAL_SPEED_LIMIT,
     CONCURRENT,
     THEME,
-    LANGUAGE
+    LANGUAGE,
+    MULTI_NETWORK_WARNING
 }
 
 @Composable
@@ -189,6 +193,13 @@ fun MainSettingsScreen(
                     },
                     onDismiss = { openDialog = null }
                 )
+                QuickDialog.MULTI_NETWORK_WARNING -> MultiNetworkWarningDialog(
+                    onConfirm = {
+                        downloadState.multiNetwork = true
+                        openDialog = null
+                    },
+                    onDismiss = { openDialog = null }
+                )
                 null -> {}
             }
         }
@@ -242,6 +253,20 @@ fun MainSettingsScreen(
                 infoDescription = stringResource(R.string.download_unmetered_only_summary),
                 onClick = { downloadState.unmeteredOnly = !downloadState.unmeteredOnly },
                 trailing = { FluxGetSwitch(checked = downloadState.unmeteredOnly) }
+            )
+            RowDivider(colors.divider)
+            MainSettingsRow(
+                icon = Icons.Rounded.SwapHoriz,
+                title = stringResource(R.string.download_multi_network_title),
+                infoDescription = stringResource(R.string.download_multi_network_summary),
+                enabled = !downloadState.unmeteredOnly,
+                onClick = {
+                    if (!downloadState.unmeteredOnly) {
+                        if (downloadState.multiNetwork) downloadState.multiNetwork = false
+                        else openDialog = QuickDialog.MULTI_NETWORK_WARNING
+                    }
+                },
+                trailing = { FluxGetSwitch(checked = downloadState.multiNetwork && !downloadState.unmeteredOnly) }
             )
             if (supportsLiveUpdates) {
                 RowDivider(colors.divider)
@@ -325,6 +350,7 @@ private fun MainSettingsRow(
     infoDescription: String? = null,
     onClick: () -> Unit,
     selected: Boolean = false,
+    enabled: Boolean = true,
     showChevron: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -335,7 +361,8 @@ private fun MainSettingsRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (selected) Modifier.background(colors.primary.copy(alpha = 0.12f)) else Modifier)
-            .clickable(onClick = onClick)
+            .alpha(if (enabled) 1f else 0.45f)
+            .clickable(enabled = enabled, onClick = onClick)
             .heightIn(min = if (hasSubtitle) 64.dp else 58.dp)
             .padding(horizontal = 16.dp, vertical = if (hasSubtitle) 12.dp else 10.dp)
     ) {

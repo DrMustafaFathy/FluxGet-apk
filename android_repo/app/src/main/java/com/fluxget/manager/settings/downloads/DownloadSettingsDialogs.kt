@@ -212,3 +212,28 @@ fun SpeedLimitDialog(
         }
     }
 }
+
+@Composable
+fun MultiNetworkWarningDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = LocalFluxGetColors.current
+    FluxGetDialog(
+        title = stringResource(R.string.download_multi_network_warning_title),
+        onDismiss = onDismiss,
+        footer = {
+            FluxGetDialogFooter(
+                dismiss = { FluxGetDialogButton(stringResource(R.string.action_cancel), onDismiss) },
+                confirm = { FluxGetDialogButton(stringResource(R.string.download_multi_network_warning_enable), onConfirm, primary = true) }
+            )
+        }
+    ) {
+        Text(
+            text = stringResource(R.string.download_multi_network_warning_message),
+            color = colors.secondaryText,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        )
+    }
+}

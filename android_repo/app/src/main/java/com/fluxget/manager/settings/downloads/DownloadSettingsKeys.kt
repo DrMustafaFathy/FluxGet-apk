@@ -22,6 +22,7 @@ object DownloadSettingsKeys {
 
     val DOWNLOAD_LOCATION_MODE = StringPref("download_location_mode", MODE_DEFAULT)
     val UNMETERED_ONLY = BoolPref("download_unmetered_only", true)
+    val MULTI_NETWORK = BoolPref("download_multi_network", false)
     val SCHEDULE_ENABLED = BoolPref("download_schedule_enabled", false)
     val SCHEDULE_START_MINUTES = IntPref("download_schedule_start_minutes", 23 * 60)
     val SCHEDULE_END_MINUTES = IntPref("download_schedule_end_minutes", 7 * 60)

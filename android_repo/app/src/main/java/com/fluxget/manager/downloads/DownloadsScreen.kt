@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -64,6 +63,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -73,6 +73,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +83,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -89,6 +91,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
@@ -328,6 +331,9 @@ fun DownloadsScreen(
                 ) {
                     SectionSwitch(
                         section = state.section,
+                        pageProgress = remember(pagerState) {
+                            { (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f) }
+                        },
                         queueCount = unfinished.size,
                         libraryCount = finished.size,
                         activeCount = allItems.count { it.status in DownloadStatus.ACTIVELY_WORKING },
@@ -686,13 +692,14 @@ private fun SelectionCapsuleIconButton(
 @Composable
 private fun SectionSwitch(
     section: DownloadsSection,
+    pageProgress: () -> Float,
     queueCount: Int,
     libraryCount: Int,
     activeCount: Int,
     onSelect: (DownloadsSection) -> Unit
 ) {
     val colors = LocalFluxGetColors.current
-    val selectedIndex = if (section == DownloadsSection.QUEUE) 0 else 1
+    val libraryBlend by remember(pageProgress) { derivedStateOf { pageProgress().coerceIn(0f, 1f) } }
     Box(
         Modifier
             .fillMaxWidth()
@@ -709,14 +716,12 @@ private fun SectionSwitch(
                     .height(44.dp)
             ) {
                 val segmentWidth = maxWidth / 2f
-                val indicatorOffset by animateDpAsState(
-                    targetValue = segmentWidth * selectedIndex,
-                    animationSpec = FluxGetMotion.layoutSpring(),
-                    label = "sectionSwitchIndicator"
-                )
                 Box(
                     Modifier
-                        .offset(x = indicatorOffset)
+                        .offset {
+                            val halfPx = constraints.maxWidth / 2f
+                            IntOffset((halfPx * pageProgress().coerceIn(0f, 1f)).roundToInt(), 0)
+                        }
                         .width(segmentWidth)
                         .fillMaxHeight()
                         .clip(CircleShape)
@@ -728,6 +733,7 @@ private fun SectionSwitch(
                         count = queueCount,
                         live = activeCount > 0,
                         selected = section == DownloadsSection.QUEUE,
+                        selectionFraction = 1f - libraryBlend,
                         onClick = { onSelect(DownloadsSection.QUEUE) },
                         modifier = Modifier.weight(1f)
                     )
@@ -736,6 +742,7 @@ private fun SectionSwitch(
                         count = libraryCount,
                         live = false,
                         selected = section == DownloadsSection.LIBRARY,
+                        selectionFraction = libraryBlend,
                         onClick = { onSelect(DownloadsSection.LIBRARY) },
                         modifier = Modifier.weight(1f)
                     )
@@ -751,11 +758,12 @@ private fun SectionTab(
     count: Int,
     live: Boolean,
     selected: Boolean,
+    selectionFraction: Float,
     onClick: () -> Unit,
     modifier: Modifier
 ) {
     val colors = LocalFluxGetColors.current
-    val content = if (selected) colors.onPrimary else colors.onSurface.copy(alpha = 0.85f)
+    val content = lerp(colors.onSurface.copy(alpha = 0.85f), colors.onPrimary, selectionFraction.coerceIn(0f, 1f))
     val interactionSource = remember { MutableInteractionSource() }
     val dotAlpha = if (live) {
         val transition = rememberInfiniteTransition(label = "tabLiveDot")

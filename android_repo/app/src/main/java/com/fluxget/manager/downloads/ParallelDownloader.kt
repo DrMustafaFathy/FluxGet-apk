@@ -187,11 +187,15 @@ internal object ParallelDownloader {
             AutoConcurrencyController(ceiling, { maxSafe.get() }) { meter.effectiveLimit() }
         } else null
 
+        val networkPool = MultiNetworkPool.createIfEnabled(context, id, FluxGetDownloadManager.rangedHttpClient)
+        try {
+        networkPool?.awaitReady()
         DownloadLog.i(id, "PARTS") {
             val finished = ranges.count { it.complete }
+            val netSuffix = if ((networkPool?.activeRouteCount() ?: 0) >= 2) " · multi-network active (${networkPool?.activeRouteCount()} routes)" else ""
             "Parallel download · ${ranges.size} ranges · " +
                 (if (autoConnections) "auto connections, starting at ${ceiling.get()} of up to $connectionCap" else "up to ${ceiling.get()} connections") +
-                " over dedicated HTTP/1.1 connections" +
+                " over dedicated HTTP/1.1 connections$netSuffix" +
                 (if (finished > 0) " · $finished ranges already finished" else "")
         }
 
@@ -199,7 +203,11 @@ internal object ParallelDownloader {
         var lastSavedMap = PartMap.encode(ranges)
         var lastSavedBytes = ranges.sumOf { it.done.get() }
 
-        fun allowedWorkers(): Int = (ceiling.get() - refused.get()).coerceAtLeast(1)
+        fun allowedWorkers(): Int {
+            val base = (ceiling.get() - refused.get()).coerceAtLeast(1)
+            val routeBoost = if (autoConnections && (networkPool?.activeRouteCount() ?: 0) >= 2) 2 else 1
+            return maxOf(base, routeBoost)
+        }
         fun streamingConnections(): Int = synchronized(lock) { ranges.count { it.call != null && it.lastDataAt > 0L } }
         fun writeFailure(e: IOException): DownloadFailure {
             val message = e.message ?: context.getString(R.string.download_error_unknown)
@@ -270,7 +278,7 @@ internal object ParallelDownloader {
                 runCatching { DownloadFilenameResolver.readHead(response.body.byteStream()) }.getOrNull()
             )
 
-        fun receive(range: PartRange, call: Call): RangeResult {
+        fun receive(range: PartRange, call: Call, route: MultiNetworkPool.Route?): RangeResult {
             val startDone = range.done.get()
             call.execute().use { response ->
                 val retryAfter = parseRetryAfterSeconds(response.header("Retry-After"))
@@ -286,6 +294,10 @@ internal object ParallelDownloader {
                     answer == RangeAnswer.PARTIAL -> wholeFileAnswers.set(0)
                     wholeFromStart -> Unit
                     answer == RangeAnswer.WHOLE -> when {
+                        route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0 && streamingConnections() > 0 -> {
+                            networkPool.disableRoute(route, "proxy/server ignored Range header or returned non-file response")
+                            return RangeResult.Failed("Range ignored on ${route.label}")
+                        }
                         !source.keepsFilename && servesPlaceholder(response) -> {
                             DownloadLog.e(id, "RANGE") {
                                 "Server answered a range request with ${response.header("Content-Type") ?: "an unknown type"} instead of the file; the link has probably expired"
@@ -296,8 +308,17 @@ internal object ParallelDownloader {
                         else -> return RangeResult.Failed("server sent the whole file instead of bytes ${range.position}-")
                     }
                     else -> return when (response.code) {
-                        401, 404, 410 -> RangeResult.Fatal(source.failure(response.code))
-                        403 -> if (streamingConnections() > 0) RangeResult.Failed("HTTP 403") else RangeResult.Fatal(source.failure(403))
+                        404 -> RangeResult.Fatal(source.failure(404))
+                        401, 403, 410 -> {
+                            if (route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0) {
+                                networkPool.disableRoute(route, "HTTP ${response.code}")
+                                RangeResult.Failed("HTTP ${response.code} on ${route.label}")
+                            } else if (response.code == 403 && streamingConnections() > 0) {
+                                RangeResult.Failed("HTTP 403")
+                            } else {
+                                RangeResult.Fatal(source.failure(response.code))
+                            }
+                        }
                         else -> RangeResult.Failed("HTTP ${response.code}")
                     }
                 }
@@ -345,21 +366,22 @@ internal object ParallelDownloader {
             }
         }
 
-        fun transfer(range: PartRange, call: Call): RangeResult {
+        fun transfer(range: PartRange, call: Call, route: MultiNetworkPool.Route?): RangeResult {
             range.call = call
             try {
                 if (stopRequested() || Thread.currentThread().isInterrupted) return RangeResult.Stopped
-                return receive(range, call)
+                return receive(range, call, route)
             } finally {
                 range.lastDataAt = 0L
                 range.call = null
             }
         }
 
-        suspend fun fetch(range: PartRange): RangeResult {
+        suspend fun fetch(range: PartRange): Pair<RangeResult, MultiNetworkPool.Route?> {
             val startPosition = range.position
             val endPosition = range.end
-            if (startPosition > endPosition) return RangeResult.Done
+            if (startPosition > endPosition) return RangeResult.Done to null
+            val route = networkPool?.pickRoute()
             val request = Request.Builder()
                 .tag(FluxGetDownloadManager.CallTag::class.java, FluxGetDownloadManager.CallTag(id))
                 .header("User-Agent", item.userAgent)
@@ -372,15 +394,25 @@ internal object ParallelDownloader {
                     if (item.cookies.isNotEmpty()) header("Cookie", item.cookies)
                 }
                 .build()
-            DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition (attempt ${range.failures + 1})" }
-            return HostConnectionLimiter.withPermit(host) {
-                val call = FluxGetDownloadManager.rangedHttpClient.newCall(request)
-                withContext(DownloadDispatchers.network) { runInterruptible { transfer(range, call) } }
+            val routeTag = if (route != null) " via ${route.label}" else ""
+            DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition$routeTag (attempt ${range.failures + 1})" }
+            val client = route?.client ?: FluxGetDownloadManager.rangedHttpClient
+            val result = HostConnectionLimiter.withPermit(host) {
+                route?.inFlight?.incrementAndGet()
+                try {
+                    val call = client.newCall(request)
+                    withContext(DownloadDispatchers.network) { runInterruptible { transfer(range, call, route) } }
+                } finally {
+                    route?.inFlight?.decrementAndGet()
+                }
             }
+            return result to route
         }
 
-        fun handle(range: PartRange, result: RangeResult, startedAt: Long, startDone: Long) {
+        fun handle(range: PartRange, result: RangeResult, startedAt: Long, startDone: Long, route: MultiNetworkPool.Route?) {
             val now = System.currentTimeMillis()
+            val delivered = (range.done.get() - startDone).coerceAtLeast(0L)
+            if (route != null && delivered > 0L) route.recordSuccess(delivered, now - startedAt)
             when (result) {
                 is RangeResult.Done -> {
                     range.failures = 0
@@ -394,9 +426,20 @@ internal object ParallelDownloader {
                 }
                 is RangeResult.Stopped -> Unit
                 is RangeResult.Stalled -> {
-                    range.failures++
-                    lastError.set(DownloadFailure("Connection stalled at byte ${range.position}", FailureKind.TRANSIENT))
-                    range.retryAt = now + STALL_RETRY_MS
+                    val zeroDelivered = range.done.get() == startDone
+                    val routeHasFallback = route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0
+                    if (route != null && zeroDelivered && route.disabled.get() && routeHasFallback) {
+                        range.retryAt = now
+                    } else if (route != null && zeroDelivered && routeHasFallback &&
+                        route.recordFailure() >= MultiNetworkPool.MAX_ROUTE_FAILURES
+                    ) {
+                        networkPool.disableRoute(route, "repeated stalls with no data")
+                        range.retryAt = now
+                    } else {
+                        range.failures++
+                        lastError.set(DownloadFailure("Connection stalled at byte ${range.position}", FailureKind.TRANSIENT))
+                        range.retryAt = now + STALL_RETRY_MS
+                    }
                 }
                 is RangeResult.NoRangeSupport -> {
                     DownloadLog.w(id, "RANGE") { "Server answered $MAX_WHOLE_FILE_ANSWERS range requests in a row with the whole file; switching to a single connection" }
@@ -422,20 +465,32 @@ internal object ParallelDownloader {
                     }
                 }
                 is RangeResult.Failed -> {
-                    range.failures++
-                    lastError.set(DownloadFailure(result.message, FailureKind.TRANSIENT))
-                    val backoff = DownloadRetryPolicy.backoffMillis(BASE_BACKOFF_MS, range.failures, MAX_BACKOFF_MS)
-                    range.retryAt = now + backoff
-                    val turnedAway = range.done.get() == startDone && streamingConnections() > 0
-                    if (turnedAway) {
-                        val limit = refused.updateAndGet { minOf(it + 1, ceiling.get() - 1).coerceAtLeast(0) }
-                        DownloadLog.w(id, "RANGE") {
-                            "New connection for ${range.start}-${range.end} was turned away: ${result.message} · " +
-                                "using ${(ceiling.get() - limit).coerceAtLeast(1)} connections for now, the neighbouring range can take over its bytes"
-                        }
+                    val routeHasFallback = route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0
+                    val zeroDelivered = range.done.get() == startDone
+                    if (route != null && zeroDelivered && route.disabled.get() && routeHasFallback) {
+                        range.retryAt = now
+                        DownloadLog.d(id, "NET") { "Re-queuing ${range.start}-${range.end} immediately on healthy route" }
+                    } else if (route != null && zeroDelivered && routeHasFallback &&
+                        route.recordFailure() >= MultiNetworkPool.MAX_ROUTE_FAILURES
+                    ) {
+                        networkPool.disableRoute(route, result.message)
+                        range.retryAt = now
                     } else {
-                        DownloadLog.w(id, "RANGE") {
-                            "Range ${range.start}-${range.end} failed: ${result.message} · failure ${range.failures} · back in the pool in ${backoff} ms"
+                        range.failures++
+                        lastError.set(DownloadFailure(result.message, FailureKind.TRANSIENT))
+                        val backoff = DownloadRetryPolicy.backoffMillis(BASE_BACKOFF_MS, range.failures, MAX_BACKOFF_MS)
+                        range.retryAt = now + backoff
+                        val turnedAway = zeroDelivered && streamingConnections() > 0 && !routeHasFallback
+                        if (turnedAway) {
+                            val limit = refused.updateAndGet { minOf(it + 1, ceiling.get() - 1).coerceAtLeast(0) }
+                            DownloadLog.w(id, "RANGE") {
+                                "New connection for ${range.start}-${range.end} was turned away: ${result.message} · " +
+                                    "using ${(ceiling.get() - limit).coerceAtLeast(1)} connections for now, the neighbouring range can take over its bytes"
+                            }
+                        } else {
+                            DownloadLog.w(id, "RANGE") {
+                                "Range ${range.start}-${range.end} failed: ${result.message} · failure ${range.failures} · back in the pool in ${backoff} ms"
+                            }
                         }
                     }
                 }
@@ -471,7 +526,7 @@ internal object ParallelDownloader {
                                 }
                                 val startedAt = System.currentTimeMillis()
                                 val startDone = range.done.get()
-                                val fetched = try {
+                                val fetchedPair = try {
                                     fetch(range)
                                 } catch (e: CancellationException) {
                                     range.stalled = false
@@ -479,15 +534,18 @@ internal object ParallelDownloader {
                                     throw e
                                 } catch (e: Throwable) {
                                     val failedWrite = writer.failure
-                                    when {
+                                    val errResult = when {
                                         failedWrite != null -> RangeResult.Fatal(writeFailure(failedWrite))
                                         stopRequested() || !isActive -> RangeResult.Stopped
                                         else -> RangeResult.Failed("${e.javaClass.simpleName}: ${e.message}")
                                     }
+                                    errResult to null
                                 }
+                                val fetched = fetchedPair.first
+                                val route = fetchedPair.second
                                 val result = if (range.stalled && fetched !is RangeResult.Done && fetched !is RangeResult.Stopped) RangeResult.Stalled else fetched
                                 range.stalled = false
-                                handle(range, result, startedAt, startDone)
+                                handle(range, result, startedAt, startDone, route)
                                 range.active = false
                             }
                         } finally {
@@ -630,5 +688,11 @@ internal object ParallelDownloader {
             )
         }
         return ParallelOutcome.Completed(item.copy(partMap = ""))
+        } finally {
+            if (networkPool != null) {
+                DownloadLog.i(id, "NET") { "Multi-network summary: ${networkPool.summary()}" }
+                networkPool.close()
+            }
+        }
     }
 }

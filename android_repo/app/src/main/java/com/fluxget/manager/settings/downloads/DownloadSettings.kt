@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Wifi
@@ -38,6 +39,7 @@ object DownloadSettings {
     val HISTORY_NORMAL = SettingSpec(R.string.download_history_normal_title, Icons.Rounded.History, R.string.download_history_normal_summary)
     val HISTORY_INCOGNITO = SettingSpec(R.string.download_history_incognito_title, Icons.Rounded.VisibilityOff, R.string.download_history_incognito_summary)
     val UNMETERED_ONLY = SettingSpec(R.string.download_unmetered_only_title, Icons.Rounded.Wifi, R.string.download_unmetered_only_summary)
+    val MULTI_NETWORK = SettingSpec(R.string.download_multi_network_title, Icons.Rounded.SwapHoriz, R.string.download_multi_network_summary)
     val SCHEDULE_ENABLED = SettingSpec(R.string.download_schedule_enabled_title, Icons.Rounded.DateRange)
     val SCHEDULE_START = SettingSpec(R.string.download_schedule_start_title, Icons.Rounded.HourglassEmpty)
     val SCHEDULE_END = SettingSpec(R.string.download_schedule_end_title, Icons.Rounded.HourglassEmpty)
@@ -58,7 +60,7 @@ object DownloadSettings {
     val LOCATION = SettingsGroupSpec(R.string.download_section_location, SAVED_LOCATIONS, CATEGORIZE)
     val GENERAL = SettingsGroupSpec(R.string.download_section_general, DUPLICATE_HANDLING, QUICK_DOWNLOAD, QUICK_DOWNLOAD_IMAGES, DETECT_MEGA, KEEP_SCREEN_ON)
     val HISTORY = SettingsGroupSpec(R.string.download_section_history, HISTORY_NORMAL, HISTORY_INCOGNITO)
-    val NETWORK = SettingsGroupSpec(R.string.download_section_network, UNMETERED_ONLY)
+    val NETWORK = SettingsGroupSpec(R.string.download_section_network, UNMETERED_ONLY, MULTI_NETWORK)
     val SCHEDULING = SettingsGroupSpec(R.string.download_section_scheduling, SCHEDULE_ENABLED, SCHEDULE_START, SCHEDULE_END)
     val CONCURRENT_SECTION = SettingsGroupSpec(R.string.download_section_concurrent, CONCURRENT)
     val SPEED_LIMIT_SECTION = SettingsGroupSpec(R.string.download_section_speed_limit, SPEED_LIMIT, TOTAL_SPEED_LIMIT)

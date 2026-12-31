@@ -3234,4 +3234,9 @@
     <string name="live_updates_sheet_step_3">Turn the switch on for FluxGet</string>
     <string name="live_updates_sheet_open_settings">Open settings</string>
     <string name="live_updates_sheet_not_now">Not now</string>
+    <string name="download_multi_network_title">Combine Wi-Fi &amp; Mobile Data</string>
+    <string name="download_multi_network_summary">Download dynamically across Wi-Fi and cellular at the same time (faster networks automatically handle more data). Disabled when Wi-Fi only is on.</string>
+    <string name="download_multi_network_warning_title">Higher battery &amp; data usage</string>
+    <string name="download_multi_network_warning_message">Keeping Wi-Fi and mobile data active at the same time drains battery faster and uses mobile data. Turn this on only when you need maximum speed.</string>
+    <string name="download_multi_network_warning_enable">Enable</string>
 </resources>

@@ -109,6 +109,10 @@ fun DownloadSettingsScreen(
                 DownloadSettingsDialog.DUPLICATE_HANDLING -> DuplicateHandlingDialog(
                     current = state.duplicateHandling, onSelect = { state.duplicateHandling = it; state.openDialog = null }, onDismiss = { state.openDialog = null }
                 )
+                DownloadSettingsDialog.MULTI_NETWORK_WARNING -> MultiNetworkWarningDialog(
+                    onConfirm = { state.multiNetwork = true; state.openDialog = null },
+                    onDismiss = { state.openDialog = null }
+                )
                 null -> {}
             }
         }
@@ -205,6 +209,18 @@ fun DownloadSettingsScreen(
                 DownloadSettings.UNMETERED_ONLY,
                 onClick = { state.unmeteredOnly = !state.unmeteredOnly },
                 trailing = { FluxGetSwitch(checked = state.unmeteredOnly) }
+            )
+            RowDivider(colors.divider)
+            SettingsRow(
+                DownloadSettings.MULTI_NETWORK,
+                onClick = {
+                    if (!state.unmeteredOnly) {
+                        if (state.multiNetwork) state.multiNetwork = false
+                        else state.openDialog = DownloadSettingsDialog.MULTI_NETWORK_WARNING
+                    }
+                },
+                enabled = !state.unmeteredOnly,
+                trailing = { FluxGetSwitch(checked = state.multiNetwork && !state.unmeteredOnly) }
             )
         }
 

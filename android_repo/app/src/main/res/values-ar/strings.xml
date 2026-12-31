@@ -3238,4 +3238,9 @@
     <string name="live_updates_sheet_step_3">فعّل الزر لتطبيق FluxGet</string>
     <string name="live_updates_sheet_open_settings">فتح الإعدادات</string>
     <string name="live_updates_sheet_not_now">ليس الآن</string>
+    <string name="download_multi_network_title">دمج Wi-Fi وبيانات الهاتف</string>
+    <string name="download_multi_network_summary">التحميل ديناميكياً عبر الـ Wi-Fi وبيانات الجوال معاً في نفس الوقت (الشبكة الأسرع تتولى تلقائياً أجزاء أكثر). يتعطل تلقائياً عند تفعيل التحميل عبر Wi-Fi فقط.</string>
+    <string name="download_multi_network_warning_title">استهلاك أعلى للبطارية والبيانات</string>
+    <string name="download_multi_network_warning_message">تشغيل الـ Wi-Fi وبيانات الهاتف في نفس الوقت يستنزف البطارية بشكل أكبر ويستهلك من باقة البيانات. فعّل الخيار فقط عندما تحتاج لأقصى سرعة.</string>
+    <string name="download_multi_network_warning_enable">تفعيل</string>
 </resources>
