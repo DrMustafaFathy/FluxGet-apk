@@ -192,7 +192,9 @@ internal object ParallelDownloader {
         networkPool?.awaitReady()
         DownloadLog.i(id, "PARTS") {
             val finished = ranges.count { it.complete }
-            val netSuffix = if ((networkPool?.activeRouteCount() ?: 0) >= 2) " · multi-network active (${networkPool?.activeRouteCount()} routes)" else ""
+            val netSuffix = if (networkPool != null) {
+                " · multi-network routes: ${networkPool.activeRouteLabels()} (${networkPool.activeRouteCount()})"
+            } else ""
             "Parallel download · ${ranges.size} ranges · " +
                 (if (autoConnections) "auto connections, starting at ${ceiling.get()} of up to $connectionCap" else "up to ${ceiling.get()} connections") +
                 " over dedicated HTTP/1.1 connections$netSuffix" +
@@ -354,6 +356,7 @@ internal object ParallelDownloader {
                     }
                     if (written > 0) {
                         range.lastDataAt = System.currentTimeMillis()
+                        route?.liveBytes?.addAndGet(written.toLong())
                         meter.record(written)
                     }
                     if (written < read) break
@@ -381,30 +384,29 @@ internal object ParallelDownloader {
             val startPosition = range.position
             val endPosition = range.end
             if (startPosition > endPosition) return RangeResult.Done to null
-            val route = networkPool?.pickRoute()
-            val request = Request.Builder()
-                .tag(FluxGetDownloadManager.CallTag::class.java, FluxGetDownloadManager.CallTag(id))
-                .header("User-Agent", item.userAgent)
-                .header("Accept", "*/*")
-                .header("Accept-Language", "en-US,en;q=0.9")
-                .header("Accept-Encoding", "identity")
-                .apply {
-                    source.applyRange(this, item.url, startPosition, endPosition, totalBytes)
-                    if (item.referer.isNotEmpty()) header("Referer", item.referer)
-                    if (item.cookies.isNotEmpty()) header("Cookie", item.cookies)
-                }
-                .build()
-            val routeTag = if (route != null) " via ${route.label}" else ""
-            DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition$routeTag (attempt ${range.failures + 1})" }
-            val client = route?.client ?: FluxGetDownloadManager.rangedHttpClient
-            val result = HostConnectionLimiter.withPermit(host) {
-                route?.inFlight?.incrementAndGet()
-                try {
+            val route = networkPool?.pickAndReserveRoute()
+            val result = try {
+                val request = Request.Builder()
+                    .tag(FluxGetDownloadManager.CallTag::class.java, FluxGetDownloadManager.CallTag(id))
+                    .header("User-Agent", item.userAgent)
+                    .header("Accept", "*/*")
+                    .header("Accept-Language", "en-US,en;q=0.9")
+                    .header("Accept-Encoding", "identity")
+                    .apply {
+                        source.applyRange(this, item.url, startPosition, endPosition, totalBytes)
+                        if (item.referer.isNotEmpty()) header("Referer", item.referer)
+                        if (item.cookies.isNotEmpty()) header("Cookie", item.cookies)
+                    }
+                    .build()
+                val routeTag = if (route != null) " via ${route.label}" else ""
+                DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition$routeTag (attempt ${range.failures + 1})" }
+                val client = route?.client ?: FluxGetDownloadManager.rangedHttpClient
+                HostConnectionLimiter.withPermit(host) {
                     val call = client.newCall(request)
                     withContext(DownloadDispatchers.network) { runInterruptible { transfer(range, call, route) } }
-                } finally {
-                    route?.inFlight?.decrementAndGet()
                 }
+            } finally {
+                networkPool?.releaseRoute(route)
             }
             return result to route
         }
@@ -579,6 +581,7 @@ internal object ParallelDownloader {
                             lastProgressAt.set(now)
                         }
                         val sampledSpeed = sampler.sample(total, now)
+                        networkPool?.sampleSpeeds(now)
                         item = item.copy(
                             bytesDownloaded = total,
                             partMap = encoded,

@@ -9,6 +9,9 @@ import androidx.preference.PreferenceManager
 import com.fluxget.manager.settings.downloads.DownloadSettingsKeys
 import com.fluxget.manager.util.get
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.ConnectionPool
 import okhttp3.Dns
@@ -20,6 +23,15 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+
+internal data class MultiNetworkSnapshot(
+    val wifiBytesPerSec: Long = 0L,
+    val cellularBytesPerSec: Long = 0L,
+    val wifiReady: Boolean = false,
+    val cellularReady: Boolean = false
+) {
+    val active: Boolean get() = wifiReady || cellularReady
+}
 
 /**
  * Holds simultaneous network-bound OkHttpClients (Wi-Fi + Cellular) for a single download.
@@ -40,13 +52,36 @@ internal class MultiNetworkPool private constructor(
     ) {
         val inFlight = AtomicInteger(0)
         val bytesDelivered = AtomicLong(0L)
+        val liveBytes = AtomicLong(0L)
         val activeMs = AtomicLong(0L)
         val consecutiveFailures = AtomicInteger(0)
         val disabled = AtomicBoolean(false)
+        @Volatile var currentBytesPerSec: Long = 0L
+        private var sampleBytes: Long = 0L
+        private var sampleAtMs: Long = 0L
 
         fun avgBytesPerSec(): Long {
             val ms = activeMs.get()
             return if (ms < 500L) 0L else (bytesDelivered.get() * 1000L) / ms
+        }
+
+        fun sampleSpeed(now: Long) {
+            if (disabled.get()) {
+                currentBytesPerSec = 0L
+                return
+            }
+            val current = liveBytes.get()
+            if (sampleAtMs == 0L) {
+                sampleAtMs = now
+                sampleBytes = current
+                return
+            }
+            val elapsed = now - sampleAtMs
+            if (elapsed >= SPEED_SAMPLE_WINDOW_MS) {
+                currentBytesPerSec = ((current - sampleBytes).coerceAtLeast(0L) * 1000L) / elapsed
+                sampleBytes = current
+                sampleAtMs = now
+            }
         }
 
         fun recordSuccess(bytes: Long, elapsedMs: Long) {
@@ -61,13 +96,16 @@ internal class MultiNetworkPool private constructor(
     }
 
     private val closed = AtomicBoolean(false)
+    private val pickLock = Any()
     private val routes = ConcurrentHashMap<String, Route>()
     private val callbacks = mutableListOf<ConnectivityManager.NetworkCallback>()
     private val secondRouteReady = CompletableDeferred<Unit>()
 
     private fun start() {
+        activePools[downloadId] = this
         registerTransport("wifi", "Wi-Fi", NetworkCapabilities.TRANSPORT_WIFI)
         registerTransport("cellular", "Cellular", NetworkCapabilities.TRANSPORT_CELLULAR)
+        publishSpeeds()
     }
 
     private fun registerTransport(key: String, label: String, transport: Int) {
@@ -90,6 +128,7 @@ internal class MultiNetworkPool private constructor(
                 }
                 previous?.let { runCatching { it.client.connectionPool.evictAll() } }
                 DownloadLog.i(downloadId, "NET") { "Multi-network route ready: $label" }
+                publishSpeeds()
                 if (activeRouteCount() >= 2) {
                     secondRouteReady.complete(Unit)
                 }
@@ -99,10 +138,16 @@ internal class MultiNetworkPool private constructor(
                 val current = routes[key]
                 if (current != null && current.network == network) {
                     current.disabled.set(true)
+                    current.currentBytesPerSec = 0L
                     routes.remove(key, current)
                     runCatching { current.client.connectionPool.evictAll() }
+                    publishSpeeds()
                     DownloadLog.w(downloadId, "NET") { "Multi-network route lost: $label" }
                 }
+            }
+
+            override fun onUnavailable() {
+                DownloadLog.w(downloadId, "NET") { "Multi-network route unavailable: $label" }
             }
         }
         try {
@@ -138,25 +183,43 @@ internal class MultiNetworkPool private constructor(
 
     fun disableRoute(route: Route, reason: String) {
         if (route.disabled.compareAndSet(false, true)) {
+            route.currentBytesPerSec = 0L
             runCatching { route.client.connectionPool.evictAll() }
+            publishSpeeds()
             DownloadLog.w(downloadId, "NET") {
                 "Disabling ${route.label} route for this download ($reason); continuing on remaining network"
             }
         }
     }
 
+    fun sampleSpeeds(now: Long) {
+        routes.values.forEach { it.sampleSpeed(now) }
+        publishSpeeds()
+    }
+
+    fun activeRouteLabels(): String {
+        val active = routes.values.filter { !it.disabled.get() }.sortedBy { it.key }
+        return if (active.isEmpty()) "default" else active.joinToString(", ") { it.label }
+    }
+
     /**
-     * Picks the best active route dynamically:
-     * 1) Fewest in-flight requests so fast networks immediately pull more chunks.
+     * Atomically picks and reserves the best active route:
+     * 1) Fewest in-flight requests so fast networks immediately pull more chunks and startup workers spread across both networks.
      * 2) Highest average throughput as tie-breaker so the faster network wins idle ties.
      */
-    fun pickRoute(): Route? {
+    fun pickAndReserveRoute(): Route? = synchronized(pickLock) {
         val active = routes.values.filter { !it.disabled.get() }
         if (active.isEmpty()) return null
-        return active.minWithOrNull(
+        val chosen = active.minWithOrNull(
             compareBy<Route> { it.inFlight.get() }
                 .thenByDescending { it.avgBytesPerSec() }
-        )
+        ) ?: return null
+        chosen.inFlight.incrementAndGet()
+        chosen
+    }
+
+    fun releaseRoute(route: Route?) {
+        route?.inFlight?.updateAndGet { (it - 1).coerceAtLeast(0) }
     }
 
     fun summary(): String {
@@ -171,6 +234,7 @@ internal class MultiNetworkPool private constructor(
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
+        activePools.remove(downloadId, this)
         secondRouteReady.cancel()
         val registered = synchronized(callbacks) {
             val copy = callbacks.toList()
@@ -181,19 +245,52 @@ internal class MultiNetworkPool private constructor(
             runCatching { connectivityManager.unregisterNetworkCallback(cb) }
         }
         routes.values.forEach { route ->
+            route.currentBytesPerSec = 0L
             runCatching { route.client.connectionPool.evictAll() }
         }
         routes.clear()
+        publishSpeeds()
     }
 
     companion object {
-        private const val INITIAL_WAIT_MS = 900L
+        private const val INITIAL_WAIT_MS = 3000L
+        private const val SPEED_SAMPLE_WINDOW_MS = 1000L
         internal const val MAX_ROUTE_FAILURES = 3
+
+        private val activePools = ConcurrentHashMap<Int, MultiNetworkPool>()
+        private val _speedsFlow = MutableStateFlow(MultiNetworkSnapshot())
+        val speedsFlow: StateFlow<MultiNetworkSnapshot> = _speedsFlow.asStateFlow()
+
+        private fun publishSpeeds() {
+            var wifiSpeed = 0L
+            var cellularSpeed = 0L
+            var wifiReady = false
+            var cellularReady = false
+            activePools.values.forEach { pool ->
+                pool.routes["wifi"]?.takeIf { !it.disabled.get() }?.let { r ->
+                    wifiReady = true
+                    wifiSpeed += r.currentBytesPerSec
+                }
+                pool.routes["cellular"]?.takeIf { !it.disabled.get() }?.let { r ->
+                    cellularReady = true
+                    cellularSpeed += r.currentBytesPerSec
+                }
+            }
+            _speedsFlow.value = MultiNetworkSnapshot(
+                wifiBytesPerSec = wifiSpeed,
+                cellularBytesPerSec = cellularSpeed,
+                wifiReady = wifiReady,
+                cellularReady = cellularReady
+            )
+        }
 
         fun createIfEnabled(context: Context, downloadId: Int, baseClient: OkHttpClient): MultiNetworkPool? {
             val prefs = PreferenceManager.getDefaultSharedPreferences(context)
             if (!prefs[DownloadSettingsKeys.MULTI_NETWORK]) return null
-            if (prefs[DownloadSettingsKeys.UNMETERED_ONLY]) return null
+            if (prefs[DownloadSettingsKeys.UNMETERED_ONLY]) {
+                DownloadLog.i(downloadId, "NET") { "Multi-network skipped because Wi-Fi only is enabled" }
+                return null
+            }
             val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
             return MultiNetworkPool(downloadId, cm, baseClient).also { it.start() }
         }

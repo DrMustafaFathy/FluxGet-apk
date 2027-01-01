@@ -1412,6 +1412,8 @@
     <string name="downloads_pulse_peak">Peak %1$s/s</string>
     <string name="downloads_pulse_left">left in total</string>
     <string name="downloads_pulse_eta">until all done</string>
+    <string name="downloads_pulse_net_wifi">Wi-Fi</string>
+    <string name="downloads_pulse_net_cellular">Mobile</string>
     <string name="downloads_queue_empty_title">Nothing in the queue</string>
     <string name="downloads_queue_empty_hint">Active, paused and failed downloads will show up here</string>
     <string name="downloads_section_queue">Queue</string>

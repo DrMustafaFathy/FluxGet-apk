@@ -68,6 +68,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Timer
@@ -80,6 +81,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -672,6 +674,7 @@ private fun PulseCard(
     val queuedCount = allItems.count { it.status == DownloadStatus.QUEUED }
     val pausedCount = allItems.count { it.status == DownloadStatus.PAUSED }
     val speed = allItems.sumOf { if (it.status == DownloadStatus.DOWNLOADING) it.speedBytesPerSec else 0L }
+    val networkSpeeds by MultiNetworkPool.speedsFlow.collectAsState()
     val remaining = allItems.filter { it.status in DownloadStatus.RUNNING_OR_QUEUED && it.totalBytes > 0L }
         .sumOf { (it.totalBytes - it.bytesDownloaded).coerceAtLeast(0L) }
     val etaSeconds = DownloadEta.overallSecondsLeft(allItems)
@@ -812,6 +815,9 @@ private fun PulseCard(
                         modifier = Modifier.fillMaxWidth().height(54.dp)
                     )
                 }
+                if (networkSpeeds.active) {
+                    PulseNetworkSpeedsRow(networkSpeeds)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -896,6 +902,84 @@ private fun PulseAllActionButton(pausing: Boolean, onHero: Boolean = false, onCl
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PulseNetworkSpeedsRow(snapshot: MultiNetworkSnapshot) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PulseNetworkSpeedChip(
+            icon = Icons.Rounded.Wifi,
+            label = stringResource(R.string.downloads_pulse_net_wifi),
+            ready = snapshot.wifiReady,
+            bytesPerSec = snapshot.wifiBytesPerSec,
+            modifier = Modifier.weight(1f)
+        )
+        PulseNetworkSpeedChip(
+            icon = Icons.Rounded.SignalCellularAlt,
+            label = stringResource(R.string.downloads_pulse_net_cellular),
+            ready = snapshot.cellularReady,
+            bytesPerSec = snapshot.cellularBytesPerSec,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun PulseNetworkSpeedChip(
+    icon: ImageVector,
+    label: String,
+    ready: Boolean,
+    bytesPerSec: Long,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalFluxGetColors.current
+    val streaming = ready && bytesPerSec > 0L
+    val accent = when {
+        streaming -> colors.liveEmerald
+        ready -> colors.primary
+        else -> colors.secondaryText
+    }
+    val valueText = if (ready) {
+        stringResource(R.string.download_speed_only, formatFileSize(bytesPerSec))
+    } else {
+        "--"
+    }
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(colors.surfaceVariant)
+            .border(1.dp, if (streaming) colors.liveEmerald.copy(alpha = 0.45f) else colors.divider, shape)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = accent,
+            modifier = Modifier.size(15.dp)
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = label,
+            color = if (ready) colors.onSurface else colors.secondaryText,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = valueText,
+            color = if (streaming) colors.onSurface else colors.secondaryText,
+            style = MaterialTheme.typography.labelMedium.tabular(),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
     }
 }
 
