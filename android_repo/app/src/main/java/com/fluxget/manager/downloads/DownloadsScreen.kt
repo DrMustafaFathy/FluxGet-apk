@@ -826,11 +826,7 @@ private fun SectionTab(
                     .size(7.dp)
                     .graphicsLayer { alpha = dotAlpha }
                     .clip(CircleShape)
-                    .background(colors.liveEmerald)
-                    .then(
-                        if (selected) Modifier.border(1.dp, colors.buttonTextColor.copy(alpha = 0.35f), CircleShape)
-                        else Modifier
-                    )
+                    .background(if (selected) colors.buttonTextColor else colors.liveEmerald)
             )
             Spacer(Modifier.width(6.dp))
         }

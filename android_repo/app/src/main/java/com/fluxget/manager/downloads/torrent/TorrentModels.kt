@@ -117,7 +117,8 @@ data class TorrentSource(
     val trackers: List<String>,
     val isPrivate: Boolean,
     val torrentFilePath: String? = null,
-    val primaryRelativePath: String? = null
+    val primaryRelativePath: String? = null,
+    val sequentialDownload: Boolean = false
 ) {
     fun toJson(): String = JSONObject().apply {
         put("infoHash", infoHash.lowercase())
@@ -130,6 +131,7 @@ data class TorrentSource(
         put("isPrivate", isPrivate)
         putOpt("torrentFilePath", torrentFilePath)
         putOpt("primaryRelativePath", primaryRelativePath)
+        put("sequentialDownload", sequentialDownload)
         put("selectedIndices", JSONArray().apply { selectedIndices.forEach { put(it) } })
         put("trackers", JSONArray().apply { trackers.forEach { put(it) } })
     }.toString()
@@ -165,7 +167,8 @@ data class TorrentSource(
                     trackers = trackers,
                     isPrivate = obj.optBoolean("isPrivate", false),
                     torrentFilePath = obj.optString("torrentFilePath").takeIf { it.isNotBlank() },
-                    primaryRelativePath = obj.optString("primaryRelativePath").takeIf { it.isNotBlank() }
+                    primaryRelativePath = obj.optString("primaryRelativePath").takeIf { it.isNotBlank() },
+                    sequentialDownload = obj.optBoolean("sequentialDownload", false)
                 )
             }.getOrNull()
         }

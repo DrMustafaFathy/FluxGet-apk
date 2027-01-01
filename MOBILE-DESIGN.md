@@ -189,3 +189,43 @@ Reverted the Android 17 frosted glass, blur, specular rim, glow, and animated me
 
 ### Unverified Runtime Checks
 - No Gradle, `kotlinc`, `javac`, or `adb`/emulator toolchain is present in this environment; full APK build, live rendering, TalkBack traversal, 200% font scale, keyboard insets, and scroll performance must be verified on device or CI.
+
+## 11. Cobalt Pulse Theme & Codebase Cleanup (2027-01-01)
+
+Supersedes the Flat Indigo (`#4F46E5`) default palette recorded in Sections 3 and 10. The active default accent (`DEFAULT_ACCENT = "default"`, defined in `ui/theme/AccentPalettes.kt`) is now **Cobalt Pulse**:
+
+### Active Default Color Tokens (`Cobalt Pulse`)
+- **Brand / Action Accent:**
+  - Light `primary`: `#004AC6`
+  - Dark `primary`: `#B4C5FF`
+  - `darkButton`: `#2563EB`
+- **Light Surfaces:**
+  - `background`: `#F8F9FF`
+  - `surface`: `#FFFFFF`
+  - `addressBar`: `#E5EEFF`
+  - `pureCard`: `#EFF4FF`
+  - `popupStroke`: `#C3C6D7`
+  - `strong`: `(#EFF4FF, #F8F9FF, #DCE9FF)`
+- **Dark Surfaces:**
+  - `background`: `#12131A`
+  - `surface`: `#1E1F27`
+  - `addressBar`: `#292931`
+  - `pureCard`: `#1A1B23`
+  - `popupStroke`: `#46464E`
+  - `strong`: `(#1A1B23, #0D0E15, #34343C)`
+
+### Completed Cleanup & Feature Batches
+- **App Icons:** Shortened `AppIcon` enum to 4 icons (`CLASSIC`, `WHITE`, `LIGHT`, `DARK`) and removed 14 obsolete drawable/mipmap files plus 100 unused `app_icon_*` string entries across localized `values-*/strings.xml`.
+- **Download Dialogs & Queue UI:** Removed manual `SPLIT_PARTS` / `MULTITHREADING_PARTS` sliders and dead `Compact` download dialog files/keys; fixed Queue active-card truncation (`subHeadline`), `UpNextRow` 2-row layout, bottom navigation-bar padding, collapsed footer, `showDot`, and active tab pulsing dot contrast.
+- **Sequential Torrent Download:** Added `sequentialDownload: Boolean = false` on `TorrentSource`, wired `TorrentFlags.SEQUENTIAL_DOWNLOAD` in `TorrentEngine.kt`, and exposed toggle in `TorrentPreviewDialog.kt`.
+- **Low-Battery Schedule Guard:** Added `SCHEDULE_PAUSE_LOW_BATTERY` (`<15%`) via a non-exported `BroadcastReceiver` in `DownloadScheduleMonitor.kt` (explicitly excluding `Charging only` to avoid battery heat).
+- **ZIP Extraction from Library:** Added `DownloadZipExtractor.kt` (IO-bound, Zip-Slip safe, `10_000` entry / `2 GB` byte caps, `file://` + `content://`) and `SheetActionId.EXTRACT_ZIP` in `DownloadItemSheet.kt`.
+- **Dead Code & Dependency Removal:**
+  - Removed **`markwon`** (`io.noties.markwon:core:4.6.2`, `image:4.6.2`) from `build.gradle.kts`; `DocumentViewerDialog.kt` and `UpdateFlowDialogs.kt` render plain `TextView` text.
+  - Removed **`customtheme/`** (`5` files, ~2,128 lines) and its references across `SetupActivity.kt`, `LookAndFeelDialogs.kt`, `LookAndFeelScreen.kt`, `FluxGetComposeTheme.kt`, `SearchWidgetUpdater.kt`, and `FluxGetActivity.kt`; any legacy `"custom:*"` preference safely falls back to `DEFAULT_ACCENT` (Cobalt Pulse).
+  - Extracted only the lightweight `ThemeChrome` / `resolveThemeChrome` helper into `ui/theme/ThemeChrome.kt` for the 5 core activity/browser callers.
+  - Removed unused `custom_theme*` / `custom_themes*` / `accent_section_presets` string resources across `res/values*/strings.xml`.
+  - Retained **`colorpicker-compose`** (still actively used by `FluxGetColorPicker.kt`, `HomepageSettingsScreen.kt`, and `FluxGetColorSwatchGrid.kt`).
+
+### Unverified Runtime Checks
+- No Gradle, `kotlinc`, `javac`, or `adb`/emulator exists in this container; only static checks (delimiter balance, XML parsing, dangling-reference grep) were performed. APK compilation and live runtime verification must be run in Android Studio or CI.

@@ -37,7 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.preference.PreferenceManager
 import com.fluxget.manager.base.FluxGetActivity
-import com.fluxget.manager.customtheme.ThemeChrome
+import com.fluxget.manager.ui.theme.ThemeChrome
 import androidx.core.graphics.ColorUtils
 import com.fluxget.manager.R
 import com.fluxget.manager.BuildConfig

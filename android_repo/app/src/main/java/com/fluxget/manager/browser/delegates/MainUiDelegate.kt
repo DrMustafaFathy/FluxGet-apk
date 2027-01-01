@@ -37,7 +37,7 @@ import com.fluxget.manager.bookmarks.buildFolderTree
 import com.fluxget.manager.browser.searchSuggestionsApiFor
 import com.fluxget.manager.browser.toolbar.ToolbarCustomizationStore
 import com.fluxget.manager.browser.toolbar.ToolbarPrefs
-import com.fluxget.manager.customtheme.resolveThemeChrome
+import com.fluxget.manager.ui.theme.resolveThemeChrome
 import com.fluxget.manager.parental.ParentalControls
 import com.fluxget.manager.privacy.BrowsingDataCleaner
 import com.fluxget.manager.privacy.IncognitoNotification

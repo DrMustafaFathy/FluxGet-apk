@@ -422,6 +422,11 @@ object TorrentEngine {
         }
 
         handle.unsetFlags(TorrentFlags.STOP_WHEN_READY)
+        if (source.sequentialDownload) {
+            handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+        } else {
+            handle.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+        }
 
         val selectedIndices = pendingSelectedIndices[hashHex]?.toSet()
             ?: source.selectedIndices.takeIf { it.isNotEmpty() }?.toSet()

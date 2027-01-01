@@ -305,7 +305,7 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                                     uiState.torrentPreviewRequest = null
                                     finish()
                                 },
-                                onStartDownload = { meta, selectedIndices ->
+                                onStartDownload = { meta, selectedIndices, sequentialDownload ->
                                     uiState.torrentPreviewRequest = null
                                     val unmeteredOnly = prefs[DownloadSettingsKeys.UNMETERED_ONLY]
                                     val proceed: (Boolean) -> Unit = { effectiveUnmetered ->
@@ -314,7 +314,8 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                                             metadata = meta,
                                             selectedIndices = selectedIndices,
                                             sourceUri = req.sourceUri,
-                                            unmeteredOnlyOverride = effectiveUnmetered
+                                            unmeteredOnlyOverride = effectiveUnmetered,
+                                            sequentialDownload = sequentialDownload
                                         )
                                         if (item != null) {
                                             Toast.makeText(
@@ -405,7 +406,8 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                             onCopyFilename = { item -> copyFileName(item) },
                             onCopyPath = { item -> copyFilePath(item) },
                             onProperties = { item -> uiState.propertiesItem = item },
-                            onSelectTorrentFiles = { item -> uiState.torrentFilesItem = item }
+                            onSelectTorrentFiles = { item -> uiState.torrentFilesItem = item },
+                            onExtractZip = { item -> extractZip(item) }
                         ),
                         onAddClick = { uiState.manualDownloadDialogOpen = true },
                         onDeleteSelectedClick = { items -> uiState.deleteConfirmItems = items },
@@ -469,7 +471,7 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                         TorrentPreviewDialog(
                             request = req,
                             onDismiss = { uiState.torrentPreviewRequest = null },
-                            onStartDownload = { meta, selectedIndices ->
+                            onStartDownload = { meta, selectedIndices, sequentialDownload ->
                                 uiState.torrentPreviewRequest = null
                                 val unmeteredOnly = prefs[DownloadSettingsKeys.UNMETERED_ONLY]
                                 val proceed: (Boolean) -> Unit = { effectiveUnmetered ->
@@ -478,7 +480,8 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                                         metadata = meta,
                                         selectedIndices = selectedIndices,
                                         sourceUri = req.sourceUri,
-                                        unmeteredOnlyOverride = effectiveUnmetered
+                                        unmeteredOnlyOverride = effectiveUnmetered,
+                                        sequentialDownload = sequentialDownload
                                     )
                                     if (item != null) {
                                         showFluxGetSnackbar(
@@ -977,6 +980,28 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
 
     private fun openFolder(item: DownloadItem) {
         DownloadFolderOpener.open(this, item.file, item.contentUri)?.let(::showOpenFolderError)
+    }
+
+    private fun extractZip(item: DownloadItem) {
+        showFluxGetSnackbar(message = getString(R.string.download_extract_zip_started, item.filename))
+        lifecycleScope.launch {
+            when (val result = DownloadZipExtractor.extract(this@DownloadsActivity, item)) {
+                is DownloadZipExtractor.ExtractResult.Success -> {
+                    showFluxGetSnackbar(
+                        message = getString(R.string.download_extract_zip_done, result.fileCount, result.folderName),
+                        actionLabel = getString(R.string.download_menu_open_folder),
+                        onAction = {
+                            DownloadFolderOpener.open(this@DownloadsActivity, result.targetFolder, null)?.let(::showOpenFolderError)
+                        }
+                    )
+                }
+                is DownloadZipExtractor.ExtractResult.Failure -> {
+                    showFluxGetSnackbar(
+                        message = getString(R.string.download_extract_zip_failed, result.reason)
+                    )
+                }
+            }
+        }
     }
 
     private fun showOpenFolderError(path: String) {

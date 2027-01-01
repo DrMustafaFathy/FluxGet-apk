@@ -15,13 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fluxget.manager.R
-import com.fluxget.manager.customtheme.CustomThemeRepository
-import com.fluxget.manager.customtheme.ThemeSlot
-import com.fluxget.manager.customtheme.customAccentFor
 import com.fluxget.manager.settings.common.SettingsPickerOptionBottomSpacing
 import com.fluxget.manager.settings.common.SettingsPickerOptionContentPadding
 import com.fluxget.manager.setup.AccentSwatch
@@ -88,48 +84,11 @@ fun ThemeSelectorDialog(current: String, onSelect: (String) -> Unit, onDismiss: 
 }
 
 @Composable
-private fun AccentSectionLabel(text: String) {
-    Text(
-        text,
-        color = LocalFluxGetColors.current.primary,
-        style = MaterialTheme.typography.bodySmall,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 24.dp, top = 4.dp, bottom = 8.dp)
-    )
-}
-
-@Composable
 fun AccentColorDialog(current: String, theme: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     val colors = LocalFluxGetColors.current
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     FluxGetDialog(title = stringResource(R.string.pref_accent_color_title), onDismiss = onDismiss, scrollState = scrollState) {
-        val customThemes = remember { CustomThemeRepository.all(context) }
-        if (customThemes.isNotEmpty()) {
-            AccentSectionLabel(stringResource(R.string.custom_themes_title))
-            customThemes.forEach { theme ->
-                val key = customAccentFor(theme.id)
-                val palette = theme.palette(colors.isLight)
-                SelectableCard(
-                    selected = current == key, onClick = { onSelect(key) },
-                    cardBackground = colors.surfaceVariant, primary = colors.primary,
-                    contentPadding = OptionContentPadding, bottomSpacing = OptionBottomSpacing,
-                    modifier = Modifier.scrollToSelection(scrollState, current == key)
-                ) {
-                    AccentSwatch(palette.color(ThemeSlot.BACKGROUND), palette.color(ThemeSlot.SURFACE), palette.color(ThemeSlot.PRIMARY))
-                    Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
-                        Text(theme.name, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            theme.description.ifBlank { stringResource(R.string.custom_theme_tap_to_apply) },
-                            color = colors.secondaryText, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                    CheckSlot(current == key, colors.primary)
-                }
-            }
-            AccentSectionLabel(stringResource(R.string.accent_section_presets))
-        }
         ACCENT_OPTIONS.forEach { option ->
             val swatch = remember(theme, option.key, colors.isLight) {
                 ThemeSwatchUtils.resolveSwatchColors(context, theme, option.key)

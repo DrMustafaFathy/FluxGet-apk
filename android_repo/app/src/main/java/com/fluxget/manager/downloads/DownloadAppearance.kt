@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Download
@@ -38,6 +39,7 @@ enum class SheetActionId(@StringRes val label: Int, val icon: ImageVector) {
     DOWNLOAD_NEXT(R.string.downloads_sheet_download_next, Icons.Rounded.VerticalAlignTop),
     SETTINGS(R.string.downloads_sheet_settings, Icons.Rounded.Tune),
     TORRENT_FILES(R.string.torrent_select_files_action, Icons.Rounded.Checklist),
+    EXTRACT_ZIP(R.string.download_extract_zip_action, Icons.Rounded.FolderZip),
     UPDATE_LINK(R.string.downloads_sheet_update_link, Icons.Rounded.Link),
     UPDATE_LINK_BROWSER(R.string.downloads_sheet_update_link_browser, Icons.Rounded.Language),
     REDOWNLOAD(R.string.downloads_sheet_redownload, Icons.Rounded.Refresh),

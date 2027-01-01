@@ -30,10 +30,13 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -156,10 +159,11 @@ internal class StatusInfo(
     val isError: Boolean,
     val actionIcon: ImageVector?,
     val actionLabel: String,
-    val action: (() -> Unit)?
+    val action: (() -> Unit)?,
+    val subHeadline: String? = null
 )
 
-private const val DOT = "  •  "
+private const val DOT = " · "
 
 @Composable
 internal fun downloadStatusInfo(
@@ -195,8 +199,9 @@ internal fun downloadStatusInfo(
         isError: Boolean = false,
         actionIcon: ImageVector? = null,
         actionLabel: String = "",
-        action: (() -> Unit)? = null
-    ) = StatusInfo(headline, detail, hint, chips, progress, percent, muted, isError, actionIcon, actionLabel, action)
+        action: (() -> Unit)? = null,
+        subHeadline: String? = null
+    ) = StatusInfo(headline, detail, hint, chips, progress, percent, muted, isError, actionIcon, actionLabel, action, subHeadline)
 
     fun fraction(pct: Int): DownloadRowProgress = if (pct > 0) DownloadRowProgress.Determinate(pct / 100f) else DownloadRowProgress.Indeterminate
 
@@ -249,7 +254,7 @@ internal fun downloadStatusInfo(
             val speed = item.speedBytesPerSec
             val speedText = if (appearance.showSpeed && speed > 0L) context.getString(R.string.download_speed_only, formatFileSize(speed)) else null
             val etaText = if (appearance.showEta && etaSeconds != null) context.getString(R.string.downloads_eta_left, formatEta(context, etaSeconds)) else null
-            val headline = listOfNotNull(bytesText, etaText, speedText).joinToString(DOT)
+            val subHeadline = listOfNotNull(speedText, etaText).joinToString(DOT).takeIf { it.isNotBlank() }
             val chips = listOfNotNull(
                 if (speedText != null) ChipSpec(speedText, Icons.Rounded.Bolt, emphasized = true) else null,
                 if (etaText != null) ChipSpec(etaText, Icons.Rounded.Schedule, emphasized = true) else null,
@@ -259,12 +264,13 @@ internal fun downloadStatusInfo(
                 resumableChip
             )
             info(
-                headline = headline,
+                headline = bytesText,
                 progress = if (pct >= 0) DownloadRowProgress.Determinate(pct / 100f) else DownloadRowProgress.Indeterminate,
                 chips = chips,
                 percent = pct.takeIf { it >= 0 },
                 actionIcon = if (item.resumable) Icons.Rounded.Pause else null, actionLabel = pauseLabel,
-                action = if (item.resumable) pause else null
+                action = if (item.resumable) pause else null,
+                subHeadline = subHeadline
             )
         }
         DownloadStatus.DECRYPTING -> {
@@ -432,7 +438,7 @@ internal fun DownloadsQueueContent(
                 columns = GridCells.Adaptive(minSize = 340.dp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 112.dp)
+                contentPadding = PaddingValues(bottom = 128.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
             ) {
                 if (showPulse) {
                     item(key = "pulse", span = { GridItemSpan(maxLineSpan) }) {
@@ -1285,6 +1291,16 @@ internal fun DownloadCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    if (!info.subHeadline.isNullOrBlank()) {
+                        Text(
+                            info.subHeadline,
+                            color = accent,
+                            style = FluxGetMonoStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
                 }
                 if (info.action != null && info.actionIcon != null) {
                     val isPlayIcon = info.actionIcon == Icons.Rounded.PlayArrow
@@ -1318,7 +1334,7 @@ internal fun DownloadCard(
                 }
             }
             if (!ring) {
-                DownloadProgressBar(info.progress, accent)
+                DownloadProgressBar(info.progress, accent, showDot = !info.muted)
             }
             if (info.detail != null) {
                 Text(
@@ -1337,13 +1353,7 @@ internal fun DownloadCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    if (parts != null && item.isStream) stringResource(R.string.downloads_segments_summary, item.segmentsCompleted, item.segmentsTotal)
-                    else if (parts != null) stringResource(
-                        R.string.downloads_parts_summary,
-                        if (DownloadAutoTuner.isAuto(item.multithreadingParts)) item.activeConnections else item.multithreadingParts,
-                        parts.count { it >= 1f }, parts.size
-                    )
-                    else stringResource(if (expanded) R.string.downloads_collapse else R.string.downloads_expand),
+                    stringResource(if (expanded) R.string.downloads_collapse else R.string.downloads_expand),
                     color = colors.secondaryText, fontSize = 12.sp, style = tabularStyle, modifier = Modifier.weight(1f)
                 )
                 Icon(
@@ -1498,7 +1508,7 @@ private fun ExpandedDetails(
 }
 
 @Composable
-internal fun DownloadProgressBar(progress: DownloadRowProgress, color: Color) {
+internal fun DownloadProgressBar(progress: DownloadRowProgress, color: Color, showDot: Boolean = true) {
     val colors = LocalFluxGetColors.current
     val track = colors.surfaceVariant
     when (progress) {
@@ -1532,12 +1542,14 @@ internal fun DownloadProgressBar(progress: DownloadRowProgress, color: Color) {
                         size = Size(fillWidth, trackHeight),
                         cornerRadius = corner
                     )
-                    val dotCenterX = fillWidth.coerceIn(dotRadius, (size.width - dotRadius).coerceAtLeast(dotRadius))
-                    drawCircle(
-                        color = color,
-                        radius = dotRadius,
-                        center = Offset(dotCenterX, centerY)
-                    )
+                    if (showDot) {
+                        val dotCenterX = fillWidth.coerceIn(dotRadius, (size.width - dotRadius).coerceAtLeast(dotRadius))
+                        drawCircle(
+                            color = color,
+                            radius = dotRadius,
+                            center = Offset(dotCenterX, centerY)
+                        )
+                    }
                 }
             }
         }
@@ -1621,7 +1633,7 @@ private fun UpNextRow(
         endAction = SwipeAction(stringResource(R.string.action_delete), Icons.Rounded.Delete, colors.colorErrorContainer, colors.colorOnErrorContainer, onRemove),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)
     ) {
-        Row(
+        Column(
             Modifier
                 .fillMaxWidth()
                 .fluxGlassSurface(
@@ -1634,56 +1646,67 @@ private fun UpNextRow(
                     else Modifier
                 )
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(start = 10.dp, end = 2.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 6.dp)
         ) {
-            Text(
-                position.toString(),
-                color = colors.accentStroke,
-                style = FluxGetMonoStyle.copy(fontSize = 12.sp),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(22.dp)
-            )
-            DownloadThumb(
-                item = item,
-                modifier = Modifier.size(42.dp),
-                requestPx = 0,
-                corner = FluxGetRadius.Tile,
-                iconSize = 20.dp,
-                showPreview = false,
-                selected = isSelected,
-                onSelectClick = onToggleSelect
-            )
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    position.toString(),
+                    color = colors.accentStroke,
+                    style = FluxGetMonoStyle.copy(fontSize = 12.sp),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(20.dp)
+                )
+                DownloadThumb(
+                    item = item,
+                    modifier = Modifier.size(40.dp),
+                    requestPx = 0,
+                    corner = FluxGetRadius.Tile,
+                    iconSize = 20.dp,
+                    showPreview = false,
+                    selected = isSelected,
+                    onSelectClick = onToggleSelect
+                )
                 Text(
                     item.filename,
                     color = colors.onSurface,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
-                    overflow = TextOverflow.MiddleEllipsis
+                    overflow = TextOverflow.MiddleEllipsis,
+                    modifier = Modifier.weight(1f).padding(start = 10.dp, end = 4.dp)
                 )
-                Text(
-                    listOf(stringResource(R.string.download_status_queued), meta).filter { it.isNotBlank() }.joinToString(DOT),
-                    color = colors.secondaryText,
-                    style = FluxGetMonoStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Normal),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-                if (started && pct >= 0) {
-                    Spacer(Modifier.height(6.dp))
-                    DownloadProgressBar(DownloadRowProgress.Determinate(pct / 100f), colors.accentStroke.copy(alpha = 0.7f))
+                if (!isInSelectionMode) {
+                    IconButton(onClick = onMore, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.download_more_desc), tint = colors.iconTint, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
-            if (!isInSelectionMode) {
-                IconButton(onClick = onMoveUp, enabled = !isFirst) {
-                    Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(R.string.downloads_move_up), tint = if (isFirst) colors.divider else colors.iconTint, modifier = Modifier.size(20.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(start = 30.dp, end = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                    Text(
+                        listOf(stringResource(R.string.download_status_queued), meta).filter { it.isNotBlank() }.joinToString(DOT),
+                        color = colors.secondaryText,
+                        style = FluxGetMonoStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Normal),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (started && pct >= 0) {
+                        Spacer(Modifier.height(4.dp))
+                        DownloadProgressBar(DownloadRowProgress.Determinate(pct / 100f), colors.accentStroke.copy(alpha = 0.7f), showDot = false)
+                    }
                 }
-                IconButton(onClick = onMoveDown, enabled = !isLast) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.downloads_move_down), tint = if (isLast) colors.divider else colors.iconTint, modifier = Modifier.size(20.dp))
-                }
-                IconButton(onClick = onMore) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.download_more_desc), tint = colors.iconTint, modifier = Modifier.size(20.dp))
+                if (!isInSelectionMode) {
+                    IconButton(onClick = onMoveUp, enabled = !isFirst, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(R.string.downloads_move_up), tint = if (isFirst) colors.divider else colors.iconTint, modifier = Modifier.size(20.dp))
+                    }
+                    IconButton(onClick = onMoveDown, enabled = !isLast, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.downloads_move_down), tint = if (isLast) colors.divider else colors.iconTint, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }

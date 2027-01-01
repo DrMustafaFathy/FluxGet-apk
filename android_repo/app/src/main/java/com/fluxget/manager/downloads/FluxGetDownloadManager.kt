@@ -456,6 +456,7 @@ object FluxGetDownloadManager {
             val job = applicationScope.launch {
                 loadDownloads(appCtx)
                 DownloadNetworkMonitor.register(appCtx)
+                DownloadScheduleMonitor.registerBatteryReceiver(appCtx)
                 DownloadScheduleMonitor.reconcile(appCtx)
                 DownloadCustomScheduleMonitor.rearmAll(appCtx)
                 DownloadStallMonitor.register(appCtx)
@@ -785,7 +786,8 @@ object FluxGetDownloadManager {
         selectedIndices: List<Int>,
         sourceUri: String? = null,
         startPaused: Boolean = false,
-        unmeteredOnlyOverride: Boolean? = null
+        unmeteredOnlyOverride: Boolean? = null,
+        sequentialDownload: Boolean = false
     ): DownloadItem? {
         val validIndices = selectedIndices
             .filter { idx -> metadata.files.any { it.index == idx } }
@@ -816,7 +818,8 @@ object FluxGetDownloadManager {
             trackers = metadata.trackers.distinct(),
             isPrivate = metadata.isPrivate,
             torrentFilePath = savedMetaPath,
-            primaryRelativePath = primaryPath
+            primaryRelativePath = primaryPath,
+            sequentialDownload = sequentialDownload
         )
         return enqueueTorrentFromSource(context, source, startPaused = startPaused, unmeteredOnlyOverride = unmeteredOnlyOverride)
     }

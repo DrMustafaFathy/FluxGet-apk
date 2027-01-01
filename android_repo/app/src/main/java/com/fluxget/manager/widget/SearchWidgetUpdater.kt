@@ -6,7 +6,6 @@ import androidx.glance.appwidget.updateAll
 import androidx.preference.PreferenceManager
 import com.fluxget.manager.browser.CustomSearchEnginesKey
 import com.fluxget.manager.browser.SearchEngineKey
-import com.fluxget.manager.customtheme.CUSTOM_THEME_REVISION_PREF
 import com.fluxget.manager.ui.theme.AppearancePrefs
 import com.fluxget.manager.util.LocaleHelper
 import com.fluxget.manager.util.ignoreErrors
@@ -23,7 +22,6 @@ object SearchWidgetUpdater {
         AppearancePrefs.THEME.key,
         AppearancePrefs.ACCENT.key,
         AppearancePrefs.INTENSITY.key,
-        CUSTOM_THEME_REVISION_PREF,
         LocaleHelper.PREF_APP_LANGUAGE
     )
 

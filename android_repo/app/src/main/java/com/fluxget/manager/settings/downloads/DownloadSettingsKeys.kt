@@ -9,8 +9,6 @@ import com.fluxget.manager.util.StringPref
 object DownloadSettingsKeys {
     const val MODE_DEFAULT = "default"
     const val MODE_CUSTOM = "custom"
-    const val DIALOG_UI_STANDARD = "standard"
-    const val DIALOG_UI_COMPACT = "compact"
     const val DUPLICATE_ASK = "ask"
     const val DUPLICATE_ADD = "duplicate"
     const val DUPLICATE_OVERWRITE = "overwrite"
@@ -26,6 +24,7 @@ object DownloadSettingsKeys {
     val SCHEDULE_ENABLED = BoolPref("download_schedule_enabled", false)
     val SCHEDULE_START_MINUTES = IntPref("download_schedule_start_minutes", 23 * 60)
     val SCHEDULE_END_MINUTES = IntPref("download_schedule_end_minutes", 7 * 60)
+    val SCHEDULE_PAUSE_LOW_BATTERY = BoolPref("download_schedule_pause_low_battery", false)
     val RETRY_ENABLED = BoolPref("download_retry_enabled", true)
     val RETRY_UNRECOVERABLE = BoolPref("download_retry_unrecoverable", false)
     val RETRY_COUNT = IntPref("download_retry_count", 10)
@@ -53,6 +52,5 @@ object DownloadSettingsKeys {
     val KEEP_SCREEN_ON = BoolPref("download_keep_screen_on", false)
     val DOWNLOAD_MANAGER = StringPref("download_manager_app", DownloadManagerAppIds.FLUXGET)
     val CATEGORIZE_DOWNLOADS = BoolPref("download_categorize_downloads", true)
-    val DOWNLOAD_DIALOG_UI = StringPref("download_dialog_ui", DIALOG_UI_STANDARD)
     val DUPLICATE_HANDLING = StringPref("download_duplicate_handling", DUPLICATE_ASK)
 }

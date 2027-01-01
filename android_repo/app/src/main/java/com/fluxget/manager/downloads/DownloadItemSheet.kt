@@ -123,6 +123,9 @@ internal fun DownloadItemSheet(
         if (isComplete) {
             put(SheetActionId.FOLDER, SheetAction(stringResource(SheetActionId.FOLDER.label), SheetActionId.FOLDER.icon, dismissThen { itemActions.onOpenFolder(item) }))
             put(SheetActionId.RENAME, SheetAction(stringResource(SheetActionId.RENAME.label), SheetActionId.RENAME.icon, dismissThen { itemActions.onRename(item) }))
+            if (DownloadZipExtractor.isZipItem(item)) {
+                put(SheetActionId.EXTRACT_ZIP, SheetAction(stringResource(SheetActionId.EXTRACT_ZIP.label), SheetActionId.EXTRACT_ZIP.icon, dismissThen { itemActions.onExtractZip(item) }))
+            }
         } else {
             if (item.status == DownloadStatus.QUEUED) {
                 put(SheetActionId.DOWNLOAD_NEXT, SheetAction(stringResource(SheetActionId.DOWNLOAD_NEXT.label), SheetActionId.DOWNLOAD_NEXT.icon, dismissThen { FluxGetDownloadManager.moveToFrontOfQueue(item.id) }))
@@ -159,6 +162,9 @@ internal fun DownloadItemSheet(
         }
         if (item.isTorrent && !isComplete && SheetActionId.TORRENT_FILES !in configuredOrder) {
             available[SheetActionId.TORRENT_FILES]?.let { add(0, it) }
+        }
+        if (DownloadZipExtractor.isZipItem(item) && SheetActionId.EXTRACT_ZIP !in configuredOrder) {
+            available[SheetActionId.EXTRACT_ZIP]?.let { add(0, it) }
         }
     }
 

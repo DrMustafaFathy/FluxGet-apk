@@ -263,6 +263,12 @@ fun DownloadSettingsScreen(
                 valueLabel = scheduleEndText,
                 enabled = state.scheduleEnabled
             )
+            RowDivider(colors.divider)
+            SettingsRow(
+                DownloadSettings.SCHEDULE_PAUSE_LOW_BATTERY,
+                onClick = { state.schedulePauseLowBattery = !state.schedulePauseLowBattery },
+                trailing = { FluxGetSwitch(checked = state.schedulePauseLowBattery) }
+            )
         }
 
         SettingsGroup(DownloadSettings.CONCURRENT_SECTION) {

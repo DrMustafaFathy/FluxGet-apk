@@ -24,9 +24,8 @@ import com.fluxget.manager.ui.SystemBars
 import com.fluxget.manager.ui.ThemeRevealHolder
 import com.fluxget.manager.ui.ThemeRevealOverlay
 import com.fluxget.manager.ui.theme.ThemeMode
-import com.fluxget.manager.customtheme.CUSTOM_THEME_REVISION_PREF
-import com.fluxget.manager.customtheme.ThemeChrome
-import com.fluxget.manager.customtheme.resolveThemeChrome
+import com.fluxget.manager.ui.theme.ThemeChrome
+import com.fluxget.manager.ui.theme.resolveThemeChrome
 import com.fluxget.manager.util.LocaleHelper
 import kotlin.math.hypot
 import kotlin.math.max
@@ -43,7 +42,6 @@ abstract class FluxGetActivity : AppCompatActivity() {
     private var appliedTheme: String? = null
     private var appliedAccent: String? = null
     private var appliedIntensity: SurfaceIntensity? = null
-    private var appliedCustomRevision = 0L
     private var appliedLanguage: String? = null
     private var appliedSystemDark = false
 
@@ -83,7 +81,6 @@ abstract class FluxGetActivity : AppCompatActivity() {
         appliedTheme = prefs[AppearancePrefs.THEME]
         appliedAccent = prefs[AppearancePrefs.ACCENT]
         appliedIntensity = prefs[AppearancePrefs.INTENSITY]
-        appliedCustomRevision = prefs.getLong(CUSTOM_THEME_REVISION_PREF, 0L)
         appliedLanguage = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM
         appliedSystemDark = ThemeMode.isSystemDark()
         applyWindowChrome()
@@ -120,8 +117,7 @@ abstract class FluxGetActivity : AppCompatActivity() {
         val currentAccent = prefs[AppearancePrefs.ACCENT]
         val currentIntensity = prefs[AppearancePrefs.INTENSITY]
         val currentLanguage = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM
-        val currentRevision = prefs.getLong(CUSTOM_THEME_REVISION_PREF, 0L)
-        if (currentTheme != appliedTheme || currentAccent != appliedAccent || currentIntensity != appliedIntensity || currentRevision != appliedCustomRevision || currentLanguage != appliedLanguage) {
+        if (currentTheme != appliedTheme || currentAccent != appliedAccent || currentIntensity != appliedIntensity || currentLanguage != appliedLanguage) {
             window.setWindowAnimations(0)
             recreate()
             return
@@ -190,12 +186,6 @@ abstract class FluxGetActivity : AppCompatActivity() {
         if (current == newIntensity) return
         captureScreenBitmap()
         prefs.edit().putString(AppearancePrefs.INTENSITY.key, AppearancePrefs.INTENSITY.encode(newIntensity)).commit()
-        window.setWindowAnimations(0)
-        recreate()
-    }
-
-    fun captureAndRecreateForCustomTheme() {
-        captureScreenBitmap()
         window.setWindowAnimations(0)
         recreate()
     }

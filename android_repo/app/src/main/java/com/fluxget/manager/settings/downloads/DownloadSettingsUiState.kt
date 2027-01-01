@@ -36,6 +36,7 @@ class DownloadSettingsUiState(private val context: Context) {
     var scheduleEnabled by prefs.stored(DownloadSettingsKeys.SCHEDULE_ENABLED) { DownloadScheduleMonitor.onScheduleChanged(context) }
     var scheduleStartMinutes by prefs.stored(DownloadSettingsKeys.SCHEDULE_START_MINUTES) { DownloadScheduleMonitor.onScheduleChanged(context) }
     var scheduleEndMinutes by prefs.stored(DownloadSettingsKeys.SCHEDULE_END_MINUTES) { DownloadScheduleMonitor.onScheduleChanged(context) }
+    var schedulePauseLowBattery by prefs.stored(DownloadSettingsKeys.SCHEDULE_PAUSE_LOW_BATTERY) { DownloadScheduleMonitor.onScheduleChanged(context) }
 
     var concurrentDownloads by prefs.stored(DownloadSettingsKeys.CONCURRENT_DOWNLOADS) { FluxGetDownloadManager.applyConcurrentLimit(context) }
 

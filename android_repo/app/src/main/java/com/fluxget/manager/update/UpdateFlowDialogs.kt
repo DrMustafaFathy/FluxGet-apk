@@ -25,7 +25,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
-import io.noties.markwon.Markwon
 
 @Composable
 fun UpdateFlowHost(
@@ -136,7 +135,7 @@ private fun UpdateAvailableDialog(
             update = { tv ->
                 tv.setTextColor(onSurfaceArgb)
                 tv.setLinkTextColor(linkArgb)
-                Markwon.create(tv.context).setMarkdown(tv, step.changelog)
+                tv.text = step.changelog
             }
         )
     }

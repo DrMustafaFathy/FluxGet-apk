@@ -171,8 +171,8 @@ fun DownloadRequestDialog(
 
     var retryEnabled by remember { mutableStateOf(initialRetryEnabled) }
     var unmeteredOnly by remember { mutableStateOf(initialUnmeteredOnly) }
-    var splitParts by remember { mutableStateOf(initialSplitParts.coerceIn(0, 32)) }
-    var multithreadingParts by remember { mutableStateOf(initialMultithreadingParts.coerceIn(0, 8)) }
+    val splitParts = remember { initialSplitParts.coerceIn(0, 32) }
+    val multithreadingParts = remember { initialMultithreadingParts.coerceIn(0, 8) }
     var concurrentSegments by remember { mutableStateOf(initialConcurrentSegments.coerceIn(0, 24)) }
 
     var speedLimitText by remember { mutableStateOf(if (initialSpeedLimitAmount > 0) initialSpeedLimitAmount.toString() else "") }
@@ -184,13 +184,6 @@ fun DownloadRequestDialog(
     var scheduleEnabled by remember { mutableStateOf(false) }
     var scheduledMillis by remember { mutableStateOf(0L) }
     var blockingError by remember { mutableStateOf<ConfirmDialogConfig?>(null) }
-
-    val compact = remember {
-        prefs[DownloadSettingsKeys.DOWNLOAD_DIALOG_UI] == DownloadSettingsKeys.DIALOG_UI_COMPACT
-    }
-    val footerButtonModifier = if (compact) Modifier.height(36.dp) else Modifier
-    val footerButtonPadding = if (compact) PaddingValues(horizontal = 12.dp, vertical = 0.dp) else ButtonDefaults.TextButtonContentPadding
-    val footerTextSize = if (compact) 13.sp else TextUnit.Unspecified
 
     fun pickCustomFolder() {
         onLaunchFolderPicker { uri ->
@@ -276,32 +269,25 @@ fun DownloadRequestDialog(
     FluxGetDialog(
         title = stringResource(R.string.download_dialog_title),
         onDismiss = onDismiss,
-        compact = compact,
         footer = {
             Row(
-                Modifier.fillMaxWidth().padding(
-                    start = if (showAddButton) (if (compact) 8.dp else 12.dp) else 12.dp,
-                    end = if (compact) 12.dp else 16.dp,
-                    top = 4.dp,
-                    bottom = if (compact) 8.dp else 12.dp
-                ),
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (showAddButton) {
                     val addEnabled = !(showSchedule && scheduleEnabled)
-                    TextButton(onClick = { submitRequest(startPaused = true) }, enabled = addEnabled, modifier = footerButtonModifier, contentPadding = footerButtonPadding) {
+                    TextButton(onClick = { submitRequest(startPaused = true) }, enabled = addEnabled) {
                         Text(
                             stringResource(R.string.action_add),
                             color = if (addEnabled) colors.onSurface else colors.secondaryText,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = footerTextSize
+                            fontWeight = FontWeight.Medium
                         )
                     }
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss, modifier = footerButtonModifier, contentPadding = footerButtonPadding) {
-                    Text(stringResource(R.string.action_cancel), color = colors.secondaryText, fontWeight = FontWeight.Medium, fontSize = footerTextSize)
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel), color = colors.secondaryText, fontWeight = FontWeight.Medium)
                 }
                 FluxGetDialogButton(
                     label = stringResource(R.string.action_download),
@@ -311,36 +297,7 @@ fun DownloadRequestDialog(
             }
         }
     ) {
-        if (compact) {
-            CompactDownloadRequestContent(
-                batchCount = batchCount,
-                url = url, onCopyLink = onCopyLink,
-                filename = filename, onFilenameChange = { filename = it; nameEdited = true },
-                extension = extension, onExtensionChange = { extension = it; nameEdited = true },
-                filenameFocusRequester = filenameFocusRequester,
-                fileSizeText = fileSizeText,
-                canPlay = canPlay, onPlay = { playVideo() },
-                locationMode = locationMode, onLocationModeSelected = { selectLocationMode(it) },
-                customUri = customUri, onPickFolder = { pickCustomFolder() }, onSelectFolder = { customUri = it },
-                showStorageInfo = showStorageInfo, storageInfoText = storageInfoText,
-                categorizeEnabled = categorizeEnabled, onCategorizeToggle = { categorizeEnabled = !categorizeEnabled },
-                destinationPreviewText = destinationPreviewText,
-                showOptions = showOptions,
-                retryEnabled = retryEnabled, onRetryToggle = { retryEnabled = !retryEnabled },
-                unmeteredOnly = unmeteredOnly, onUnmeteredToggle = { unmeteredOnly = !unmeteredOnly },
-                showSplitAndMultithreading = showSplitAndMultithreading,
-                splitParts = splitParts, onSplitPartsChange = { splitParts = it },
-                multithreadingParts = multithreadingParts, onMultithreadingPartsChange = { multithreadingParts = it },
-                showConcurrentSegments = showConcurrentSegments,
-                concurrentSegments = concurrentSegments, onConcurrentSegmentsChange = { concurrentSegments = it },
-                speedLimitText = speedLimitText, onSpeedLimitTextChange = { speedLimitText = it },
-                speedUnitLabel = speedUnitLabel, kbLabel = kbLabel, mbLabel = mbLabel, onSpeedUnitChange = { speedUnitLabel = it },
-                showSchedule = showSchedule,
-                scheduleEnabled = scheduleEnabled, onScheduleToggle = { toggleSchedule() },
-                scheduledMillis = scheduledMillis, onScheduledMillisChange = { scheduledMillis = it }
-            )
-        } else {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
                 if (batchCount > 0) {
                     DialogSectionLabel(stringResource(R.string.download_dialog_section_files))
                     SettingsSection(colors.dialogSectionBackground, bottomSpacing = 8.dp) {
@@ -481,36 +438,6 @@ fun DownloadRequestDialog(
                                 FluxGetSwitch(checked = unmeteredOnly)
                             }
 
-                            if (showSplitAndMultithreading) {
-                                Text(
-                                    stringResource(R.string.download_split_parts_title), color = colors.onSurface,
-                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp)
-                                )
-                                Text(
-                                    autoOrCountLabel(splitParts, R.plurals.download_split_parts_value),
-                                    color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)
-                                )
-                                FluxGetSlider(
-                                    value = autoSliderPosition(splitParts, 32).toFloat(),
-                                    onValueChange = { splitParts = autoSliderValue(it.toInt(), 32) },
-                                    valueRange = 1f..33f, steps = 31
-                                )
-
-                                Text(
-                                    stringResource(R.string.download_multithreading_title), color = colors.onSurface,
-                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp)
-                                )
-                                Text(
-                                    autoOrCountLabel(multithreadingParts, R.plurals.download_multithreading_value),
-                                    color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)
-                                )
-                                FluxGetSlider(
-                                    value = autoSliderPosition(multithreadingParts, 8).toFloat(),
-                                    onValueChange = { multithreadingParts = autoSliderValue(it.toInt(), 8) },
-                                    valueRange = 1f..9f, steps = 7
-                                )
-                            }
-
                             if (showConcurrentSegments) {
                                 Text(
                                     stringResource(R.string.download_concurrent_segments_title), color = colors.onSurface,
@@ -585,7 +512,6 @@ fun DownloadRequestDialog(
                 }
             }
         }
-    }
 
     ConfirmDialogHost(blockingError) { blockingError = null }
 }

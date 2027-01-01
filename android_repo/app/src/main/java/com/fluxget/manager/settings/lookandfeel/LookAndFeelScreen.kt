@@ -15,8 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fluxget.manager.R
 import com.fluxget.manager.appicon.AppIcon
-import com.fluxget.manager.customtheme.customAccentLabel
-import com.fluxget.manager.customtheme.isCustomAccent
 import com.fluxget.manager.settings.common.RowDivider
 import com.fluxget.manager.settings.common.SettingsGroup
 import com.fluxget.manager.settings.common.SettingsRow
@@ -89,11 +87,7 @@ fun LookAndFeelScreen(
             SettingsRow(
                 LookAndFeelSettings.ACCENT,
                 onClick = { state.openDialog = LookAndFeelDialog.ACCENT },
-                valueLabel = if (isCustomAccent(state.accent)) {
-                    customAccentLabel(context, state.accent)
-                } else {
-                    stringResource(accentTitleRes(state.accent))
-                },
+                valueLabel = stringResource(accentTitleRes(state.accent)),
                 trailing = {
                     Box(
                         modifier = Modifier

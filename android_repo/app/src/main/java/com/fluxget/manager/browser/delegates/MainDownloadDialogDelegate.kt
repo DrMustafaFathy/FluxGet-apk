@@ -94,7 +94,7 @@ internal fun MainActivity.showTorrentPreview(sourceUri: String, contentUri: Stri
             TorrentPreviewDialog(
                 request = request,
                 onDismiss = { overlayContent = null },
-                onStartDownload = { metadata, selectedIndices ->
+                onStartDownload = { metadata, selectedIndices, sequentialDownload ->
                     overlayContent = null
                     val unmeteredOnly = PreferenceManager.getDefaultSharedPreferences(this)[DownloadSettingsKeys.UNMETERED_ONLY]
                     val proceed: (Boolean) -> Unit = { effectiveUnmetered ->
@@ -104,7 +104,8 @@ internal fun MainActivity.showTorrentPreview(sourceUri: String, contentUri: Stri
                                 metadata = metadata,
                                 selectedIndices = selectedIndices,
                                 sourceUri = sourceUri,
-                                unmeteredOnlyOverride = effectiveUnmetered
+                                unmeteredOnlyOverride = effectiveUnmetered,
+                                sequentialDownload = sequentialDownload
                             )
                             if (item != null) {
                                 showFluxGetSnackbar(

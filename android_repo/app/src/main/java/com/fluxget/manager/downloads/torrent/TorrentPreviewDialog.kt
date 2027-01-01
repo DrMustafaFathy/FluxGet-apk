@@ -54,6 +54,7 @@ import com.fluxget.manager.ui.FluxGetDialog
 import com.fluxget.manager.ui.FluxGetDialogButton
 import com.fluxget.manager.ui.FluxGetDialogButtonStyle
 import com.fluxget.manager.ui.FluxGetDialogFooter
+import com.fluxget.manager.ui.FluxGetSwitch
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
 import com.fluxget.manager.util.formatFileSize
@@ -75,7 +76,7 @@ data class TorrentPreviewRequest(
 fun TorrentPreviewDialog(
     request: TorrentPreviewRequest,
     onDismiss: () -> Unit,
-    onStartDownload: (metadata: TorrentMetadata, selectedIndices: List<Int>) -> Unit
+    onStartDownload: (metadata: TorrentMetadata, selectedIndices: List<Int>, sequentialDownload: Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val colors = LocalFluxGetColors.current
@@ -84,6 +85,7 @@ fun TorrentPreviewDialog(
     var errorMessage by remember(request) { mutableStateOf<String?>(null) }
     var metadata by remember(request) { mutableStateOf<TorrentMetadata?>(null) }
     var selectedIndices by remember(request) { mutableStateOf<Set<Int>>(emptySet()) }
+    var sequentialDownload by remember(request) { mutableStateOf(false) }
     var retryToken by remember(request) { mutableStateOf(0) }
 
     LaunchedEffect(request, retryToken) {
@@ -126,7 +128,7 @@ fun TorrentPreviewDialog(
                         style = FluxGetDialogButtonStyle.PRIMARY,
                         onClick = {
                             if (currentMeta != null && selectedIndices.isNotEmpty()) {
-                                onStartDownload(currentMeta, selectedIndices.sorted())
+                                onStartDownload(currentMeta, selectedIndices.sorted(), sequentialDownload)
                             }
                         }
                     )
@@ -257,6 +259,33 @@ fun TorrentPreviewDialog(
                                 }
                             }
                         }
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(FluxGetRadius.Tile))
+                            .background(colors.surfaceVariant.copy(alpha = 0.5f))
+                            .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Tile))
+                            .clickable { sequentialDownload = !sequentialDownload }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                            Text(
+                                stringResource(R.string.torrent_sequential_title),
+                                color = colors.onSurface,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(R.string.torrent_sequential_summary),
+                                color = colors.secondaryText,
+                                fontSize = 11.5.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
+                        }
+                        FluxGetSwitch(checked = sequentialDownload)
                     }
                 }
             }

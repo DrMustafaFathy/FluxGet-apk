@@ -5,10 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import com.fluxget.manager.customtheme.CUSTOM_THEME_REVISION_PREF
-import com.fluxget.manager.customtheme.isCustomAccent
-import com.fluxget.manager.customtheme.resolveCustomPalette
-import com.fluxget.manager.customtheme.toFluxGetColors
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
@@ -94,9 +90,7 @@ private fun FluxGetColors(resolved: FluxGetResolvedTheme) = FluxGetColors(
 )
 
 fun resolveFluxGetColors(context: Context, isLight: Boolean, accent: String, intensity: SurfaceIntensity): FluxGetColors {
-    val palette = resolveCustomPalette(context, accent, isLight)
-    if (palette != null) return palette.toFluxGetColors(isLight)
-    val safeAccent = if (isCustomAccent(accent)) "material_you" else accent
+    val safeAccent = if (accent.startsWith("custom:")) DEFAULT_ACCENT else accent
     return FluxGetColors(resolveFluxGetTheme(context, if (isLight) "light" else "dark", safeAccent, intensity))
 }
 
@@ -115,9 +109,7 @@ fun FluxGetComposeTheme(theme: String = rememberAppTheme(), content: @Composable
     val accent = prefs[AppearancePrefs.ACCENT]
     val intensity = prefs[AppearancePrefs.INTENSITY]
 
-    val revision = prefs.getLong(CUSTOM_THEME_REVISION_PREF, 0L)
-
-    val fluxgetColors = remember(resolvedTheme, accent, intensity, revision) {
+    val fluxgetColors = remember(resolvedTheme, accent, intensity) {
         resolveFluxGetColors(context, isLightTheme, accent, intensity)
     }
 

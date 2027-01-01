@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
-import io.noties.markwon.Markwon
 
 @Composable
 private fun DocumentViewerContent(state: DocumentViewerUiState) {
@@ -52,7 +51,7 @@ private fun DocumentViewerContent(state: DocumentViewerUiState) {
                 update = { tv ->
                     tv.setTextColor(onSurfaceArgb)
                     tv.setLinkTextColor(linkArgb)
-                    Markwon.create(tv.context).setMarkdown(tv, state.markdown.orEmpty())
+                    tv.text = state.markdown.orEmpty()
                 }
             )
         }

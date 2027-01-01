@@ -24,7 +24,6 @@ import com.fluxget.manager.R
 import com.fluxget.manager.base.FluxGetActivity
 import com.fluxget.manager.downloads.DownloadNotificationHelper
 import com.fluxget.manager.downloads.DownloadsActivity
-import com.fluxget.manager.customtheme.isCustomAccent
 import com.fluxget.manager.privacy.PrivacyPrefs
 import com.fluxget.manager.ui.DocumentViewer
 import com.fluxget.manager.ui.OverlayHostActivity
@@ -100,7 +99,7 @@ class SetupActivity : FluxGetActivity(), OverlayHostActivity {
             webRtcProtection = prefs.getBoolean(PrivacyPrefs.WEBRTC_PROTECTION, PrivacyPrefs.DEFAULT_WEBRTC_PROTECTION)
             clearOnExit = prefs.getBoolean(PrivacyPrefs.CLEAR_ON_EXIT, PrivacyPrefs.DEFAULT_CLEAR_ON_EXIT)
             screenshotBlocking = prefs.getBoolean(PrivacyPrefs.SCREENSHOT_BLOCKING, PrivacyPrefs.DEFAULT_SCREENSHOT_BLOCKING)
-            showAllAccents = accent !in SetupCuratedAccents && !isCustomAccent(accent)
+            showAllAccents = accent !in SetupCuratedAccents
             notificationsGranted = notificationsAllowed(this@SetupActivity)
             notificationsAsked = prefs.getBoolean(PREF_NOTIFICATIONS_ASKED, false)
             liveUpdatesAllowed = DownloadNotificationHelper.canPostLiveUpdates(this@SetupActivity)

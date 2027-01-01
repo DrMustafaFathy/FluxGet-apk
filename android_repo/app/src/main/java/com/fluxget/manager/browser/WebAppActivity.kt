@@ -7,7 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.core.graphics.ColorUtils
 import androidx.preference.PreferenceManager
-import com.fluxget.manager.customtheme.resolveThemeChrome
+import com.fluxget.manager.ui.theme.resolveThemeChrome
 import com.fluxget.manager.shortcuts.ShortcutIconRenderer
 import com.fluxget.manager.shortcuts.ShortcutStore
 import com.fluxget.manager.shortcuts.WebAppShortcut

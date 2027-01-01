@@ -7,7 +7,7 @@ import android.webkit.WebView
 import androidx.preference.PreferenceManager
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewFeature
-import com.fluxget.manager.customtheme.resolveThemeChrome
+import com.fluxget.manager.ui.theme.resolveThemeChrome
 import com.fluxget.manager.ui.theme.ThemeMode
 import com.fluxget.manager.util.ignoreErrors
 import org.json.JSONArray
