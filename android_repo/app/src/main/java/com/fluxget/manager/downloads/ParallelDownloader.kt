@@ -732,7 +732,6 @@ internal object ParallelDownloader {
                             throw CancellationException("removed")
                         }
                         val current = snapshot()
-                        val encoded = PartMap.encode(current)
                         val total = current.sumOf { it.done.get() }
                         val now = System.currentTimeMillis()
                         if (total != previousTotal.get()) {
@@ -753,28 +752,33 @@ internal object ParallelDownloader {
                                 }
                             }
                         }
-                        item = item.copy(
-                            bytesDownloaded = total,
-                            partMap = encoded,
-                            partProgress = current.map { (it.done.get().toFloat() / it.length).coerceIn(0f, 1f) },
-                            activeConnections = activeWorkers.get(),
-                            speedBytesPerSec = sampledSpeed
-                        )
-                        if (total - lastNotifyBytes >= 65536L || sampledSpeed != lastPublishedSpeed) {
-                            lastNotifyBytes = total
-                            lastPublishedSpeed = sampledSpeed
-                            DownloadNotificationHelper.showProgressNotificationThrottled(context, item)
-                            FluxGetDownloadManager.publish(item)
-                        }
-                        if (now - lastCheckpoint >= CHECKPOINT_INTERVAL_MS) {
-                            lastCheckpoint = now
-                            try {
-                                withContext(Dispatchers.IO) { runInterruptible { writer.flush() } }
-                                lastSavedMap = encoded
-                                lastSavedBytes = total
-                                FluxGetDownloadManager.checkpointProgress(id, total, 0L, "", encoded, item.generation)
-                            } catch (e: IOException) {
-                                fatal.compareAndSet(null, writeFailure(e))
+                        val shouldPublish = total - lastNotifyBytes >= 65536L || sampledSpeed != lastPublishedSpeed
+                        val shouldCheckpoint = now - lastCheckpoint >= CHECKPOINT_INTERVAL_MS
+                        if (shouldPublish || shouldCheckpoint) {
+                            val encoded = PartMap.encode(current)
+                            if (shouldPublish) {
+                                lastNotifyBytes = total
+                                lastPublishedSpeed = sampledSpeed
+                                item = item.copy(
+                                    bytesDownloaded = total,
+                                    partMap = encoded,
+                                    partProgress = current.map { (it.done.get().toFloat() / it.length).coerceIn(0f, 1f) },
+                                    activeConnections = activeWorkers.get(),
+                                    speedBytesPerSec = sampledSpeed
+                                )
+                                DownloadNotificationHelper.showProgressNotificationThrottled(context, item)
+                                FluxGetDownloadManager.publish(item)
+                            }
+                            if (shouldCheckpoint) {
+                                lastCheckpoint = now
+                                try {
+                                    withContext(Dispatchers.IO) { runInterruptible { writer.flush() } }
+                                    lastSavedMap = encoded
+                                    lastSavedBytes = total
+                                    FluxGetDownloadManager.checkpointProgress(id, total, 0L, "", encoded, item.generation)
+                                } catch (e: IOException) {
+                                    fatal.compareAndSet(null, writeFailure(e))
+                                }
                             }
                         }
                         val tailPhase = inTailPhase(now)
