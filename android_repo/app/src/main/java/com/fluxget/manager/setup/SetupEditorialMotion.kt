@@ -55,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -74,18 +73,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fluxget.manager.R
-import com.fluxget.manager.ui.FluxGlassBadge
 import com.fluxget.manager.ui.ThemeSwatchUtils
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.theme.FluxGetGlassPalette
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.ui.theme.rememberReducedMotion
-import com.fluxget.manager.ui.theme.tabular
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -180,7 +179,7 @@ private fun EditorialProgressBar(count: Int, current: Int, modifier: Modifier = 
                     .weight(if (i == current) 1.4f else 1f)
                     .height(4.dp)
                     .clip(CircleShape)
-                    .background(colors.onSurface.copy(alpha = 0.14f))
+                    .background(colors.divider)
             ) {
                 Box(
                     modifier = Modifier
@@ -188,7 +187,7 @@ private fun EditorialProgressBar(count: Int, current: Int, modifier: Modifier = 
                         .height(4.dp)
                         .clip(CircleShape)
                         .background(
-                            if (i <= current) colors.primary else Color.Transparent
+                            if (i <= current) colors.buttonBackground else Color.Transparent
                         )
                 )
             }
@@ -218,7 +217,7 @@ internal fun TwoToneHeadline(
     Text(
         text = text,
         style = MaterialTheme.typography.headlineLarge.copy(
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.Bold
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -237,17 +236,17 @@ internal fun EditorialActionButton(
     val colors = LocalFluxGetColors.current
     val interaction = remember { MutableInteractionSource() }
     val container by animateColorAsState(
-        targetValue = if (dimmed) colors.surfaceVariant else colors.primary,
+        targetValue = if (dimmed) colors.surfaceVariant else colors.buttonBackground,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "editorial_cta_bg"
     )
     val content by animateColorAsState(
-        targetValue = if (dimmed) colors.secondaryText else colors.onPrimary,
+        targetValue = if (dimmed) colors.secondaryText else colors.buttonTextColor,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "editorial_cta_fg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (dimmed) colors.divider else colors.primary,
+        targetValue = if (dimmed) colors.divider else colors.buttonBackground,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "editorial_cta_border"
     )
@@ -271,7 +270,7 @@ internal fun EditorialActionButton(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -295,7 +294,8 @@ internal fun EditorialActionButton(
 @Composable
 internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
     val colors = LocalFluxGetColors.current
-    val primary = colors.primary
+    val dotPrimary = colors.buttonBackground
+    val dotSecondary = colors.liveEmerald
     val reducedMotion = rememberReducedMotion()
     val phase = if (reducedMotion) {
         0.5f
@@ -344,7 +344,7 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                 c.y + sin(dot1Angle) * baseR * 0.78f
             )
             drawCircle(
-                color = primary,
+                color = dotPrimary,
                 radius = 4.5.dp.toPx(),
                 center = dot1Pos
             )
@@ -354,13 +354,13 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                 c.y + sin(dot2Angle) * baseR * 1.0f
             )
             drawCircle(
-                color = divider,
+                color = dotSecondary,
                 radius = 3.5.dp.toPx(),
                 center = dot2Pos
             )
         }
 
-        // Solid flat emblem card
+        // Solid flat emblem card displaying the two-tone Cobalt Pulse logo
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -369,25 +369,16 @@ internal fun KineticSpectrumHero(modifier: Modifier = Modifier) {
                     translationY = if (reducedMotion) 0f else sin(phase) * 4.dp.toPx()
                 }
                 .fluxGlassSurface(
-                    shape = RoundedCornerShape(FluxGetRadius.GlassSheet),
+                    shape = RoundedCornerShape(FluxGetRadius.Sheet),
                     strong = true,
                     tintOverride = surfaceColor
                 )
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(58.dp)
-                    .clip(RoundedCornerShape(FluxGetRadius.Card))
-                    .background(primary)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_fluxget_logo),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(colors.onPrimary),
-                    modifier = Modifier.size(32.dp)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_fluxget_logo),
+                contentDescription = null,
+                modifier = Modifier.size(58.dp)
+            )
         }
     }
 }
@@ -457,7 +448,8 @@ internal fun ThemeLivePreviewHero(
             surface = oppositeSurface,
             border = oppositeInk.copy(alpha = 0.16f),
             ink = oppositeInk,
-            accent = colors.primary,
+            accent = colors.buttonBackground,
+            accentInk = colors.buttonTextColor,
             progress = 0.42f,
             modifier = Modifier
                 .width(178.dp)
@@ -475,7 +467,8 @@ internal fun ThemeLivePreviewHero(
             surface = colors.surfaceVariant,
             border = colors.divider,
             ink = colors.onSurface,
-            accent = colors.primary,
+            accent = colors.buttonBackground,
+            accentInk = colors.buttonTextColor,
             progress = 0.76f,
             badgeIcon = modeIcon,
             modifier = Modifier
@@ -496,6 +489,7 @@ private fun MiniFluxGetPreviewCard(
     border: Color,
     ink: Color,
     accent: Color,
+    accentInk: Color,
     progress: Float,
     modifier: Modifier = Modifier,
     badgeIcon: ImageVector? = null
@@ -516,13 +510,12 @@ private fun MiniFluxGetPreviewCard(
             Image(
                 painter = painterResource(R.drawable.ic_fluxget_logo),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(accent),
                 modifier = Modifier.size(20.dp)
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = ink,
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
@@ -586,18 +579,32 @@ private fun MiniFluxGetPreviewCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                FluxGlassBadge(
-                    text = "${(progress * 100).roundToInt()}%",
-                    containerColor = accent.copy(alpha = 0.16f),
-                    contentColor = accent
-                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(accent)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "${(progress * 100).roundToInt()}%",
+                        color = accentInk,
+                        maxLines = 1,
+                        softWrap = false,
+                        style = FluxGetMonoStyle.copy(
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
             }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(4.dp)
                     .clip(CircleShape)
-                    .background(ink.copy(alpha = 0.12f))
+                    .background(ink.copy(alpha = 0.14f))
             ) {
                 Box(
                     modifier = Modifier
@@ -621,7 +628,8 @@ internal fun LiveUpdateHaloHero(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
-    val primary = colors.primary
+    val primary = colors.buttonBackground
+    val primaryText = colors.primary
     val emerald = colors.liveEmerald
     val reducedMotion = rememberReducedMotion()
     val pulse: Float
@@ -654,6 +662,7 @@ internal fun LiveUpdateHaloHero(
     }
     val effectiveProgress = if (notificationsGranted) 1f else progress
     val accent = if (notificationsGranted) emerald else primary
+    val percentColor = if (notificationsGranted) emerald else primaryText
 
     Box(
         contentAlignment = Alignment.Center,
@@ -677,14 +686,14 @@ internal fun LiveUpdateHaloHero(
             }
         }
 
-        // Frosted glass live update pill notification preview
+        // Flat solid live update pill notification preview
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .width(262.dp)
                 .offset(y = (-2f + pulse * 4f).dp)
                 .fluxGlassSurface(
-                    shape = RoundedCornerShape(FluxGetRadius.GlassSheet),
+                    shape = RoundedCornerShape(FluxGetRadius.Sheet),
                     strong = true
                 )
                 .padding(horizontal = 14.dp, vertical = 14.dp)
@@ -707,7 +716,7 @@ internal fun LiveUpdateHaloHero(
                     Icon(
                         imageVector = if (done) Icons.Rounded.Check else Icons.Rounded.Download,
                         contentDescription = null,
-                        tint = if (done) FluxGetGlassPalette.CardStackInkDark else colors.onPrimary,
+                        tint = if (done) FluxGetGlassPalette.CardStackInkDark else colors.buttonTextColor,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -732,8 +741,12 @@ internal fun LiveUpdateHaloHero(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "${(effectiveProgress * 100).roundToInt()}%",
-                        style = MaterialTheme.typography.labelMedium.tabular(),
-                        color = accent
+                        style = FluxGetMonoStyle.copy(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = percentColor
                     )
                 }
                 Box(
@@ -741,7 +754,7 @@ internal fun LiveUpdateHaloHero(
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(CircleShape)
-                        .background(colors.onSurface.copy(alpha = 0.12f))
+                        .background(colors.divider)
                 ) {
                     Box(
                         modifier = Modifier

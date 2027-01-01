@@ -67,6 +67,7 @@ import androidx.preference.PreferenceManager
 import com.fluxget.manager.R
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.fluxGlassSurface
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
@@ -350,7 +351,8 @@ private fun LibrarySummaryRow(count: Int, bytes: Long, inset: Dp) {
     ) {
         Text(
             pluralStringResource(R.plurals.downloads_library_summary, count, count, formatFileSize(bytes)),
-            color = colors.secondaryText, fontSize = 12.sp
+            color = colors.secondaryText,
+            style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
         )
     }
 }
@@ -362,10 +364,11 @@ private fun LibrarySectionHeaderRow(bucket: LibraryBucket, count: Int, bytes: Lo
         Modifier.fillMaxWidth().height(LibrarySectionHeaderHeight).padding(start = inset, end = inset, bottom = 4.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        Text(bucketLabel(bucket), color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(bucketLabel(bucket), color = colors.onSurface, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Text(
             pluralStringResource(R.plurals.downloads_library_summary, count, count, formatFileSize(bytes)),
-            color = colors.secondaryText, fontSize = 12.sp
+            color = colors.secondaryText,
+            style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
         )
     }
 }
@@ -425,7 +428,7 @@ internal fun FilterChipPill(label: String, count: Int?, icon: ImageVector?, sele
     val colors = LocalFluxGetColors.current
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(50)
-    val content = if (selected) colors.onPrimary else colors.onSurface
+    val content = if (selected) colors.buttonTextColor else colors.onSurface
     Row(
         Modifier
             .minimumInteractiveComponentSize()
@@ -433,7 +436,7 @@ internal fun FilterChipPill(label: String, count: Int?, icon: ImageVector?, sele
             .fluxGetPressScale(interaction)
             .then(
                 if (selected) {
-                    Modifier.clip(shape).background(colors.primary)
+                    Modifier.clip(shape).background(colors.buttonBackground)
                 } else {
                     Modifier.fluxGlassSurface(shape = shape, strong = true)
                 }
@@ -453,7 +456,7 @@ internal fun FilterChipPill(label: String, count: Int?, icon: ImageVector?, sele
             Text(
                 count.toString(),
                 color = content.copy(alpha = if (selected) 0.85f else 0.65f),
-                style = MaterialTheme.typography.labelMedium.tabular(),
+                style = FluxGetMonoStyle.copy(fontSize = 12.sp),
                 maxLines = 1
             )
         }

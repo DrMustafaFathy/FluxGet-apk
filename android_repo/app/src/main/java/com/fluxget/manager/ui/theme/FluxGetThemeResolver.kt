@@ -44,17 +44,17 @@ internal data class FluxGetResolvedTheme(
     val isLight: Boolean
 )
 
-internal val FLUX_INDIGO_PRIMARY = Color(0xFF4F46E5)
-internal val FLUX_INDIGO_ON_PRIMARY = Color(0xFFF1F2F7)
-internal val FLUX_INDIGO_STROKE = Color(0xFF4F46E5)
-internal val FLUX_LIVE_EMERALD_DARK = Color(0xFF34D399)
-internal val FLUX_LIVE_EMERALD_LIGHT = Color(0xFF059669)
-internal val FLUX_ERROR_DARK = Color(0xFFF0645A)
-internal val FLUX_ERROR_LIGHT = Color(0xFFDC2626)
-internal val FLUX_CAPSULE_BG_DARK = Color(0xFF222533)
-internal val FLUX_CAPSULE_BG_LIGHT = Color(0xFFE6E9F0)
-internal val FLUX_CAPSULE_BORDER_DARK = Color(0xFF333748)
-internal val FLUX_CAPSULE_BORDER_LIGHT = Color(0xFFD2D6E2)
+internal val FLUX_INDIGO_PRIMARY = Color(0xFF2563EB)
+internal val FLUX_INDIGO_ON_PRIMARY = Color(0xFFEEEFFF)
+internal val FLUX_INDIGO_STROKE = Color(0xFFB4C5FF)
+internal val FLUX_LIVE_EMERALD_DARK = Color(0xFF4EDEA3)
+internal val FLUX_LIVE_EMERALD_LIGHT = Color(0xFF006C49)
+internal val FLUX_ERROR_DARK = Color(0xFFFFB4AB)
+internal val FLUX_ERROR_LIGHT = Color(0xFFBA1A1A)
+internal val FLUX_CAPSULE_BG_DARK = Color(0xFF292931)
+internal val FLUX_CAPSULE_BG_LIGHT = Color(0xFFDCE9FF)
+internal val FLUX_CAPSULE_BORDER_DARK = Color(0xFF46464E)
+internal val FLUX_CAPSULE_BORDER_LIGHT = Color(0xFFC3C6D7)
 internal val FLUX_CAPSULE_GLOW_DARK = Color.Transparent
 internal val FLUX_CAPSULE_GLOW_LIGHT = Color.Transparent
 
@@ -105,11 +105,11 @@ private fun materialYouBase(context: Context, isLight: Boolean): FluxGetResolved
     )
 }
 
-private val ON_DARK = Color(0xFFF1F2F7)
-private val ON_DARK_MEDIUM = Color(0xFF9CA1B3)
-private val ON_LIGHT = Color(0xFF161821)
-private val ON_LIGHT_MEDIUM = Color(0xFF585D70)
-private val INK_DARK = Color(0xFF161821)
+private val ON_DARK = Color(0xFFE3E1EC)
+private val ON_DARK_MEDIUM = Color(0xFFC6C5CF)
+private val ON_LIGHT = Color(0xFF0B1C30)
+private val ON_LIGHT_MEDIUM = Color(0xFF434655)
+private val INK_DARK = Color(0xFF0B1C30)
 
 private fun contrastOn(background: Color): Color =
     if (background.luminance() > 0.50f) INK_DARK else ON_DARK
@@ -131,17 +131,25 @@ private fun accentTheme(
     val scheme = if (isLight) M3_LIGHT else M3_DARK
     val buttonBg = if (isFluxIndigoDefault) FLUX_INDIGO_PRIMARY else if (isLight) tones.primary else darkButton
     val buttonInk = if (isFluxIndigoDefault) FLUX_INDIGO_ON_PRIMARY else contrastOn(buttonBg)
-    val onPrimary = if (isFluxIndigoDefault) FLUX_INDIGO_ON_PRIMARY else contrastOn(tones.primary)
+    val onPrimary = if (isFluxIndigoDefault) {
+        if (isLight) Color(0xFFFFFFFF) else Color(0xFF002A78)
+    } else contrastOn(tones.primary)
     val divider = if (isFluxIndigoDefault) tones.popupStroke else lerp(surfaces.surface, onSurface, if (isLight) 0.12f else 0.14f)
     val surfaceVariant = if (isFluxIndigoDefault) surfaces.addressBar else lerp(surfaces.surface, onSurface, if (isLight) 0.055f else 0.09f)
     val cardBackground = if (isFluxIndigoDefault) surfaces.surface else elevatedCardColor(surfaces.surface, onSurface, isLight)
-    val popupBackground = if (isFluxIndigoDefault) surfaces.surface else elevatedPopupColor(surfaces.surface, onSurface, isLight)
+    val popupBackground = if (isFluxIndigoDefault) {
+        if (isLight) surfaces.surface else surfaces.addressBar
+    } else elevatedPopupColor(surfaces.surface, onSurface, isLight)
     val error = if (isFluxIndigoDefault) {
         if (isLight) FLUX_ERROR_LIGHT else FLUX_ERROR_DARK
     } else {
         scheme.error
     }
-    val accentStroke = if (isFluxIndigoDefault) FLUX_INDIGO_STROKE else tones.primary
+    val errorContainer = if (isFluxIndigoDefault && !isLight) Color(0xFF93000B) else scheme.errorContainer
+    val onErrorContainer = if (isFluxIndigoDefault && !isLight) Color(0xFFFFDAD6) else scheme.onErrorContainer
+    val accentStroke = if (isFluxIndigoDefault) {
+        if (isLight) tones.primary else FLUX_INDIGO_STROKE
+    } else tones.primary
     val liveEmerald = if (isLight) FLUX_LIVE_EMERALD_LIGHT else FLUX_LIVE_EMERALD_DARK
     val capsuleBg = if (isFluxIndigoDefault) {
         if (isLight) FLUX_CAPSULE_BG_LIGHT else FLUX_CAPSULE_BG_DARK
@@ -176,8 +184,8 @@ private fun accentTheme(
         iconTint = tones.primary,
         cardBackground = cardBackground,
         error = error,
-        errorContainer = scheme.errorContainer,
-        onErrorContainer = scheme.onErrorContainer,
+        errorContainer = errorContainer,
+        onErrorContainer = onErrorContainer,
         accentStroke = accentStroke,
         liveEmerald = liveEmerald,
         capsuleBackground = capsuleBg,

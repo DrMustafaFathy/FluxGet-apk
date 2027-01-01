@@ -1113,8 +1113,8 @@
     <string name="setup_theme_subtitle">Pick a look that suits you. You can always change this later in Settings.</string>
 
     <string name="pref_accent_color_title">Accent Color</string>
-    <string name="accent_default">Monochrome</string>
-    <string name="accent_default_desc">Neutral grayscale tones across the UI</string>
+    <string name="accent_default">Cobalt Pulse</string>
+    <string name="accent_default_desc">Neutral charcoal with cobalt blue and emerald accents</string>
     <string name="accent_material_you">Material You</string>
     <string name="accent_material_you_desc">Dynamic colors based on your wallpaper</string>
     <string name="setup_layout_title">Browser Layout</string>

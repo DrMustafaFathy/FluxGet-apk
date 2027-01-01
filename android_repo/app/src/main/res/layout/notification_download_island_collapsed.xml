@@ -18,9 +18,25 @@
         android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_island_shade_thumb">
+
+            <TextView
+                android:id="@+id/island_ext_badge"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="@color/island_shade_title"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/island_thumb"
@@ -71,12 +87,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="monospace"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
             android:textColor="@color/island_shade_title"
-            android:textSize="13.5sp" />
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/island_primary"

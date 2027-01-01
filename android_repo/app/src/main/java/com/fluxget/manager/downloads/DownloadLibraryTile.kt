@@ -1,6 +1,7 @@
 package com.fluxget.manager.downloads
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.formatFileSize
 import com.fluxget.manager.util.formatRelativeTimestamp
 import kotlin.math.roundToInt
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 
 private class TileRects(
@@ -423,7 +425,7 @@ private fun TileMeta(
     Column(modifier = modifier, horizontalAlignment = Alignment.End) {
         Text(
             text = texts.meta,
-            style = MaterialTheme.typography.labelMedium.tileSized(style.metaSize).tabular(),
+            style = FluxGetMonoStyle.tileSized(style.metaSize),
             color = colors.secondaryText,
             maxLines = 1
         )
@@ -441,15 +443,16 @@ private fun TileMeta(
 @Composable
 private fun TileChip(text: String, style: TileStyle) {
     val colors = LocalFluxGetColors.current
+    val shape = RoundedCornerShape(FluxGetRadius.XSmall)
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall.tileSized(style.chipSize),
-        fontWeight = FontWeight.Bold,
-        color = colors.accentStroke,
+        style = FluxGetMonoStyle.tileSized(style.chipSize),
+        color = colors.onSurface,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(FluxGetRadius.XSmall))
+            .clip(shape)
             .background(colors.surfaceVariant)
+            .border(1.dp, colors.divider, shape)
             .padding(horizontal = style.chipPaddingH, vertical = style.chipPaddingV)
     )
 }

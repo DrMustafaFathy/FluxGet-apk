@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.fluxget.manager.ui.FluxGetDropdownMenu
 import com.fluxget.manager.ui.rememberMaxContentWidth
 import com.fluxget.manager.ui.theme.FluxGetColors
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
@@ -195,17 +196,17 @@ fun SettingsValueBadge(
     val colors = LocalFluxGetColors.current
     Surface(
         shape = RoundedCornerShape(FluxGetRadius.Small),
-        color = colors.primary.copy(alpha = 0.12f),
+        color = colors.surfaceVariant,
+        border = BorderStroke(1.dp, colors.divider),
         modifier = modifier
     ) {
         Text(
             text = text,
             color = colors.primary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR_NUMS_FEATURE),
+            style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
         )
     }

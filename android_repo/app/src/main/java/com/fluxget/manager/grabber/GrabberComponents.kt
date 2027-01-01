@@ -74,6 +74,7 @@ import com.fluxget.manager.ui.FluxGetDropdownMenu
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.rememberFluxGetFavicon
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.tabular
@@ -200,15 +201,15 @@ private fun DepthSelector(depth: Int, onChange: (Int) -> Unit, modifier: Modifie
                 Modifier
                     .size(width = 44.dp, height = 42.dp)
                     .clip(CircleShape)
-                    .background(if (selected) colors.primary else Color.Transparent)
+                    .background(if (selected) colors.buttonBackground else Color.Transparent)
                     .selectable(selected = selected, role = Role.RadioButton, onClick = { onChange(level) })
                     .semantics { contentDescription = description },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     level.toString(),
-                    color = if (selected) colors.onPrimary else colors.onSurface,
-                    style = MaterialTheme.typography.titleSmall.tabular()
+                    color = if (selected) colors.buttonTextColor else colors.onSurface,
+                    style = FluxGetMonoStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 )
             }
         }
@@ -270,7 +271,7 @@ private fun TypeChip(type: GrabberFileType, selected: Boolean, count: Int, onCli
         Icon(type.icon(), contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
         Text(stringResource(type.labelRes()), color = content, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         if (count > 0) {
-            Text(count.toString(), color = content.copy(alpha = 0.7f), fontSize = 12.sp)
+            Text(count.toString(), color = content.copy(alpha = 0.72f), style = FluxGetMonoStyle.copy(fontSize = 12.sp))
         }
     }
 }
@@ -307,7 +308,7 @@ internal fun GrabberGroupHeader(
         Spacer(Modifier.width(10.dp))
         Text(label, color = colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
         Spacer(Modifier.width(8.dp))
-        Text(count.toString(), color = colors.secondaryText, fontSize = 13.sp)
+        Text(count.toString(), color = colors.secondaryText, style = FluxGetMonoStyle.copy(fontSize = 12.sp))
         Spacer(Modifier.width(4.dp))
         Icon(
             if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
@@ -365,7 +366,7 @@ internal fun GrabberSelectionBar(
                         Text(
                             stringResource(R.string.grabber_selected_size, formatFileSize(bytes)),
                             color = colors.secondaryText,
-                            fontSize = 12.sp,
+                            style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -382,7 +383,7 @@ private fun DownloadSplitButton(onDownload: () -> Unit, onAddPaused: () -> Unit)
     val colors = LocalFluxGetColors.current
     var menuOpen by remember { mutableStateOf(false) }
     Row(
-        Modifier.clip(RoundedCornerShape(FluxGetRadius.Sheet)).background(colors.primary).height(48.dp),
+        Modifier.clip(RoundedCornerShape(FluxGetRadius.Sheet)).background(colors.buttonBackground).height(48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
@@ -390,16 +391,16 @@ private fun DownloadSplitButton(onDownload: () -> Unit, onAddPaused: () -> Unit)
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Rounded.Download, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Download, contentDescription = null, tint = colors.buttonTextColor, modifier = Modifier.size(18.dp))
             Text(
                 stringResource(R.string.action_download),
-                color = colors.onPrimary,
+                color = colors.buttonTextColor,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
         }
-        Box(Modifier.width(1.dp).height(24.dp).background(colors.onPrimary.copy(alpha = 0.3f)))
+        Box(Modifier.width(1.dp).height(24.dp).background(colors.buttonTextColor.copy(alpha = 0.28f)))
         Box {
             Box(
                 Modifier
@@ -411,7 +412,7 @@ private fun DownloadSplitButton(onDownload: () -> Unit, onAddPaused: () -> Unit)
                 Icon(
                     Icons.Rounded.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.grabber_more_download_options),
-                    tint = colors.onPrimary,
+                    tint = colors.buttonTextColor,
                     modifier = Modifier.size(22.dp)
                 )
             }

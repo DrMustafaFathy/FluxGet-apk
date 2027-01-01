@@ -52,6 +52,7 @@ import com.fluxget.manager.ui.FluxGetCheckbox
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.listscreen.ListMenuItem
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE
@@ -260,18 +261,34 @@ internal fun MediaCaptureRow(
         if (selectionMode) {
             FluxGetCheckbox(checked = selected, onCheckedChange = { onToggleSelect() })
         }
+        val badgeLabel = remember(media.format, media.kind) {
+            val clean = media.format.trim().uppercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+            when {
+                clean.isNotEmpty() && clean.length <= 4 -> clean
+                clean.length > 4 -> clean.take(4)
+                media.kind == MediaKind.VIDEO -> "VID"
+                media.kind == MediaKind.AUDIO -> "AUD"
+                else -> "SUB"
+            }
+        }
+        val badgeShape = RoundedCornerShape(FluxGetRadius.Tile)
         Box(
             Modifier
                 .size(42.dp)
-                .clip(RoundedCornerShape(FluxGetRadius.Tile))
-                .background(if (isVideo) colors.primary.copy(alpha = 0.14f) else colors.surfaceVariant),
+                .clip(badgeShape)
+                .background(if (isVideo) colors.primary.copy(alpha = 0.14f) else colors.surfaceVariant)
+                .border(1.dp, if (isVideo) colors.primary.copy(alpha = 0.4f) else colors.divider, badgeShape),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                mediaKindIcon(media.kind),
-                contentDescription = null,
-                tint = if (isVideo) colors.accentStroke else colors.iconTint,
-                modifier = Modifier.size(22.dp)
+            Text(
+                text = badgeLabel,
+                color = if (isVideo) colors.accentStroke else colors.onSurface,
+                style = FluxGetMonoStyle.copy(
+                    fontSize = if (badgeLabel.length >= 4) 10.sp else 11.5.sp,
+                    letterSpacing = 0.2.sp
+                ),
+                maxLines = 1,
+                softWrap = false
             )
             if (isMutedVideo) {
                 Box(
@@ -279,14 +296,15 @@ internal fun MediaCaptureRow(
                         .align(Alignment.BottomEnd)
                         .size(16.dp)
                         .clip(CircleShape)
-                        .background(colors.cardBackground),
+                        .background(colors.cardBackground)
+                        .border(1.dp, colors.divider, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.VolumeOff,
                         contentDescription = stringResource(R.string.media_capture_no_audio_badge),
                         tint = colors.colorError,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(10.dp)
                     )
                 }
             }
@@ -296,9 +314,7 @@ internal fun MediaCaptureRow(
                 Text(
                     title,
                     color = colors.onSurface,
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -307,11 +323,12 @@ internal fun MediaCaptureRow(
                     Text(
                         stringResource(R.string.media_capture_best_badge),
                         color = colors.accentStroke,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = FluxGetMonoStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.SemiBold),
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .padding(start = 8.dp)
-                            .clip(RoundedCornerShape(5.dp))
+                            .clip(RoundedCornerShape(FluxGetRadius.XSmall))
                             .background(colors.primary.copy(alpha = 0.16f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
@@ -321,11 +338,9 @@ internal fun MediaCaptureRow(
                 Text(
                     summaryLine,
                     color = colors.secondaryText,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS_FEATURE),
+                    style = FluxGetMonoStyle.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.Normal),
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }

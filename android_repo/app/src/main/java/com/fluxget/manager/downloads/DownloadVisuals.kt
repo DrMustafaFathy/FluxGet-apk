@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -89,6 +90,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import android.content.Context
 import android.net.Uri
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 
 sealed interface DownloadRowProgress {
@@ -98,10 +100,17 @@ sealed interface DownloadRowProgress {
 }
 
 @Composable
-internal fun SpeedGraph(samples: List<Long>, color: Color, modifier: Modifier = Modifier) {
+internal fun SpeedGraph(
+    samples: List<Long>,
+    color: Color,
+    modifier: Modifier = Modifier,
+    fillColor: Color = color,
+    fillAlpha: Float = 0.22f,
+    endpointColor: Color = color
+) {
     val baseline = LocalFluxGetColors.current.divider.copy(alpha = 0.65f)
     Canvas(modifier) {
-        val stroke = 2.dp.toPx()
+        val stroke = 2.5.dp.toPx()
         val usableHeight = size.height - stroke * 2.5f
         drawLine(
             baseline,
@@ -132,9 +141,73 @@ internal fun SpeedGraph(samples: List<Long>, color: Color, modifier: Modifier = 
             lineTo(points.first().x, size.height)
             close()
         }
-        drawPath(area, color = color.copy(alpha = 0.08f))
+        drawPath(area, color = fillColor.copy(alpha = fillAlpha))
         drawPath(line, color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(color, radius = 3.5.dp.toPx(), center = points.last())
+        drawCircle(endpointColor, radius = 3.5.dp.toPx(), center = points.last())
+    }
+}
+
+internal fun extractFileExtension(filename: String): String {
+    val clean = filename.substringBefore('?').substringBefore('#').trim()
+    val raw = clean.substringAfterLast('.', "").uppercase()
+        .filter { it.isLetterOrDigit() }
+    return when {
+        raw.isEmpty() -> "FILE"
+        raw == "TORRENT" -> "TOR"
+        raw == "DOWNLOAD" -> "FILE"
+        raw.length <= 4 -> raw
+        else -> raw.take(3)
+    }
+}
+
+@Composable
+internal fun ExtensionBadge(
+    extension: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    selected: Boolean = false
+) {
+    val colors = LocalFluxGetColors.current
+    val shape = RoundedCornerShape(FluxGetRadius.Tile)
+    val badgeText = remember(extension) {
+        val clean = extension.trim().uppercase().filter { it.isLetterOrDigit() }
+        when {
+            clean.isEmpty() -> "FILE"
+            clean.length <= 4 -> clean
+            else -> clean.take(3)
+        }
+    }
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(if (selected) colors.buttonBackground else colors.surfaceVariant)
+            .border(
+                width = 1.dp,
+                color = if (selected) colors.buttonBackground else colors.divider,
+                shape = shape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = colors.buttonTextColor,
+                modifier = Modifier.size(size * 0.5f)
+            )
+        } else {
+            Text(
+                text = badgeText,
+                color = colors.onSurface,
+                style = FluxGetMonoStyle.copy(
+                    fontSize = if (badgeText.length >= 4) 10.sp else 12.sp,
+                    letterSpacing = 0.2.sp
+                ),
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
@@ -222,10 +295,14 @@ internal fun DownloadThumb(
     val bitmap = if (showPreview) {
         thumbnail?.bitmap?.takeIf { it.width >= minAcceptablePx && it.height >= minAcceptablePx }
     } else null
+    val badgeText = remember(item.filename) { extractFileExtension(item.filename) }
+    val thumbShape = RoundedCornerShape(corner)
+    val showBorder = bitmap == null && corner > 0.dp && !selected
     Box(
         modifier
-            .clip(RoundedCornerShape(corner))
-            .background(colors.surfaceVariant)
+            .clip(thumbShape)
+            .background(if (selected) colors.buttonBackground else colors.surfaceVariant)
+            .then(if (showBorder) Modifier.border(1.dp, colors.divider, thumbShape) else Modifier)
             .then(if (onSelectClick != null) Modifier.clickable(onClick = onSelectClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
@@ -238,11 +315,20 @@ internal fun DownloadThumb(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Icon(
-                fileTypePainter(item.filename),
-                contentDescription = stringResource(R.string.download_icon_desc),
-                tint = if (item.status == DownloadStatus.FAILED) colors.colorError else colors.accentStroke,
-                modifier = Modifier.size(iconSize)
+            val badgeSize = when {
+                iconSize >= 28.dp -> 14.sp
+                badgeText.length >= 4 -> 10.sp
+                else -> 12.sp
+            }
+            Text(
+                text = badgeText,
+                color = if (item.status == DownloadStatus.FAILED) colors.colorError else colors.onSurface,
+                style = FluxGetMonoStyle.copy(
+                    fontSize = badgeSize,
+                    letterSpacing = 0.2.sp
+                ),
+                maxLines = 1,
+                softWrap = false
             )
         }
         val durationMs = if (showPreview && bitmap != null) (thumbnail?.durationMs ?: 0L) else 0L
@@ -250,11 +336,8 @@ internal fun DownloadThumb(
             Text(
                 formatMediaDuration(durationMs),
                 color = Color.White,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = com.fluxget.manager.ui.theme.TABULAR_NUMS_FEATURE),
+                style = FluxGetMonoStyle.copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(4.dp)
@@ -264,8 +347,8 @@ internal fun DownloadThumb(
             )
         }
         if (selected) {
-            Box(Modifier.fillMaxSize().background(colors.primary.copy(alpha = 0.82f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimaryFixed, modifier = Modifier.size(iconSize))
+            Box(Modifier.fillMaxSize().background(colors.buttonBackground), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.buttonTextColor, modifier = Modifier.size(iconSize))
             }
         }
     }

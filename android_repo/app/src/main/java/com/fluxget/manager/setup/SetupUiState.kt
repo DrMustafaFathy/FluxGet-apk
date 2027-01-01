@@ -23,7 +23,7 @@ class SetupUiState(
     var consentNudge by mutableIntStateOf(0)
 
     var theme by mutableStateOf("system")
-    var accent by mutableStateOf("indigo")
+    var accent by mutableStateOf("default")
     var intensity by mutableStateOf(SurfaceIntensity.SOFT_TINT)
     var language by mutableStateOf("system")
     var showAllAccents by mutableStateOf(false)

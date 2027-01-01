@@ -20,45 +20,69 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fluxget.manager.R
 
 const val TABULAR_NUMS_FEATURE = "tnum"
+
+val OutfitFontFamily = FontFamily(
+    Font(R.font.outfit_semibold, FontWeight.SemiBold),
+    Font(R.font.outfit_bold, FontWeight.Bold)
+)
+
+val GeistFontFamily = FontFamily(
+    Font(R.font.geist_regular, FontWeight.Normal),
+    Font(R.font.geist_medium, FontWeight.Medium),
+    Font(R.font.geist_semibold, FontWeight.SemiBold)
+)
+
+val GeistMonoFontFamily = FontFamily(
+    Font(R.font.geist_mono_medium, FontWeight.Medium)
+)
+
+val FluxGetMonoStyle = TextStyle(
+    fontFamily = GeistMonoFontFamily,
+    fontWeight = FontWeight.Medium,
+    fontFeatureSettings = TABULAR_NUMS_FEATURE
+)
 
 fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = TABULAR_NUMS_FEATURE)
 
 val FluxGetMinTouchTarget = 48.dp
 val FluxGetTopBarHeight = 60.dp
-val FluxGetContrastInk = Color(0xFF1B1B1F)
-val FluxGetLightContrastInk = Color(0xFFF1F2F7)
+val FluxGetContrastInk = Color(0xFF0B1C30)
+val FluxGetLightContrastInk = Color(0xFFEEEFFF)
 
 fun fluxGetContrastInkFor(background: Color, threshold: Float = 0.5f): Color =
     if (background.luminance() > threshold) FluxGetContrastInk else FluxGetLightContrastInk
 
 object FluxGetIncognitoColors {
-    val CardBackground = Color(0xFF23202E)
-    val CardThumbnailBackground = Color(0xFF191722)
-    val OnCard = Color(0xFFF1EEF9)
-    val OnCardSecondary = Color(0xFFA8A1B8)
-    val Accent = Color(0xFFB4A9E0)
+    val CardBackground = Color(0xFF1E1F27)
+    val CardThumbnailBackground = Color(0xFF12131A)
+    val OnCard = Color(0xFFE3E1EC)
+    val OnCardSecondary = Color(0xFFC6C5CF)
+    val Accent = Color(0xFF89CEFF)
 }
 
 object FluxGetGlassPalette {
-    val CardStackInkDark = Color(0xFF161821)
-    val CardStackInkLight = Color(0xFFF1F2F7)
-    val ScrimDark = Color(0xFF0A0B0F)
-    val ScrimLight = Color(0xFF161821)
+    val CardStackInkDark = Color(0xFF12131A)
+    val CardStackInkLight = Color(0xFFF8F9FF)
+    val ScrimDark = Color(0xFF0D0E15)
+    val ScrimLight = Color(0xFF0B1C30)
 }
 
 object FluxGetRadius {
     val XSmall = 6.dp
-    val Small = 10.dp
+    val Small = 8.dp
     val Tile = 12.dp
-    val Medium = 14.dp
+    val Medium = 12.dp
     val Card = 16.dp
     val Large = 20.dp
-    val CardHero = 20.dp
+    val CardHero = 24.dp
     val Sheet = 24.dp
     val GlassSheet = 24.dp
 }
@@ -73,87 +97,102 @@ val FluxGetShapes = Shapes(
 
 val FluxGetTypography = Typography(
     displayLarge = TextStyle(
-        fontSize = 44.sp,
-        lineHeight = 48.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.2).sp,
-        fontFeatureSettings = TABULAR_NUMS_FEATURE
-    ),
-    displayMedium = TextStyle(
-        fontSize = 38.sp,
+        fontFamily = OutfitFontFamily,
+        fontSize = 36.sp,
         lineHeight = 42.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-1.0).sp,
         fontFeatureSettings = TABULAR_NUMS_FEATURE
     ),
-    displaySmall = TextStyle(
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
+    displayMedium = TextStyle(
+        fontFamily = OutfitFontFamily,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.8).sp,
         fontFeatureSettings = TABULAR_NUMS_FEATURE
     ),
-    headlineLarge = TextStyle(
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
+    displaySmall = TextStyle(
+        fontFamily = OutfitFontFamily,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.6).sp
+        letterSpacing = (-0.6).sp,
+        fontFeatureSettings = TABULAR_NUMS_FEATURE
     ),
-    headlineMedium = TextStyle(
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        fontWeight = FontWeight.Bold,
+    headlineLarge = TextStyle(
+        fontFamily = OutfitFontFamily,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.4).sp
     ),
-    headlineSmall = TextStyle(
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.3).sp
-    ),
-    titleLarge = TextStyle(
+    headlineMedium = TextStyle(
+        fontFamily = OutfitFontFamily,
         fontSize = 20.sp,
         lineHeight = 26.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.3).sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = OutfitFontFamily,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.2).sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = OutfitFontFamily,
+        fontSize = 19.sp,
+        lineHeight = 25.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.2).sp
     ),
     titleMedium = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 16.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.SemiBold
     ),
     titleSmall = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.SemiBold
     ),
     bodyLarge = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 15.sp,
         lineHeight = 21.sp,
         fontWeight = FontWeight.Normal
     ),
     bodyMedium = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontFamily = GeistFontFamily,
+        fontSize = 13.sp,
+        lineHeight = 19.sp,
         fontWeight = FontWeight.Normal
     ),
     bodySmall = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Normal
     ),
     labelLarge = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 14.sp,
         lineHeight = 18.sp,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.Medium
     ),
     labelMedium = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TABULAR_NUMS_FEATURE
     ),
     labelSmall = TextStyle(
+        fontFamily = GeistFontFamily,
         fontSize = 11.sp,
         lineHeight = 14.sp,
         fontWeight = FontWeight.Medium,

@@ -64,6 +64,7 @@ import com.fluxget.manager.ui.TabMenuOverflowMenu
 import com.fluxget.manager.ui.TabSelectionOverflowMenu
 import com.fluxget.manager.ui.listscreen.FluxGetSearchField
 import com.fluxget.manager.ui.status.formatCompactCount
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
 import com.fluxget.manager.ui.theme.tabular
@@ -157,8 +158,7 @@ internal fun TabMenuTopBar(
             } else {
                 Surface(
                     shape = CircleShape,
-                    color = colors.primary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, colors.accentStroke.copy(alpha = 0.35f)),
+                    color = colors.buttonBackground,
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .size(40.dp)
@@ -169,7 +169,7 @@ internal fun TabMenuTopBar(
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = addContentDesc,
-                            tint = colors.accentStroke,
+                            tint = colors.buttonTextColor,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -332,9 +332,10 @@ private fun TabSectionSegmentedToggle(
                     Text(
                         text = countText,
                         color = tint,
-                        style = MaterialTheme.typography.labelSmall.tabular(),
-                        fontSize = if (countText.length >= 3) 9.sp else 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = FluxGetMonoStyle.copy(
+                            fontSize = if (countText.length >= 3) 9.sp else 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
                         textAlign = TextAlign.Center,
                         maxLines = 1
                     )
@@ -396,12 +397,12 @@ private fun TabSectionSegment(
 ) {
     val colors = LocalFluxGetColors.current
     val bg by animateColorAsState(
-        targetValue = if (selected) colors.primary.copy(alpha = 0.16f) else Color.Transparent,
+        targetValue = if (selected) colors.buttonBackground else Color.Transparent,
         animationSpec = tween(160),
         label = "tabSectionBg"
     )
     val tint by animateColorAsState(
-        targetValue = if (selected) colors.accentStroke else colors.secondaryText,
+        targetValue = if (selected) colors.buttonTextColor else colors.secondaryText,
         animationSpec = tween(160),
         label = "tabSectionTint"
     )

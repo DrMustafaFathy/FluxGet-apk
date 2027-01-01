@@ -1,6 +1,7 @@
 package com.fluxget.manager.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,8 @@ fun LiveUpdatesGuideSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(FluxGetRadius.Large))
-                    .background(colors.surfaceVariant.copy(alpha = 0.65f))
+                    .background(colors.surfaceVariant)
+                    .border(1.dp, colors.divider, RoundedCornerShape(FluxGetRadius.Large))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -136,8 +138,8 @@ fun LiveUpdatesGuideSheet(
                         onOpenSettings()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary
+                        containerColor = colors.buttonBackground,
+                        contentColor = colors.buttonTextColor
                     ),
                     shape = CircleShape,
                     modifier = Modifier.weight(1.4f).height(48.dp)

@@ -40,38 +40,38 @@ private fun tones(
     strong = strong
 )
 
-internal const val DEFAULT_ACCENT = "indigo"
+internal const val DEFAULT_ACCENT = "default"
 internal const val MATERIAL_YOU_ACCENT = "material_you"
 
 internal val ACCENT_PALETTES: Map<String, AccentPalette> = mapOf(
     "default" to AccentPalette(
         light = tones(
-            primary = 0xFF4F46E5,
-            popupStroke = 0xFFD2D6E2,
-            surface = 0xFFF7F8FB,
-            background = 0xFFEFF1F6,
-            addressBar = 0xFFE6E9F0,
-            softSurface = 0xFFF7F8FB,
-            softBackground = 0xFFEFF1F6,
-            softAddressBar = 0xFFE6E9F0,
-            pureAddressBar = 0xFFE6E9F0,
-            pureCard = 0xFFF5F6FA,
-            strong = Surfaces(Color(0xFFF7F8FB), Color(0xFFE9ECF3), Color(0xFFDFE3EC))
+            primary = 0xFF004AC6,
+            popupStroke = 0xFFC3C6D7,
+            surface = 0xFFFFFFFF,
+            background = 0xFFF8F9FF,
+            addressBar = 0xFFE5EEFF,
+            softSurface = 0xFFFFFFFF,
+            softBackground = 0xFFF8F9FF,
+            softAddressBar = 0xFFE5EEFF,
+            pureAddressBar = 0xFFE5EEFF,
+            pureCard = 0xFFEFF4FF,
+            strong = Surfaces(Color(0xFFEFF4FF), Color(0xFFF8F9FF), Color(0xFFDCE9FF))
         ),
         dark = tones(
-            primary = 0xFF4F46E5,
-            popupStroke = 0xFF333748,
-            surface = 0xFF171922,
-            background = 0xFF0E0F14,
-            addressBar = 0xFF222533,
-            softSurface = 0xFF171922,
-            softBackground = 0xFF0E0F14,
-            softAddressBar = 0xFF222533,
-            pureAddressBar = 0xFF222533,
-            pureCard = 0xFF171922,
-            strong = Surfaces(Color(0xFF1B1E29), Color(0xFF11131B), Color(0xFF262A39))
+            primary = 0xFFB4C5FF,
+            popupStroke = 0xFF46464E,
+            surface = 0xFF1E1F27,
+            background = 0xFF12131A,
+            addressBar = 0xFF292931,
+            softSurface = 0xFF1E1F27,
+            softBackground = 0xFF12131A,
+            softAddressBar = 0xFF292931,
+            pureAddressBar = 0xFF292931,
+            pureCard = 0xFF1A1B23,
+            strong = Surfaces(Color(0xFF1A1B23), Color(0xFF0D0E15), Color(0xFF34343C))
         ),
-        darkButton = Color(0xFF4F46E5)
+        darkButton = Color(0xFF2563EB)
     ),
     "purple" to AccentPalette(
         light = tones(0xFF7053B5, 0x1A7053B5, 0xFFEBE3FA, 0xFFF3EEFF, 0xFFE2D7F5, 0xFFF2EEF9, 0xFFF8F6FD, 0xFFEAE4F4, 0xFFE2DAF0, 0xFFF0ECF6),

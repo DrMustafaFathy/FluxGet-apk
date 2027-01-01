@@ -77,6 +77,7 @@ import com.fluxget.manager.ui.rememberFluxGetSheetState
 import com.fluxget.manager.ui.rememberSheetFlingConnection
 import com.fluxget.manager.ui.theme.FluxGetGlassPalette
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
@@ -287,11 +288,9 @@ internal fun DownloadItemSheet(
                                 thumbnail = thumbnail
                             )
                         } else {
-                            Icon(
-                                downloadKindIcon(kind),
-                                contentDescription = null,
-                                tint = if (info.isError) colors.colorError else colors.accentStroke,
-                                modifier = Modifier.size(52.dp)
+                            ExtensionBadge(
+                                extension = extractFileExtension(item.filename),
+                                size = 72.dp
                             )
                         }
                         if (isComplete && kind == DownloadFileKind.VIDEO) {
@@ -314,9 +313,7 @@ internal fun DownloadItemSheet(
                             Text(
                                 text = qualityBadge,
                                 color = FluxGetGlassPalette.CardStackInkLight,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                style = tabularStyle,
+                                style = FluxGetMonoStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(10.dp)
@@ -423,9 +420,9 @@ internal fun DownloadItemSheet(
                                 Text(
                                     text = info.percent?.let { "$it%" } ?: info.headline,
                                     color = if (info.isError) colors.colorError else colors.accentStroke,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    style = tabularStyle
+                                    style = FluxGetMonoStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             DownloadProgressBar(
@@ -737,11 +734,9 @@ private fun SheetSpecCell(
         Text(
             text = value,
             color = colors.onSurface,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS_FEATURE)
+            style = FluxGetMonoStyle.copy(fontSize = 13.sp)
         )
     }
 }

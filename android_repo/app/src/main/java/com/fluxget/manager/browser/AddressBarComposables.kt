@@ -93,6 +93,7 @@ import com.fluxget.manager.translation.EmptyPageTranslationState
 import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.stripUrlForDisplay
 import androidx.compose.material3.LocalTextStyle
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetRadius
 
 @Composable
@@ -135,18 +136,19 @@ private fun AddressBarHomeButton(
                     .defaultMinSize(minWidth = 17.dp)
                     .height(17.dp)
                     .clip(CircleShape)
-                    .background(colors.primary)
+                    .background(colors.buttonBackground)
                     .border(1.5.dp, colors.surface, CircleShape)
                     .padding(horizontal = 4.dp)
             ) {
                 Text(
                     text = formatCompactCount(badgeCount.toLong()),
-                    color = colors.onPrimaryFixed,
-                    fontSize = 10.sp,
-                    lineHeight = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = colors.buttonTextColor,
                     textAlign = TextAlign.Center,
-                    style = LocalTextStyle.current.tabular()
+                    style = FluxGetMonoStyle.copy(
+                        fontSize = 10.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 )
             }
         }

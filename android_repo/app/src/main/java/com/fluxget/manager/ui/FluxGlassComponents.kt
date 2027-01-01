@@ -310,10 +310,10 @@ fun FluxGlassActionOverlay(
                             scaleOut(targetScale = 0.9f)
                     ) {
                         val pillInteraction = remember { MutableInteractionSource() }
-                        val pillBg = if (action.emphasized) colors.primary else colors.cardBackground
-                        val pillFg = if (action.emphasized) colors.onPrimary else colors.onSurface
+                        val pillBg = if (action.emphasized) colors.buttonBackground else colors.cardBackground
+                        val pillFg = if (action.emphasized) colors.buttonTextColor else colors.onSurface
                         val pillBorder = if (action.emphasized) null else BorderStroke(1.dp, colors.divider)
-                        val iconBadgeBg = if (action.emphasized) colors.onPrimary.copy(alpha = 0.16f) else colors.surfaceVariant
+                        val iconBadgeBg = if (action.emphasized) colors.buttonTextColor.copy(alpha = 0.16f) else colors.surfaceVariant
                         Surface(
                             shape = RoundedCornerShape(FluxGetRadius.Card),
                             color = pillBg,

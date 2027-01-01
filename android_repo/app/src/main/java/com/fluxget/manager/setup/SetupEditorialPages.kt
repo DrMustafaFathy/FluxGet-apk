@@ -466,12 +466,12 @@ private fun ThemeOptionPill(
     val colors = LocalFluxGetColors.current
     val interaction = remember { MutableInteractionSource() }
     val bg by animateColorAsState(
-        targetValue = if (selected) colors.primary else Color.Transparent,
+        targetValue = if (selected) colors.buttonBackground else Color.Transparent,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "theme_pill_bg"
     )
     val fg by animateColorAsState(
-        targetValue = if (selected) colors.onPrimary else colors.onSurface,
+        targetValue = if (selected) colors.buttonTextColor else colors.onSurface,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "theme_pill_fg"
     )
@@ -502,7 +502,7 @@ private fun ThemeOptionPill(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
             ),
             color = fg,
             maxLines = 1,
@@ -598,12 +598,12 @@ private fun SearchEngineTile(
         label = "engine_tile_scale"
     )
     val container by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.cardBackground,
+        targetValue = if (selected) colors.buttonBackground else colors.cardBackground,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "engine_tile_bg"
     )
     val content by animateColorAsState(
-        targetValue = if (selected) colors.onPrimary else colors.onSurface,
+        targetValue = if (selected) colors.buttonTextColor else colors.onSurface,
         animationSpec = FluxGetMotion.fastEaseOut(220),
         label = "engine_tile_fg"
     )
@@ -640,12 +640,12 @@ private fun SearchEngineTile(
                     .align(Alignment.TopEnd)
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(colors.onPrimary.copy(alpha = 0.20f))
+                    .background(colors.buttonTextColor.copy(alpha = 0.20f))
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = null,
-                    tint = colors.onPrimary,
+                    tint = colors.buttonTextColor,
                     modifier = Modifier.size(15.dp)
                 )
             }
@@ -678,8 +678,8 @@ private fun SearchEngineTile(
                 } else {
                     Text(
                         text = title.take(1).uppercase(),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = if (selected) colors.primary else colors.onSurface
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = if (selected) colors.buttonBackground else colors.onSurface
                     )
                 }
             }
@@ -687,7 +687,7 @@ private fun SearchEngineTile(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold
                 ),
                 color = content,
                 maxLines = 1,
@@ -829,7 +829,7 @@ private fun EssentialActionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -879,13 +879,13 @@ private fun EssentialActionRow(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .clip(CircleShape)
-                        .background(colors.primary)
+                        .background(colors.buttonBackground)
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.setup_v2_enable),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = colors.onPrimary,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.buttonTextColor,
                         maxLines = 1
                     )
                 }

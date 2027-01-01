@@ -378,7 +378,7 @@ internal fun PageHeader(title: String, body: String, metrics: PageMetrics) {
     Text(
         text = title,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         color = colors.onSurface,
         textAlign = metrics.align,
         modifier = Modifier
@@ -454,7 +454,7 @@ internal fun RevealTitle(text: String, centered: Boolean) {
             maxWidth < 420.dp -> 44.sp
             else -> 54.sp
         }
-        val style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = size, lineHeight = size * 1.12f)
+        val style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold, fontSize = size, lineHeight = size * 1.12f)
         val semanticsModifier = Modifier
             .fillMaxWidth()
             .clearAndSetSemantics {
@@ -516,8 +516,8 @@ private fun RevealGlyph(glyph: String, order: Int, style: TextStyle) {
 @Composable
 internal fun IconTile(icon: ImageVector, selected: Boolean = false, size: Dp = 42.dp) {
     val colors = LocalFluxGetColors.current
-    val container by animateColorAsState(if (selected) colors.primary else colors.primary.copy(alpha = 0.16f), label = "icon_tile_bg")
-    val tint by animateColorAsState(if (selected) colors.onPrimary else colors.primary, label = "icon_tile_tint")
+    val container by animateColorAsState(if (selected) colors.buttonBackground else colors.primary.copy(alpha = 0.14f), label = "icon_tile_bg")
+    val tint by animateColorAsState(if (selected) colors.buttonTextColor else colors.primary, label = "icon_tile_tint")
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -666,9 +666,9 @@ internal fun ChoiceCard(
                     alpha = lift.coerceIn(0f, 1f)
                 }
                 .clip(CircleShape)
-                .background(colors.primary)
+                .background(colors.buttonBackground)
         ) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.buttonTextColor, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -694,13 +694,20 @@ internal fun SetupActionButton(
     )
     val container by animateColorAsState(
         when {
-            primary && dimmed -> colors.primary.copy(alpha = 0.38f)
-            primary -> colors.primary
+            primary && dimmed -> colors.surfaceVariant
+            primary -> colors.buttonBackground
             else -> colors.cardBackground
         },
         label = "button_container"
     )
-    val content by animateColorAsState(if (primary) colors.onPrimary else colors.onSurface, label = "button_content")
+    val content by animateColorAsState(
+        when {
+            primary && dimmed -> colors.secondaryText
+            primary -> colors.buttonTextColor
+            else -> colors.onSurface
+        },
+        label = "button_content"
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -712,7 +719,7 @@ internal fun SetupActionButton(
             .heightIn(min = minHeight)
             .clip(CircleShape)
             .background(container)
-            .then(if (primary) Modifier else Modifier.border(1.dp, colors.divider, CircleShape))
+            .then(if (primary && !dimmed) Modifier else Modifier.border(1.dp, colors.divider, CircleShape))
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
@@ -755,9 +762,9 @@ private fun StepDots(count: Int, current: Int, modifier: Modifier = Modifier) {
             )
             val tint by animateColorAsState(
                 when {
-                    i == current -> colors.primary
-                    i < current -> colors.primary.copy(alpha = 0.45f)
-                    else -> colors.secondaryText.copy(alpha = 0.3f)
+                    i == current -> colors.buttonBackground
+                    i < current -> colors.buttonBackground.copy(alpha = 0.45f)
+                    else -> colors.divider
                 },
                 label = "dot_color"
             )

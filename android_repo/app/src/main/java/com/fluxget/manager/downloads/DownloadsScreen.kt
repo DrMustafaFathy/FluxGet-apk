@@ -112,6 +112,7 @@ import com.fluxget.manager.ui.FluxGetDialogFooter
 import com.fluxget.manager.ui.FluxGetFloatingCapsule
 import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
@@ -725,7 +726,7 @@ private fun SectionSwitch(
                         .width(segmentWidth)
                         .fillMaxHeight()
                         .clip(CircleShape)
-                        .background(colors.primary)
+                        .background(colors.buttonBackground)
                 )
                 Row(Modifier.fillMaxSize()) {
                     SectionTab(
@@ -763,7 +764,7 @@ private fun SectionTab(
     modifier: Modifier
 ) {
     val colors = LocalFluxGetColors.current
-    val content = lerp(colors.onSurface.copy(alpha = 0.85f), colors.onPrimary, selectionFraction.coerceIn(0f, 1f))
+    val content = lerp(colors.onSurface.copy(alpha = 0.85f), colors.buttonTextColor, selectionFraction.coerceIn(0f, 1f))
     val interactionSource = remember { MutableInteractionSource() }
     val dotAlpha = if (live) {
         val transition = rememberInfiniteTransition(label = "tabLiveDot")
@@ -801,7 +802,7 @@ private fun SectionTab(
                     .clip(CircleShape)
                     .background(colors.liveEmerald)
                     .then(
-                        if (selected) Modifier.border(1.dp, colors.onPrimary.copy(alpha = 0.35f), CircleShape)
+                        if (selected) Modifier.border(1.dp, colors.buttonTextColor.copy(alpha = 0.35f), CircleShape)
                         else Modifier
                     )
             )
@@ -817,8 +818,8 @@ private fun SectionTab(
         Spacer(Modifier.width(5.dp))
         Text(
             count.toString(),
-            color = content.copy(alpha = if (selected) 0.85f else 0.62f),
-            style = MaterialTheme.typography.labelMedium.tabular(),
+            color = content.copy(alpha = if (selected) 0.88f else 0.62f),
+            style = FluxGetMonoStyle.copy(fontSize = 12.sp),
             maxLines = 1
         )
     }
@@ -894,14 +895,14 @@ private fun DockPrimaryAddButton(
             .height(FluxGetMinTouchTarget)
             .fluxGetPressScale(interactionSource)
             .clip(CircleShape)
-            .background(colors.primary)
+            .background(colors.buttonBackground)
             .semantics { role = Role.Button }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
     ) {
         Icon(
             Icons.Rounded.Add,
             contentDescription = contentDescription,
-            tint = colors.onPrimary,
+            tint = colors.buttonTextColor,
             modifier = Modifier.size(22.dp)
         )
     }

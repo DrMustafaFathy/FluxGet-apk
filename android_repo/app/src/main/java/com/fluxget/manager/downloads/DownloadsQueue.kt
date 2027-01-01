@@ -125,6 +125,7 @@ import com.fluxget.manager.ui.FluxGlassLiveDot
 import com.fluxget.manager.ui.fluxGlassSurface
 import com.fluxget.manager.ui.listscreen.ListSortOrder
 import com.fluxget.manager.ui.theme.FluxGetMinTouchTarget
+import com.fluxget.manager.ui.theme.FluxGetMonoStyle
 import com.fluxget.manager.ui.theme.FluxGetMotion
 import com.fluxget.manager.ui.theme.FluxGetRadius
 import com.fluxget.manager.ui.theme.LocalFluxGetColors
@@ -534,9 +535,11 @@ internal fun GroupHeader(title: String, count: Int?, trailing: String? = null) {
             Text(
                 count.toString(),
                 color = colors.primary,
-                style = MaterialTheme.typography.labelMedium.tabular(),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(FluxGetRadius.Small)).background(colors.primary.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 1.dp)
+                style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(FluxGetRadius.Small))
+                    .background(colors.primary.copy(alpha = 0.14f))
+                    .padding(horizontal = 7.dp, vertical = 1.dp)
             )
         }
         Spacer(Modifier.weight(1f))
@@ -784,7 +787,7 @@ private fun PulseCard(
                         Text(
                             speedUnit,
                             color = heroMuted,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = FluxGetMonoStyle.copy(fontSize = 13.sp),
                             modifier = Modifier.padding(bottom = 5.dp)
                         )
                     }
@@ -796,7 +799,9 @@ private fun PulseCard(
                             Text(
                                 stringResource(R.string.downloads_pulse_peak, formatFileSize(peak)),
                                 color = heroMuted,
-                                style = MaterialTheme.typography.labelMedium.tabular()
+                                style = FluxGetMonoStyle.copy(fontSize = 12.sp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                         if (canToggleAll) {
@@ -812,6 +817,9 @@ private fun PulseCard(
                     SpeedGraph(
                         samples = history,
                         color = heroGraphColor,
+                        fillColor = colors.buttonBackground,
+                        fillAlpha = if (transferring) 0.22f else 0.14f,
+                        endpointColor = if (transferring) colors.liveEmerald else heroGraphColor,
                         modifier = Modifier.fillMaxWidth().height(54.dp)
                     )
                 }
@@ -857,15 +865,15 @@ private fun PulseAllActionButton(pausing: Boolean, onHero: Boolean = false, onCl
     val interaction = remember { MutableInteractionSource() }
     val bg = when {
         pausing -> colors.surfaceVariant
-        else -> colors.primary.copy(alpha = 0.14f)
+        else -> colors.buttonBackground
     }
     val border = when {
         pausing -> colors.divider
-        else -> colors.primary
+        else -> colors.buttonBackground
     }
     val tint = when {
         pausing -> colors.onSurface
-        else -> colors.primary
+        else -> colors.buttonTextColor
     }
     Box(
         Modifier
@@ -976,9 +984,9 @@ private fun PulseNetworkSpeedChip(
         Text(
             text = valueText,
             color = if (streaming) colors.onSurface else colors.secondaryText,
-            style = MaterialTheme.typography.labelMedium.tabular(),
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
+            style = FluxGetMonoStyle.copy(fontSize = 12.sp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -1010,7 +1018,7 @@ private fun PulseStat(
         Text(
             value,
             color = valueColor,
-            style = MaterialTheme.typography.titleSmall.tabular(),
+            style = FluxGetMonoStyle.copy(fontSize = 13.sp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1036,12 +1044,12 @@ internal fun PillButton(
     val colors = LocalFluxGetColors.current
     val background = when {
         danger -> colors.colorErrorContainer
-        filled -> colors.primary
+        filled -> colors.buttonBackground
         else -> colors.surfaceVariant
     }
     val content = when {
         danger -> colors.colorOnErrorContainer
-        filled -> colors.onPrimary
+        filled -> colors.buttonTextColor
         else -> colors.onSurface
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -1168,16 +1176,16 @@ internal fun DownloadCard(
                             Text(
                                 "${info.percent}%",
                                 color = accent,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                style = tabularStyle
+                                style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                                maxLines = 1,
+                                softWrap = false
                             )
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(
                             info.headline,
                             color = if (info.isError) colors.colorError else colors.secondaryText,
-                            style = MaterialTheme.typography.bodySmall.merge(tabularStyle),
+                            style = FluxGetMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1199,7 +1207,7 @@ internal fun DownloadCard(
                                 .size(38.dp)
                                 .clip(CircleShape)
                                 .background(colors.surfaceVariant)
-                                .border(1.dp, colors.divider.copy(alpha = 0.65f), CircleShape),
+                                .border(1.dp, colors.divider, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -1282,10 +1290,20 @@ private fun ExpandedDetails(
                     Text(stringResource(R.string.downloads_speed_graph_title), color = colors.onSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text(
                         stringResource(R.string.downloads_speed_avg_peak, formatFileSize(average), formatFileSize(history.max())),
-                        color = colors.secondaryText, fontSize = 12.sp
+                        color = colors.secondaryText,
+                        style = FluxGetMonoStyle.copy(fontSize = 11.sp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
-                SpeedGraph(samples = history, color = accent, modifier = Modifier.fillMaxWidth().height(72.dp))
+                SpeedGraph(
+                    samples = history,
+                    color = accent,
+                    fillColor = colors.buttonBackground,
+                    fillAlpha = 0.16f,
+                    endpointColor = accent,
+                    modifier = Modifier.fillMaxWidth().height(72.dp)
+                )
             }
         }
         if (parts != null && LocalDownloadAppearance.current.showParts) {
@@ -1527,7 +1545,7 @@ private fun UpNextRow(
             Text(
                 position.toString(),
                 color = colors.accentStroke,
-                style = MaterialTheme.typography.labelLarge.tabular(),
+                style = FluxGetMonoStyle.copy(fontSize = 12.sp),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(22.dp)
             )
@@ -1552,7 +1570,7 @@ private fun UpNextRow(
                 Text(
                     listOf(stringResource(R.string.download_status_queued), meta).filter { it.isNotBlank() }.joinToString(DOT),
                     color = colors.secondaryText,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = TABULAR_NUMS_FEATURE),
+                    style = FluxGetMonoStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Normal),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)

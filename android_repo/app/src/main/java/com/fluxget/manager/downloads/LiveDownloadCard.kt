@@ -17,6 +17,7 @@ import android.graphics.Shader
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
@@ -63,10 +64,10 @@ internal object LiveDownloadCard {
     private const val REQ_NOOP = 90104
     private const val REQ_DISMISS_CURRENT = 90105
 
-    // Opaque RGB colors required for Android 16 / ColorOS ProgressStyle segments.
-    private val SEGMENT_ACTIVE_FILL = Color.rgb(0xFF, 0xFF, 0xFF)
-    private val SEGMENT_PAUSED_FILL = Color.rgb(0xB8, 0xC1, 0xCC)
-    private val SEGMENT_TRACK = Color.rgb(0x3D, 0x45, 0x4C)
+    // Opaque RGB colors required for Android 16 / ColorOS ProgressStyle segments (Cobalt Pulse).
+    private val SEGMENT_ACTIVE_FILL = Color.rgb(0x25, 0x63, 0xEB)
+    private val SEGMENT_PAUSED_FILL = Color.rgb(0x90, 0x90, 0x99)
+    private val SEGMENT_TRACK = Color.rgb(0x34, 0x34, 0x3C)
 
     private val recentlyFinishedIds = ConcurrentHashMap.newKeySet<Int>()
     private val dismissedItemIds = ConcurrentHashMap.newKeySet<Int>()
@@ -471,7 +472,7 @@ internal object LiveDownloadCard {
             }
         )
         val primaryAlpha = if (display.isComplete || display.isFailed || display.canToggle) 255 else 110
-        val categoryIcon = categoryIconRes(item)
+        val extBadge = extractFileExtension(item.filename)
         val hasMultiple = totalCount > 1
         val percentText = if (!display.indeterminate) "${display.progress}%" else ""
         val cleanSubtitle = if (percentText.isNotEmpty()) {
@@ -493,7 +494,10 @@ internal object LiveDownloadCard {
         }
 
         val expanded = RemoteViews(context.packageName, R.layout.notification_download_island).apply {
-            setImageViewResource(R.id.island_thumb, categoryIcon)
+            setViewVisibility(R.id.island_thumb, View.GONE)
+            setViewVisibility(R.id.island_ext_badge, View.VISIBLE)
+            setTextViewText(R.id.island_ext_badge, extBadge)
+            setTextViewTextSize(R.id.island_ext_badge, TypedValue.COMPLEX_UNIT_SP, if (extBadge.length >= 4) 9.5f else 11f)
             setTextViewText(R.id.island_title, item.filename)
             setImageViewResource(R.id.island_status_badge, display.badgeRes)
             setTextViewText(R.id.island_subtitle, cleanSubtitle)
@@ -557,7 +561,10 @@ internal object LiveDownloadCard {
         }
 
         val collapsed = RemoteViews(context.packageName, R.layout.notification_download_island_collapsed).apply {
-            setImageViewResource(R.id.island_thumb, categoryIcon)
+            setViewVisibility(R.id.island_thumb, View.GONE)
+            setViewVisibility(R.id.island_ext_badge, View.VISIBLE)
+            setTextViewText(R.id.island_ext_badge, extBadge)
+            setTextViewTextSize(R.id.island_ext_badge, TypedValue.COMPLEX_UNIT_SP, if (extBadge.length >= 4) 9f else 10.5f)
             setTextViewText(R.id.island_title, item.filename)
             setTextViewText(R.id.island_subtitle, collapsedSubtitle)
 
@@ -599,7 +606,7 @@ internal object LiveDownloadCard {
 
         return NotificationCompat.Builder(context, FluxGetDownloadManager.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_24)
-            .setColor(Color.WHITE)
+            .setColor(Color.rgb(0x25, 0x63, 0xEB))
             .setCustomContentView(collapsed)
             .setCustomBigContentView(expanded)
             .setGroup(LIVE_GROUP_KEY)
@@ -653,7 +660,7 @@ internal object LiveDownloadCard {
         val builder = Notification.Builder(context, FluxGetDownloadManager.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_badge_cutout)
             .setLargeIcon(fileArtworkBitmap(context, categoryIconRes(item)))
-            .setColor(Color.WHITE)
+            .setColor(Color.rgb(0x25, 0x63, 0xEB))
             .setContentTitle(title)
             .setContentText(promotedSubtitle)
             .setGroup(LIVE_GROUP_KEY)
@@ -765,19 +772,14 @@ internal object LiveDownloadCard {
         val rect = RectF(1f, 1f, size - 1f, size - 1f)
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, 0f, size.toFloat(), size.toFloat(),
-                Color.rgb(0x2D, 0x35, 0x3D),
-                Color.rgb(0x16, 0x1C, 0x22),
-                Shader.TileMode.CLAMP
-            )
+            color = Color.rgb(0x29, 0x29, 0x31)
         }
         canvas.drawRoundRect(rect, radius, radius, bgPaint)
 
         val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 2f
-            color = Color.argb(0x36, 0xFF, 0xFF, 0xFF)
+            color = Color.rgb(0x46, 0x46, 0x4E)
         }
         canvas.drawRoundRect(rect, radius, radius, strokePaint)
 
@@ -846,13 +848,18 @@ internal object LiveDownloadCard {
         val trackEnd = widthPx - padX
         val usableW = (trackEnd - trackStart).coerceAtLeast(1f)
 
-        val fgR = if (darkSurface) 0xFF else 0x14
-        val fgG = if (darkSurface) 0xFF else 0x18
-        val fgB = if (darkSurface) 0xFF else 0x1D
+        val (fgR, fgG, fgB) = when {
+            darkSurface && state == BarState.COMPLETED -> Triple(0x4E, 0xDE, 0xA3)
+            darkSurface && state == BarState.PAUSED -> Triple(0x90, 0x90, 0x99)
+            darkSurface -> Triple(0xB4, 0xC5, 0xFF)
+            state == BarState.COMPLETED -> Triple(0x00, 0x6C, 0x49)
+            state == BarState.PAUSED -> Triple(0x73, 0x76, 0x86)
+            else -> Triple(0x25, 0x63, 0xEB)
+        }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        // Translucent track
-        paint.color = Color.argb(if (darkSurface) 0x44 else 0x28, fgR, fgG, fgB)
+        // Flat Cobalt Pulse track
+        paint.color = if (darkSurface) Color.rgb(0x34, 0x34, 0x3C) else Color.rgb(0xD3, 0xE4, 0xFE)
         canvas.drawRoundRect(
             RectF(trackStart, cy - trackHalf, trackEnd, cy + trackHalf),
             trackHalf, trackHalf, paint

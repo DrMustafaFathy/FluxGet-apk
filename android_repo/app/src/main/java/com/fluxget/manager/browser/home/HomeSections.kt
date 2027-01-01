@@ -91,7 +91,6 @@ internal fun HomeHero(isIncognito: Boolean, showGlow: Boolean, compact: Boolean,
                     Image(
                         painter = painterResource(R.drawable.ic_fluxget_logo),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.primary),
                         modifier = Modifier.size(if (compact) 40.dp else 52.dp)
                     )
                 }
