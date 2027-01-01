@@ -440,7 +440,7 @@ internal fun AddressBarRow(
                                 Icon(
                                     imageVector = Icons.Rounded.VideoLibrary,
                                     contentDescription = stringResource(R.string.menu_media_capture),
-                                    tint = if (mediaCaptureCount > 0 || ytPrefetchReady) colors.accentStroke else colors.iconTint,
+                                    tint = if (colors.isLight && (mediaCaptureCount > 0 || ytPrefetchReady)) colors.buttonBackground else colors.iconTint,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -450,15 +450,16 @@ internal fun AddressBarRow(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .offset(x = 2.dp, y = (-2).dp)
-                                        .defaultMinSize(minWidth = 15.dp)
-                                        .height(15.dp)
+                                        .defaultMinSize(minWidth = 16.dp)
+                                        .height(16.dp)
                                         .clip(CircleShape)
-                                        .background(colors.primary)
+                                        .background(colors.buttonBackground)
+                                        .border(1.dp, colors.surface, CircleShape)
                                         .padding(horizontal = 3.dp)
                                 ) {
                                     Text(
                                         text = formatCompactCount(mediaCaptureCount.toLong()),
-                                        color = colors.onPrimaryFixed,
+                                        color = colors.buttonTextColor,
                                         fontSize = 9.sp,
                                         lineHeight = 9.sp,
                                         fontWeight = FontWeight.Bold,
@@ -468,7 +469,7 @@ internal fun AddressBarRow(
                                 }
                             } else if (ytPrefetchLoading) {
                                 CircularProgressIndicator(
-                                    color = colors.primary,
+                                    color = colors.buttonBackground,
                                     strokeWidth = 1.5.dp,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
@@ -482,7 +483,8 @@ internal fun AddressBarRow(
                                         .offset(x = 0.dp, y = 0.dp)
                                         .size(8.dp)
                                         .clip(CircleShape)
-                                        .background(colors.primary)
+                                        .background(colors.buttonBackground)
+                                        .border(1.dp, colors.surface, CircleShape)
                                 )
                             }
                         }

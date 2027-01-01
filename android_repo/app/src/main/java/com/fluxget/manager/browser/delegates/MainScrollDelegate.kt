@@ -18,10 +18,10 @@ private const val SHOW_THRESHOLD_DP = 14
 private const val HIDE_DELTA_THRESHOLD_DP = 12
 private const val HIDE_TOP_BUFFER_DP = 8
 private const val FALLBACK_BAR_HEIGHT_DP = 56
-private const val BAR_ANIMATION_MS = 240L
+private const val BAR_ANIMATION_MS = 280L
 private const val BAR_SETTLE_MS = 120L
-private const val BAR_MIN_ANIMATION_MS = 110L
-private val BAR_INTERPOLATOR = PathInterpolator(0.2f, 0f, 0f, 1f)
+private const val BAR_MIN_ANIMATION_MS = 140L
+private val BAR_INTERPOLATOR = PathInterpolator(0.37f, 0f, 0.63f, 1f)
 
 private fun MainActivity.barHidePlan(): BarHidePlan? = BarHidePlan.of(prefs)
 
@@ -76,7 +76,7 @@ internal fun MainActivity.updateMainContentInsets() {
     if (swipeRefreshView.paddingTop != desiredTop || swipeRefreshView.paddingBottom != desiredBottom) {
         swipeRefreshView.setPadding(0, desiredTop, 0, desiredBottom)
     }
-    webContainer.translationY = if (topCollapsed) (1f - uiState.topBarFraction) * contentBarHeight else 0f
+    webContainer.translationY = 0f
     swipeRefreshView.isEnabled = plan == null || hiddenFraction(plan) < 1f
 }
 

@@ -28,11 +28,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -40,6 +43,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -86,6 +90,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -151,6 +157,8 @@ fun DownloadsScreen(
     onOpenBrowser: () -> Unit = {}
 ) {
     val colors = LocalFluxGetColors.current
+    val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
     val totalHistory by DownloadSpeedHistory.total.collectAsState()
     val perItemHistory by DownloadSpeedHistory.perItem.collectAsState()
 
@@ -183,6 +191,7 @@ fun DownloadsScreen(
         }.forEach { onPause(it.id) }
     }
     val onItemClick: (DownloadItem) -> Unit = { item ->
+        focusManager.clearFocus(force = true)
         when {
             state.isInSelectionMode -> state.toggleSelection(item.id)
             item.status == DownloadStatus.COMPLETE -> when (state.appearance.tapAction) {
@@ -211,7 +220,10 @@ fun DownloadsScreen(
     fun handleBack() {
         when {
             state.isInSelectionMode -> state.exitSelectionMode()
-            state.searchQuery.isNotBlank() -> state.searchQuery = ""
+            state.searchQuery.isNotBlank() -> {
+                state.searchQuery = ""
+                focusManager.clearFocus(force = true)
+            }
             else -> onExit()
         }
     }
@@ -254,13 +266,23 @@ fun DownloadsScreen(
         if (!activeGridState.canScrollBackward) dockVisibleByScroll = true
     }
 
-    val dockScrollConnection = remember(state.section, queueGridState, libraryGridState) {
+    val imeVisible = WindowInsets.ime.getBottom(density) > 0
+    var wasImeVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(imeVisible) {
+        if (wasImeVisible && !imeVisible && !quickAddOpen && state.sheetItemId == null) {
+            focusManager.clearFocus(force = true)
+        }
+        wasImeVisible = imeVisible
+    }
+
+    val dockScrollConnection = remember(state.section, queueGridState, libraryGridState, focusManager) {
         object : NestedScrollConnection {
             private var downAccumulated = 0f
             private var upAccumulated = 0f
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 if (abs(available.y) <= abs(available.x)) return Offset.Zero
+                focusManager.clearFocus(force = true)
                 val currentGrid = if (state.section == DownloadsSection.QUEUE) queueGridState else libraryGridState
                 if (available.y < 0f && currentGrid.canScrollForward) {
                     upAccumulated = 0f
@@ -318,6 +340,9 @@ fun DownloadsScreen(
         Modifier
             .fillMaxSize()
             .background(colors.background)
+            .pointerInput(focusManager) {
+                detectTapGestures(onTap = { focusManager.clearFocus(force = true) })
+            }
     ) {
         Box(
             Modifier.fillMaxSize()
@@ -339,6 +364,7 @@ fun DownloadsScreen(
                         libraryCount = finished.size,
                         activeCount = allItems.count { it.status in DownloadStatus.ACTIVELY_WORKING },
                         onSelect = { target ->
+                            focusManager.clearFocus(force = true)
                             state.section = target
                             state.sectionInitialized = true
                             val page = if (target == DownloadsSection.QUEUE) 0 else 1

@@ -28,10 +28,19 @@ internal class PartRange(val start: Long, end: Long, done: Long) {
     @Volatile var end: Long = end
     val done = AtomicLong(done)
     @Volatile var active = false
+    @Volatile var primaryRunning = false
     @Volatile var failures = 0
     @Volatile var retryAt = 0L
     @Volatile var call: Call? = null
+    @Volatile var hedgeCall: Call? = null
+    val hedgeActive = AtomicBoolean(false)
     @Volatile var lastDataAt = 0L
+    @Volatile var activeSince = 0L
+    @Volatile var lastHedgeAt = 0L
+    @Volatile var lastRateAt = 0L
+    @Volatile var lastRateDone = done
+    @Volatile var currentRateBps = 0L
+    @Volatile var primaryCanceledByHedge = false
     @Volatile var stalled = false
     val position: Long get() = start + done.get()
     val remaining: Long get() = (end - position + 1).coerceAtLeast(0L)
@@ -123,7 +132,14 @@ internal sealed interface ParallelOutcome {
 internal object ParallelDownloader {
 
     private const val MIN_SPLIT_BYTES = 512L * 1024L
-    private const val TAIL_SPLIT_BYTES = 256L * 1024L
+    private const val TAIL_SPLIT_BYTES = 64L * 1024L
+    private const val TAIL_HEDGE_MAX_BYTES = 2L * 1024L * 1024L
+    private const val TAIL_HEDGE_MIN_BYTES = 16L * 1024L
+    private const val TAIL_HEDGE_MIN_AGE_MS = 1000L
+    private const val TAIL_HEDGE_COOLDOWN_MS = 1500L
+    private const val TAIL_HEDGE_MIN_ETA_MS = 1500L
+    private const val TAIL_HEDGE_SLOW_SHARE = 0.25
+    private const val HEDGE_MAX_LAG_BYTES = 512L * 1024L
     private const val BUFFER_BYTES = 256 * 1024
     private const val MONITOR_TICK_MS = 200L
     private const val CHECKPOINT_INTERVAL_MS = 6000L
@@ -134,6 +150,7 @@ internal object ParallelDownloader {
     private const val SPEED_WINDOW_MS = 1000L
     private const val GIVE_UP_FAILURES = 8
     private const val RANGE_STALL_MS = 12_000L
+    private const val TAIL_STALL_MS = 2_500L
     private const val STALL_RETRY_MS = 500L
     private const val MAX_WHOLE_FILE_ANSWERS = 3
 
@@ -141,6 +158,7 @@ internal object ParallelDownloader {
         data object Done : RangeResult
         data object Ended : RangeResult
         data object Stopped : RangeResult
+        data object Hedged : RangeResult
         data object NoRangeSupport : RangeResult
         data object Stalled : RangeResult
         class RateLimited(val retryAfterSeconds: Long?, val code: Int = 429) : RangeResult
@@ -234,12 +252,18 @@ internal object ParallelDownloader {
         fun effectiveMinSplitBytes(now: Long): Long =
             if (inTailPhase(now)) minOf(minSplitBytes, TAIL_SPLIT_BYTES) else minSplitBytes
 
-        fun splitRange(victim: PartRange, splitThreshold: Long): PartRange? = synchronized(victim) {
+        fun splitRange(victim: PartRange, splitThreshold: Long, now: Long): PartRange? = synchronized(victim) {
+            if (victim.hedgeActive.get()) return null
             val position = victim.position
             val remaining = victim.end - position + 1
             if (remaining < splitThreshold * 2 || !canSplitMore()) null else {
                 val middle = position + remaining / 2
-                val piece = PartRange(middle, victim.end, 0L).also { it.active = true }
+                val piece = PartRange(middle, victim.end, 0L).also {
+                    it.active = true
+                    it.primaryRunning = true
+                    it.activeSince = now
+                    it.lastRateAt = now
+                }
                 victim.end = middle - 1
                 ranges.add(ranges.indexOf(victim) + 1, piece)
                 DownloadLog.d(id, "SPLIT") { "Split range at $middle · ${victim.start}-${victim.end} keeps ${victim.remaining} B, new ${piece.start}-${piece.end}" }
@@ -249,16 +273,22 @@ internal object ParallelDownloader {
 
         fun claim(): PartRange? = synchronized(lock) {
             val now = System.currentTimeMillis()
-            val free = ranges.firstOrNull { !it.active && !it.complete && it.retryAt <= now }
+            val free = ranges.firstOrNull { !it.active && !it.complete && !it.hedgeActive.get() && it.retryAt <= now }
             if (free != null) {
                 free.active = true
+                free.primaryRunning = true
+                free.activeSince = now
+                free.lastRateAt = now
+                free.lastRateDone = free.done.get()
+                free.currentRateBps = 0L
+                free.primaryCanceledByHedge = false
                 free
             } else {
                 val threshold = effectiveMinSplitBytes(now)
                 val victim = if (canSplitMore()) {
-                    ranges.filter { it.active && it.remaining >= threshold * 2 }.maxByOrNull { it.remaining }
+                    ranges.filter { it.active && !it.hedgeActive.get() && it.remaining >= threshold * 2 }.maxByOrNull { it.remaining }
                 } else null
-                if (victim == null) null else splitRange(victim, threshold)
+                if (victim == null) null else splitRange(victim, threshold, now)
             }
         }
 
@@ -267,11 +297,25 @@ internal object ParallelDownloader {
             val now = System.currentTimeMillis()
             val splittable = canSplitMore()
             val threshold = effectiveMinSplitBytes(now)
-            ranges.any { !it.complete && (!it.active || (splittable && it.remaining >= threshold * 2)) }
+            ranges.any { !it.complete && (!it.active || (splittable && !it.hedgeActive.get() && it.remaining >= threshold * 2)) }
         }
         fun allComplete(): Boolean = synchronized(lock) { ranges.all { it.complete } }
         fun snapshot(): List<PartRange> = synchronized(lock) { ranges.toList() }
-        fun cancelLiveCalls() = snapshot().forEach { it.call?.cancel() }
+        fun cancelLiveCalls() = snapshot().forEach {
+            it.call?.cancel()
+            it.hedgeCall?.cancel()
+        }
+        fun finishPrimary(range: PartRange) = synchronized(range) {
+            range.primaryRunning = false
+            range.lastDataAt = 0L
+            range.call = null
+            if (!range.hedgeActive.get()) range.active = false
+        }
+        fun finishHedge(range: PartRange) = synchronized(range) {
+            range.hedgeActive.set(false)
+            range.hedgeCall = null
+            if (!range.primaryRunning) range.active = false
+        }
 
         fun servesPlaceholder(response: Response): Boolean =
             DownloadFilenameResolver.looksLikePlaceholder(
@@ -280,8 +324,15 @@ internal object ParallelDownloader {
                 runCatching { DownloadFilenameResolver.readHead(response.body.byteStream()) }.getOrNull()
             )
 
-        fun receive(range: PartRange, call: Call, route: MultiNetworkPool.Route?): RangeResult {
+        fun receive(
+            range: PartRange,
+            call: Call,
+            route: MultiNetworkPool.Route?,
+            startPosition: Long,
+            isHedge: Boolean
+        ): RangeResult {
             val startDone = range.done.get()
+            var overtook = false
             call.execute().use { response ->
                 val retryAfter = parseRetryAfterSeconds(response.header("Retry-After"))
                 when {
@@ -289,13 +340,14 @@ internal object ParallelDownloader {
                     response.code == 403 && retryAfter != null && streamingConnections() > 0 -> return RangeResult.RateLimited(retryAfter, 403)
                 }
                 source.limitFailure(context, response.code)?.let { return RangeResult.Fatal(it) }
-                val answer = source.rangeAnswer(response, range.position, totalBytes)
-                val wholeFromStart = answer == RangeAnswer.WHOLE && range.position == 0L &&
+                val answer = source.rangeAnswer(response, startPosition, totalBytes)
+                val wholeFromStart = answer == RangeAnswer.WHOLE && startPosition == 0L &&
                     response.header("Content-Length")?.toLongOrNull() == totalBytes
                 when {
                     answer == RangeAnswer.PARTIAL -> wholeFileAnswers.set(0)
                     wholeFromStart -> Unit
                     answer == RangeAnswer.WHOLE -> when {
+                        isHedge -> return RangeResult.Hedged
                         route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0 && streamingConnections() > 0 -> {
                             networkPool.disableRoute(route, "proxy/server ignored Range header or returned non-file response")
                             return RangeResult.Failed("Range ignored on ${route.label}")
@@ -307,12 +359,14 @@ internal object ParallelDownloader {
                             return RangeResult.Fatal(DownloadFailure(context.getString(R.string.download_error_link_expired), FailureKind.TRANSIENT))
                         }
                         wholeFileAnswers.incrementAndGet() >= MAX_WHOLE_FILE_ANSWERS -> return RangeResult.NoRangeSupport
-                        else -> return RangeResult.Failed("server sent the whole file instead of bytes ${range.position}-")
+                        else -> return RangeResult.Failed("server sent the whole file instead of bytes $startPosition-")
                     }
                     else -> return when (response.code) {
                         404 -> RangeResult.Fatal(source.failure(404))
                         401, 403, 410 -> {
-                            if (route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0) {
+                            if (isHedge) {
+                                RangeResult.Hedged
+                            } else if (route != null && networkPool != null && networkPool.otherActiveRouteCount(route) > 0) {
                                 networkPool.disableRoute(route, "HTTP ${response.code}")
                                 RangeResult.Failed("HTTP ${response.code} on ${route.label}")
                             } else if (response.code == 403 && streamingConnections() > 0) {
@@ -330,57 +384,111 @@ internal object ParallelDownloader {
                     if (remoteTotal != null && remoteTotal != totalBytes) {
                         return RangeResult.Restart("the file size changed on the server ($remoteTotal instead of $totalBytes bytes)")
                     }
-                    if (contentRange.start != range.position) {
-                        return RangeResult.Failed("server sent bytes ${contentRange.start}- instead of ${range.position}-")
+                    if (contentRange.start != startPosition) {
+                        return if (isHedge) RangeResult.Hedged
+                        else RangeResult.Failed("server sent bytes ${contentRange.start}- instead of $startPosition-")
                     }
                 }
                 val cipher = source.cipher()
                 val reader = BatchedReader(response.body.byteStream(), ByteArray(BUFFER_BYTES))
-                range.lastDataAt = System.currentTimeMillis()
+                var localPos = startPosition
+                if (!isHedge) range.lastDataAt = System.currentTimeMillis()
                 while (true) {
                     if (stopRequested() || Thread.currentThread().isInterrupted) return RangeResult.Stopped
-                    if (range.remaining == 0L) break
-                    val wanted = minOf(range.remaining, BUFFER_BYTES.toLong()).toInt()
+                    val currentPos = range.position
+                    val currentEnd = range.end
+                    if (currentPos > currentEnd) break
+                    if (currentPos - localPos > HEDGE_MAX_LAG_BYTES) {
+                        overtook = true
+                        break
+                    }
+                    val wanted = minOf((currentEnd - localPos + 1).coerceAtLeast(0L), BUFFER_BYTES.toLong()).toInt()
                     if (wanted <= 0) break
                     val read = reader.fill(minOf(wanted, meter.batch(BUFFER_BYTES, route?.key)))
                     if (read == -1) break
+                    var behind = false
+                    var finishedRange = false
                     val written = synchronized(range) {
-                        val allowed = range.end - range.position + 1
-                        if (allowed <= 0L) 0 else {
-                            val count = minOf(read.toLong(), allowed).toInt()
-                            cipher?.process(range.position, reader.buffer, 0, count)
-                            writer.write(range.position, reader.buffer, 0, count)
-                            range.done.addAndGet(count.toLong())
-                            count
+                        val neededStart = range.position
+                        val allowed = range.end - neededStart + 1
+                        when {
+                            allowed <= 0L -> {
+                                finishedRange = true
+                                0
+                            }
+                            localPos + read <= neededStart -> {
+                                behind = true
+                                0
+                            }
+                            localPos > neededStart -> 0
+                            else -> {
+                                val skip = (neededStart - localPos).toInt()
+                                val count = minOf((read - skip).toLong(), allowed).toInt()
+                                cipher?.process(neededStart, reader.buffer, skip, count)
+                                writer.write(neededStart, reader.buffer, skip, count)
+                                range.done.addAndGet(count.toLong())
+                                if (range.remaining == 0L) finishedRange = true
+                                count
+                            }
                         }
                     }
+                    localPos += read
                     if (written > 0) {
                         range.lastDataAt = System.currentTimeMillis()
                         route?.liveBytes?.addAndGet(written.toLong())
                         meter.record(written, route?.key)
                     }
-                    if (written < read) break
+                    if (finishedRange) {
+                        if (isHedge) {
+                            range.primaryCanceledByHedge = true
+                            range.call?.cancel()
+                        } else {
+                            range.hedgeCall?.cancel()
+                        }
+                        break
+                    }
+                    if (behind) {
+                        overtook = true
+                        break
+                    }
+                    if (written > 0 && isHedge) {
+                        // Backup racer just overtook the slow primary; cancel primary to avoid duplicate traffic.
+                        range.primaryCanceledByHedge = true
+                        range.call?.cancel()
+                    }
+                    if (localPos > range.end) break
                 }
             }
             return when {
                 range.complete -> RangeResult.Done
+                overtook -> RangeResult.Hedged
                 range.done.get() > startDone -> RangeResult.Ended
                 else -> RangeResult.Failed("connection closed at byte ${range.position} before ${range.end}")
             }
         }
 
-        fun transfer(range: PartRange, call: Call, route: MultiNetworkPool.Route?): RangeResult {
-            range.call = call
+        fun transfer(
+            range: PartRange,
+            call: Call,
+            route: MultiNetworkPool.Route?,
+            startPosition: Long,
+            isHedge: Boolean
+        ): RangeResult {
+            if (isHedge) range.hedgeCall = call else range.call = call
             try {
                 if (stopRequested() || Thread.currentThread().isInterrupted) return RangeResult.Stopped
-                return receive(range, call, route)
+                return receive(range, call, route, startPosition, isHedge)
             } finally {
-                range.lastDataAt = 0L
-                range.call = null
+                if (isHedge) {
+                    range.hedgeCall = null
+                } else {
+                    range.lastDataAt = 0L
+                    range.call = null
+                }
             }
         }
 
-        suspend fun fetch(range: PartRange): Pair<RangeResult, MultiNetworkPool.Route?> {
+        suspend fun fetch(range: PartRange, isHedge: Boolean = false): Pair<RangeResult, MultiNetworkPool.Route?> {
             val startPosition = range.position
             val endPosition = range.end
             if (startPosition > endPosition) return RangeResult.Done to null
@@ -399,11 +507,14 @@ internal object ParallelDownloader {
                     }
                     .build()
                 val routeTag = if (route != null) " via ${route.label}" else ""
-                DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition$routeTag (attempt ${range.failures + 1})" }
+                val kindTag = if (isHedge) " [TAIL-HEDGE]" else ""
+                DownloadLog.d(id, "RANGE") { "GET bytes=$startPosition-$endPosition$routeTag$kindTag (attempt ${range.failures + 1})" }
                 val client = route?.client ?: FluxGetDownloadManager.rangedHttpClient
                 HostConnectionLimiter.withPermit(host) {
                     val call = client.newCall(request)
-                    withContext(DownloadDispatchers.network) { runInterruptible { transfer(range, call, route) } }
+                    withContext(DownloadDispatchers.network) {
+                        runInterruptible { transfer(range, call, route, startPosition, isHedge) }
+                    }
                 }
             } finally {
                 networkPool?.releaseRoute(route)
@@ -425,6 +536,9 @@ internal object ParallelDownloader {
                 is RangeResult.Ended -> {
                     range.failures = 0
                     DownloadLog.d(id, "RANGE") { "Server ended the response at byte ${range.position}; continuing range ${range.start}-${range.end} on a new request" }
+                }
+                is RangeResult.Hedged -> {
+                    DownloadLog.d(id, "RANGE") { "Tail race handed off range ${range.start}-${range.end} to faster connection" }
                 }
                 is RangeResult.Stopped -> Unit
                 is RangeResult.Stalled -> {
@@ -529,29 +643,73 @@ internal object ParallelDownloader {
                                 val startedAt = System.currentTimeMillis()
                                 val startDone = range.done.get()
                                 val fetchedPair = try {
-                                    fetch(range)
+                                    fetch(range, isHedge = false)
                                 } catch (e: CancellationException) {
                                     range.stalled = false
-                                    range.active = false
+                                    finishPrimary(range)
                                     throw e
                                 } catch (e: Throwable) {
                                     val failedWrite = writer.failure
                                     val errResult = when {
                                         failedWrite != null -> RangeResult.Fatal(writeFailure(failedWrite))
                                         stopRequested() || !isActive -> RangeResult.Stopped
+                                        range.primaryCanceledByHedge || range.complete -> RangeResult.Hedged
                                         else -> RangeResult.Failed("${e.javaClass.simpleName}: ${e.message}")
                                     }
                                     errResult to null
                                 }
                                 val fetched = fetchedPair.first
                                 val route = fetchedPair.second
-                                val result = if (range.stalled && fetched !is RangeResult.Done && fetched !is RangeResult.Stopped) RangeResult.Stalled else fetched
+                                val result = when {
+                                    range.primaryCanceledByHedge && fetched !is RangeResult.Done && fetched !is RangeResult.Stopped -> RangeResult.Hedged
+                                    range.stalled && fetched !is RangeResult.Done && fetched !is RangeResult.Stopped && fetched !is RangeResult.Hedged -> RangeResult.Stalled
+                                    else -> fetched
+                                }
+                                range.primaryCanceledByHedge = false
                                 range.stalled = false
                                 handle(range, result, startedAt, startDone, route)
-                                range.active = false
+                                finishPrimary(range)
                             }
                         } finally {
                             activeWorkers.decrementAndGet()
+                        }
+                    }
+                }
+
+                fun spawnHedge(range: PartRange) {
+                    val canStart = synchronized(range) {
+                        if (!range.active || range.complete || !range.primaryRunning || range.hedgeActive.get()) false
+                        else {
+                            range.hedgeActive.set(true)
+                            range.lastHedgeAt = System.currentTimeMillis()
+                            true
+                        }
+                    }
+                    if (!canStart) return
+                    jobs += launch(DownloadDispatchers.network) {
+                        try {
+                            val startedAt = System.currentTimeMillis()
+                            val startDone = range.done.get()
+                            DownloadLog.i(id, "RANGE") {
+                                "Tail hedge started for ${range.position}-${range.end} (${DownloadLog.formatBytes(range.remaining)} left)"
+                            }
+                            val fetchedPair = try {
+                                fetch(range, isHedge = true)
+                            } catch (ce: CancellationException) {
+                                throw ce
+                            } catch (_: Throwable) {
+                                null
+                            }
+                            if (fetchedPair != null) {
+                                val (result, route) = fetchedPair
+                                if (result is RangeResult.Done || result is RangeResult.Ended || result is RangeResult.Hedged) {
+                                    handle(range, result, startedAt, startDone, route)
+                                } else if (result is RangeResult.Restart || result is RangeResult.Fatal) {
+                                    handle(range, result, startedAt, startDone, route)
+                                }
+                            }
+                        } finally {
+                            finishHedge(range)
                         }
                     }
                 }
@@ -561,6 +719,7 @@ internal object ParallelDownloader {
                 var lastNotifyBytes = previousTotal.get()
                 var lastPublishedSpeed = item.speedBytesPerSec
                 val sampler = SpeedSampler(SPEED_WINDOW_MS, previousTotal.get(), item.speedBytesPerSec)
+                var peakSpeedBps = item.speedBytesPerSec
                 var lastCheckpoint = System.currentTimeMillis()
                 var lastRampUp = System.currentTimeMillis()
                 var lastRefusalRetry = System.currentTimeMillis()
@@ -581,7 +740,19 @@ internal object ParallelDownloader {
                             lastProgressAt.set(now)
                         }
                         val sampledSpeed = sampler.sample(total, now)
+                        if (sampledSpeed > peakSpeedBps) peakSpeedBps = sampledSpeed
                         networkPool?.sampleSpeeds(now)
+                        current.forEach { range ->
+                            if (range.active && !range.complete) {
+                                val elapsed = now - range.lastRateAt
+                                if (elapsed >= 500L) {
+                                    val doneNow = range.done.get()
+                                    range.currentRateBps = ((doneNow - range.lastRateDone).coerceAtLeast(0L) * 1000L) / elapsed
+                                    range.lastRateDone = doneNow
+                                    range.lastRateAt = now
+                                }
+                            }
+                        }
                         item = item.copy(
                             bytesDownloaded = total,
                             partMap = encoded,
@@ -606,17 +777,38 @@ internal object ParallelDownloader {
                                 fatal.compareAndSet(null, writeFailure(e))
                             }
                         }
+                        val tailPhase = inTailPhase(now)
+                        val stallLimitMs = if (tailPhase) TAIL_STALL_MS else RANGE_STALL_MS
                         if (!meter.isLimited() && rateLimitUntil.get() <= now) {
                             current.forEach { range ->
                                 val last = range.lastDataAt
                                 val call = range.call
-                                if (last > 0L && call != null && now - last >= RANGE_STALL_MS) {
+                                if (last > 0L && call != null && now - last >= stallLimitMs) {
                                     range.lastDataAt = 0L
                                     range.stalled = true
                                     DownloadLog.w(id, "RANGE") {
-                                        "Range ${range.start}-${range.end} received no data for ${RANGE_STALL_MS / 1000}s at byte ${range.position}; reconnecting"
+                                        "Range ${range.start}-${range.end} received no data for ${stallLimitMs / 1000.0}s at byte ${range.position}; reconnecting"
                                     }
                                     call.cancel()
+                                    range.hedgeCall?.cancel()
+                                }
+                            }
+                            if (tailPhase && source !is DownloadSource.Mega && refused.get() == 0 && (autoConnections || maxConnections > 1)) {
+                                current.forEach { range ->
+                                    val rem = range.remaining
+                                    val age = now - range.activeSince
+                                    val hedgeCooldownOk = now - range.lastHedgeAt >= TAIL_HEDGE_COOLDOWN_MS
+                                    val rate = range.currentRateBps
+                                    val etaMs = if (rate > 0L) (rem * 1000L) / rate else Long.MAX_VALUE
+                                    val slowRelativeToPeak = peakSpeedBps > 0L && rate < (peakSpeedBps * TAIL_HEDGE_SLOW_SHARE)
+                                    val slowAbsolute = rate < 256L * 1024L
+                                    if (range.active && range.primaryRunning && !range.complete && !range.hedgeActive.get() &&
+                                        rem in TAIL_HEDGE_MIN_BYTES..TAIL_HEDGE_MAX_BYTES &&
+                                        age >= TAIL_HEDGE_MIN_AGE_MS && hedgeCooldownOk &&
+                                        etaMs >= TAIL_HEDGE_MIN_ETA_MS && (slowRelativeToPeak || slowAbsolute)
+                                    ) {
+                                        spawnHedge(range)
+                                    }
                                 }
                             }
                         }

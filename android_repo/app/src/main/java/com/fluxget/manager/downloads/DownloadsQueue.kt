@@ -104,6 +104,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -568,6 +569,7 @@ internal fun DownloadsSearchSortRow(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
+    val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val sortInteraction = remember { MutableInteractionSource() }
     fun applySort(key: DownloadSortKey, order: ListSortOrder) {
@@ -612,7 +614,10 @@ internal fun DownloadsSearchSortRow(
                     onValueChange = onQueryChange,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+                    keyboardActions = KeyboardActions(onSearch = {
+                        keyboardController?.hide()
+                        focusManager.clearFocus(force = true)
+                    }),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
                     cursorBrush = SolidColor(colors.primary),
                     modifier = Modifier.fillMaxWidth()
@@ -624,7 +629,11 @@ internal fun DownloadsSearchSortRow(
                         .size(FluxGetMinTouchTarget)
                         .clip(CircleShape)
                         .semantics { role = Role.Button }
-                        .clickable { onQueryChange("") },
+                        .clickable {
+                            onQueryChange("")
+                            keyboardController?.hide()
+                            focusManager.clearFocus(force = true)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

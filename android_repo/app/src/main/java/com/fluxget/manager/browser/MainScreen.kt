@@ -53,6 +53,7 @@ import com.fluxget.manager.tabs.TabMenuScreen
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -126,6 +127,7 @@ import com.fluxget.manager.ui.WebPermissionDialog
 import com.fluxget.manager.ui.listscreen.ConfirmDialogHost
 import com.fluxget.manager.ui.theme.AppearancePrefs
 import com.fluxget.manager.userscripts.UserScriptInstallPromptDialog
+import com.fluxget.manager.util.copyToClipboard
 import com.fluxget.manager.util.get
 import com.fluxget.manager.ui.theme.FluxGetRadius
 
@@ -170,19 +172,28 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     val framelessThemeColor = state.framelessThemeColor
     Box(modifier = Modifier.fillMaxSize().background(if (framelessThemeColor != null) Color(framelessThemeColor) else colors.surface)) {
 
-        AndroidView(
-            factory = { activity.swipeRefreshView },
-            modifier = Modifier.fillMaxSize(),
-            update = { view ->
-                val findTop = if (state.find.open && state.find.barAtTop) state.find.barHeightPx else 0
-                val findBottom = if (state.find.open && !state.find.barAtTop) state.find.barHeightPx else 0
-                val desiredTop = state.contentPaddingTopPx + findTop
-                val desiredBottom = maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom
-                if (view.paddingTop != desiredTop || view.paddingBottom != desiredBottom) {
-                    view.setPadding(0, desiredTop, 0, desiredBottom)
+        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+            AndroidView(
+                factory = { activity.swipeRefreshView },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val contentBarHeight = (state.topBarFullHeightPx - state.statusBarInsetPx).coerceAtLeast(0).toFloat()
+                        val topCollapsed = !state.isFullscreen &&
+                            (state.topBarFraction > 0f || state.topBarAnimating || state.contentPaddingTopPx <= state.statusBarInsetPx)
+                        translationY = if (topCollapsed) (1f - state.topBarFraction) * contentBarHeight else 0f
+                    },
+                update = { view ->
+                    val findTop = if (state.find.open && state.find.barAtTop) state.find.barHeightPx else 0
+                    val findBottom = if (state.find.open && !state.find.barAtTop) state.find.barHeightPx else 0
+                    val desiredTop = state.contentPaddingTopPx + findTop
+                    val desiredBottom = maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom
+                    if (view.paddingTop != desiredTop || view.paddingBottom != desiredBottom) {
+                        view.setPadding(0, desiredTop, 0, desiredBottom)
+                    }
                 }
-            }
-        )
+            )
+        }
 
         if (state.isHomePage && !state.isFullscreen) {
             val contentBarHeight = (state.topBarFullHeightPx - state.statusBarInsetPx).coerceAtLeast(0)
@@ -359,7 +370,14 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
                 currentEngine = currentEngine,
                 onSearchWithEngine = { query, engine -> activity.onSearchSubmitted(query, engine) },
                 canPaste = remember { activity.clipboardHasText() },
-                onPasteAndGo = { activity.pasteAndGo(state.searchOverlayIsBottom) }
+                onPasteAndGo = { activity.pasteAndGo(state.searchOverlayIsBottom) },
+                onCopy = { text ->
+                    activity.copyToClipboard(
+                        activity.getString(R.string.address_bar_copy_link),
+                        text,
+                        activity.getString(R.string.address_bar_link_copied)
+                    )
+                }
             )
         }
 
@@ -554,7 +572,8 @@ private fun TopToolbar(
                 val h = coordinates.size.height
                 if (h > 0 && state.topBarFullHeightPx != h) {
                     state.topBarFullHeightPx = h
-                    activity.swipeRefreshView.setProgressViewOffset(false, h + 4, h + 72)
+                    val spinnerBase = state.statusBarInsetPx
+                    activity.swipeRefreshView.setProgressViewOffset(false, spinnerBase + 4, spinnerBase + 72)
                     activity.updateMainContentInsets()
                 }
             }
@@ -621,7 +640,8 @@ private fun TopTabBarsAccessory(
                 val h = coordinates.size.height
                 if (state.topBarFullHeightPx != h) {
                     state.topBarFullHeightPx = h
-                    activity.swipeRefreshView.setProgressViewOffset(false, h + 4, h + 72)
+                    val spinnerBase = state.statusBarInsetPx
+                    activity.swipeRefreshView.setProgressViewOffset(false, spinnerBase + 4, spinnerBase + 72)
                     activity.updateMainContentInsets()
                 }
             }

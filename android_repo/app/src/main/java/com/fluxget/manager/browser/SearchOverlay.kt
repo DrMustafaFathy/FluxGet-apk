@@ -97,6 +97,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -163,7 +164,8 @@ internal fun SearchOverlay(
     currentEngine: String = "",
     onSearchWithEngine: (query: String, engine: String) -> Unit = { _, _ -> },
     canPaste: Boolean = false,
-    onPasteAndGo: () -> Unit = {}
+    onPasteAndGo: () -> Unit = {},
+    onCopy: (String) -> Unit = {}
 ) {
     val colors = LocalFluxGetColors.current
     val density = LocalDensity.current
@@ -347,6 +349,7 @@ internal fun SearchOverlay(
     }
 
     val showPaste = canPaste && display.showPaste && (query.isEmpty() || query == initialText.trim())
+    val showCopy = query.isNotEmpty()
     val showFavorites = display.showFavorites && query.isEmpty() && favorites.isNotEmpty()
 
     val suggestionsList = @Composable {
@@ -357,9 +360,15 @@ internal fun SearchOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize().nestedScroll(hideKeyboardOnDrag)
         ) {
-            if (showPaste) {
-                item(key = "paste") {
-                    PasteChip(onClick = onPasteAndGo, modifier = Modifier.animateItem())
+            if (showPaste || showCopy) {
+                item(key = "clipboard_actions") {
+                    ClipboardActionChips(
+                        showPaste = showPaste,
+                        showCopy = showCopy,
+                        onPasteAndGo = onPasteAndGo,
+                        onCopy = { onCopy(query) },
+                        modifier = Modifier.animateItem()
+                    )
                 }
             }
             if (showFavorites) {
@@ -469,35 +478,60 @@ private fun EngineIcon(engine: SearchEngineOption, size: Dp) {
 }
 
 @Composable
-private fun PasteChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = LocalFluxGetColors.current
+private fun ClipboardActionChips(
+    showPaste: Boolean,
+    showCopy: Boolean,
+    onPasteAndGo: () -> Unit,
+    onCopy: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
             .widthIn(max = SuggestionContentMaxWidth)
             .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(colors.surfaceVariant)
-                .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.ContentPaste,
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(18.dp)
-            )
-            Text(
+        if (showPaste) {
+            ClipboardActionChip(
+                icon = Icons.Rounded.ContentPaste,
                 text = stringResource(R.string.address_bar_paste_and_go),
-                color = colors.onSurface,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(start = 8.dp)
+                onClick = onPasteAndGo
             )
         }
+        if (showCopy) {
+            ClipboardActionChip(
+                icon = Icons.Rounded.ContentCopy,
+                text = stringResource(R.string.action_copy),
+                onClick = onCopy
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClipboardActionChip(icon: ImageVector, text: String, onClick: () -> Unit) {
+    val colors = LocalFluxGetColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(colors.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.iconTint,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = text,
+            color = colors.onSurface,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(start = 8.dp)
+        )
     }
 }
 
