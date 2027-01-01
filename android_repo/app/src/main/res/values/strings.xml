@@ -1085,6 +1085,8 @@
     <string name="download_speed_limit_unlimited">Unlimited</string>
     <string name="download_speed_limit_value">%1$d %2$s</string>
     <string name="download_speed_limit_dialog_title">Speed limit</string>
+    <string name="download_wifi_speed_limit_title">Wi-Fi speed limit</string>
+    <string name="download_cellular_speed_limit_title">Mobile speed limit</string>
     <string name="download_speed_limit_dialog_hint">Amount</string>
     <string name="download_speed_limit_dialog_message">Enter 0 for unlimited speed. 1 KB/MB matches your measurement system setting.</string>
     <string name="speed_limit_unit_kb">KB/s</string>
@@ -1407,13 +1409,14 @@
     <string name="downloads_parts_summary">Parts: %2$d/%3$d · Connections: %1$d</string>
     <string name="downloads_segments_summary">Segments: %1$d/%2$d</string>
     <string name="downloads_pulse_live">Live speed</string>
-    <string name="downloads_pulse_idle">Nothing downloading right now</string>
+    <string name="downloads_pulse_idle">Idle</string>
     <string name="downloads_pulse_free_space">%1$s free</string>
     <string name="downloads_pulse_peak">Peak %1$s/s</string>
     <string name="downloads_pulse_left">left in total</string>
     <string name="downloads_pulse_eta">until all done</string>
     <string name="downloads_pulse_net_wifi">Wi-Fi</string>
     <string name="downloads_pulse_net_cellular">Mobile</string>
+    <string name="downloads_pulse_net_limit">Limit %1$s</string>
     <string name="downloads_queue_empty_title">Nothing in the queue</string>
     <string name="downloads_queue_empty_hint">Active, paused and failed downloads will show up here</string>
     <string name="downloads_section_queue">Queue</string>

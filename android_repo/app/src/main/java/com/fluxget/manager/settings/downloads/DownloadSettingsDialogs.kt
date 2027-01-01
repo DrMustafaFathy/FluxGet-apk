@@ -153,7 +153,8 @@ fun SpeedLimitDialog(
     currentAmount: Int,
     currentUnit: String,
     onConfirm: (amount: Int, unit: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    titleRes: Int = R.string.download_speed_limit_dialog_title
 ) {
     val colors = LocalFluxGetColors.current
     var amountText by remember { mutableStateOf(if (currentAmount > 0) currentAmount.toString() else "") }
@@ -161,7 +162,7 @@ fun SpeedLimitDialog(
     var unitMenuExpanded by remember { mutableStateOf(false) }
 
     FluxGetDialog(
-        title = stringResource(R.string.download_speed_limit_dialog_title),
+        title = stringResource(titleRes),
         onDismiss = onDismiss,
         footer = {
             FluxGetDialogFooter {

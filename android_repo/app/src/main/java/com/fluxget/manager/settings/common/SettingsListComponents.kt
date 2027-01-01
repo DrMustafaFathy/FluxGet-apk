@@ -132,10 +132,10 @@ fun SettingsIconTile(icon: ImageVector, colors: FluxGetColors, modifier: Modifie
         modifier
             .size(40.dp)
             .clip(RoundedCornerShape(FluxGetRadius.Tile))
-            .background(colors.primary.copy(alpha = 0.12f)),
+            .background(colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -231,7 +231,7 @@ fun SettingsInfoIcon(
             Icon(
                 imageVector = Icons.Rounded.Info,
                 contentDescription = "$title: $description",
-                tint = colors.primary.copy(alpha = 0.78f),
+                tint = colors.secondaryText,
                 modifier = Modifier.size(16.dp)
             )
         }

@@ -1401,7 +1401,7 @@
     <string name="downloads_parts_summary">Mga bahagi: %2$d/%3$d · Koneksyon: %1$d</string>
     <string name="downloads_segments_summary">Mga segment: %1$d/%2$d</string>
     <string name="downloads_pulse_live">Bilis ngayon</string>
-    <string name="downloads_pulse_idle">Walang dina-download ngayon</string>
+    <string name="downloads_pulse_idle">Idle</string>
     <string name="downloads_pulse_free_space">%1$s bakante</string>
     <string name="downloads_pulse_peak">Pinakamabilis %1$s/s</string>
     <string name="downloads_pulse_left">natitira lahat</string>

@@ -81,6 +81,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -92,6 +93,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -119,6 +121,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
 import com.fluxget.manager.R
+import com.fluxget.manager.settings.downloads.DownloadSettingsKeys
+import com.fluxget.manager.settings.downloads.SpeedLimitDialog
 import com.fluxget.manager.ui.AdaptiveWidthContainer
 import com.fluxget.manager.ui.FluxGlassBadge
 import com.fluxget.manager.ui.FluxGlassLiveDot
@@ -134,6 +138,7 @@ import com.fluxget.manager.ui.theme.fluxGetPressScale
 import com.fluxget.manager.ui.theme.tabular
 import com.fluxget.manager.util.formatFileSize
 import com.fluxget.manager.util.formatRelativeTimestamp
+import com.fluxget.manager.util.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -397,26 +402,31 @@ internal fun DownloadsQueueContent(
     val density = LocalDensity.current
     val showSearchBar = hasAnyQueueItems || state.searchQuery.isNotBlank()
     val defaultSearchHeightPx = with(density) { 64.dp.roundToPx() }
-    var pulseHeightPx by remember { mutableIntStateOf(0) }
     var searchBarHeightPx by remember { mutableIntStateOf(defaultSearchHeightPx) }
-    val searchBarOffsetY by remember(showPulse) {
+    val searchBarState by remember(showPulse, showSearchBar) {
         derivedStateOf {
-            if (!showPulse) 0
-            else if (gridState.firstVisibleItemIndex == 0) {
-                (pulseHeightPx - gridState.firstVisibleItemScrollOffset).coerceAtLeast(0)
+            if (!showSearchBar) return@derivedStateOf 0 to false
+            if (!showPulse) return@derivedStateOf 0 to true
+            val visible = gridState.layoutInfo.visibleItemsInfo
+            val spacer = visible.firstOrNull { it.key == "search_sort_spacer" }
+            if (spacer != null) {
+                val y = spacer.offset.y
+                y.coerceAtLeast(0) to (y <= 0)
             } else {
-                0
+                val pulse = visible.firstOrNull { it.key == "pulse" }
+                when {
+                    pulse != null -> (pulse.offset.y + pulse.size.height).coerceAtLeast(0) to false
+                    visible.isEmpty() -> 0 to false
+                    else -> 0 to true
+                }
             }
         }
     }
-    val searchBarPinned by remember(showPulse) {
-        derivedStateOf {
-            showSearchBar && (!showPulse || gridState.firstVisibleItemIndex > 0 || (pulseHeightPx > 0 && gridState.firstVisibleItemScrollOffset >= pulseHeightPx))
-        }
-    }
+    val searchBarOffsetY = searchBarState.first
+    val searchBarPinned = searchBarState.second
 
     AdaptiveWidthContainer(maxContentWidth) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().clipToBounds()) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 340.dp),
                 state = gridState,
@@ -428,7 +438,6 @@ internal fun DownloadsQueueContent(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .onSizeChanged { pulseHeightPx = it.height }
                                 .padding(top = 4.dp)
                         ) {
                             PulseCard(
@@ -503,8 +512,8 @@ internal fun DownloadsQueueContent(
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
                         .offset { IntOffset(0, searchBarOffsetY) }
-                        .onSizeChanged { searchBarHeightPx = it.height }
-                        .background(if (searchBarPinned) colors.background else Color.Transparent)
+                        .onSizeChanged { if (it.height > 0) searchBarHeightPx = it.height }
+                        .background(colors.background)
                 ) {
                     DownloadsSearchSortRow(
                         query = state.searchQuery,
@@ -514,7 +523,7 @@ internal fun DownloadsQueueContent(
                         prefs = prefs
                     )
                     if (searchBarPinned) {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider.copy(alpha = 0.65f)))
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
                     }
                 }
             }
@@ -750,6 +759,8 @@ private fun PulseCard(
                     color = if (transferring) heroInk else heroMuted,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 if (freeBytes >= 0L) {
@@ -915,6 +926,64 @@ private fun PulseAllActionButton(pausing: Boolean, onHero: Boolean = false, onCl
 
 @Composable
 private fun PulseNetworkSpeedsRow(snapshot: MultiNetworkSnapshot) {
+    val context = LocalContext.current
+    val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
+    var editingRoute by remember { mutableStateOf<String?>(null) }
+    var wifiLimitAmount by remember { mutableIntStateOf(prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT]) }
+    var wifiLimitUnit by remember { mutableStateOf(prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT]) }
+    var cellLimitAmount by remember { mutableIntStateOf(prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT]) }
+    var cellLimitUnit by remember { mutableStateOf(prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT]) }
+
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            when (key) {
+                DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT.key -> wifiLimitAmount = prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT]
+                DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT.key -> wifiLimitUnit = prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT]
+                DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT.key -> cellLimitAmount = prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT]
+                DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT.key -> cellLimitUnit = prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT]
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    val wifiLimitLabel = if (wifiLimitAmount > 0) {
+        val unitLabel = stringResource(if (wifiLimitUnit == SPEED_LIMIT_UNIT_MB) R.string.speed_limit_unit_mb else R.string.speed_limit_unit_kb)
+        stringResource(R.string.downloads_pulse_net_limit, stringResource(R.string.download_speed_limit_value, wifiLimitAmount, unitLabel))
+    } else null
+    val cellLimitLabel = if (cellLimitAmount > 0) {
+        val unitLabel = stringResource(if (cellLimitUnit == SPEED_LIMIT_UNIT_MB) R.string.speed_limit_unit_mb else R.string.speed_limit_unit_kb)
+        stringResource(R.string.downloads_pulse_net_limit, stringResource(R.string.download_speed_limit_value, cellLimitAmount, unitLabel))
+    } else null
+
+    editingRoute?.let { routeKey ->
+        val isWifi = routeKey == "wifi"
+        SpeedLimitDialog(
+            titleRes = if (isWifi) R.string.download_wifi_speed_limit_title else R.string.download_cellular_speed_limit_title,
+            currentAmount = if (isWifi) wifiLimitAmount else cellLimitAmount,
+            currentUnit = if (isWifi) wifiLimitUnit else cellLimitUnit,
+            onConfirm = { amount, unit ->
+                if (isWifi) {
+                    wifiLimitAmount = amount
+                    wifiLimitUnit = unit
+                    prefs.edit()
+                        .putInt(DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT.key, amount)
+                        .putString(DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT.key, unit)
+                        .apply()
+                } else {
+                    cellLimitAmount = amount
+                    cellLimitUnit = unit
+                    prefs.edit()
+                        .putInt(DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT.key, amount)
+                        .putString(DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT.key, unit)
+                        .apply()
+                }
+                editingRoute = null
+            },
+            onDismiss = { editingRoute = null }
+        )
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -924,6 +993,8 @@ private fun PulseNetworkSpeedsRow(snapshot: MultiNetworkSnapshot) {
             label = stringResource(R.string.downloads_pulse_net_wifi),
             ready = snapshot.wifiReady,
             bytesPerSec = snapshot.wifiBytesPerSec,
+            limitLabel = wifiLimitLabel,
+            onClick = { editingRoute = "wifi" },
             modifier = Modifier.weight(1f)
         )
         PulseNetworkSpeedChip(
@@ -931,6 +1002,8 @@ private fun PulseNetworkSpeedsRow(snapshot: MultiNetworkSnapshot) {
             label = stringResource(R.string.downloads_pulse_net_cellular),
             ready = snapshot.cellularReady,
             bytesPerSec = snapshot.cellularBytesPerSec,
+            limitLabel = cellLimitLabel,
+            onClick = { editingRoute = "cellular" },
             modifier = Modifier.weight(1f)
         )
     }
@@ -942,6 +1015,8 @@ private fun PulseNetworkSpeedChip(
     label: String,
     ready: Boolean,
     bytesPerSec: Long,
+    limitLabel: String?,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
@@ -962,6 +1037,7 @@ private fun PulseNetworkSpeedChip(
             .clip(shape)
             .background(colors.surfaceVariant)
             .border(1.dp, if (streaming) colors.liveEmerald.copy(alpha = 0.45f) else colors.divider, shape)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -972,14 +1048,24 @@ private fun PulseNetworkSpeedChip(
             modifier = Modifier.size(15.dp)
         )
         Spacer(Modifier.width(5.dp))
-        Text(
-            text = label,
-            color = if (ready) colors.onSurface else colors.secondaryText,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                color = if (ready) colors.onSurface else colors.secondaryText,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (limitLabel != null) {
+                Text(
+                    text = limitLabel,
+                    color = colors.primary,
+                    style = FluxGetMonoStyle.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
         Spacer(Modifier.width(6.dp))
         Text(
             text = valueText,

@@ -15,7 +15,7 @@ import com.fluxget.manager.downloads.FluxGetDownloadManager
 import com.fluxget.manager.settings.common.stored
 
 enum class DownloadSettingsDialog {
-    RETRY_COUNT, RETRY_INTERVAL, SPEED_LIMIT, TOTAL_SPEED_LIMIT, DUPLICATE_HANDLING, MULTI_NETWORK_WARNING
+    RETRY_COUNT, RETRY_INTERVAL, SPEED_LIMIT, TOTAL_SPEED_LIMIT, WIFI_SPEED_LIMIT, CELLULAR_SPEED_LIMIT, DUPLICATE_HANDLING, MULTI_NETWORK_WARNING
 }
 
 class DownloadSettingsUiState(private val context: Context) {
@@ -43,6 +43,10 @@ class DownloadSettingsUiState(private val context: Context) {
     var speedLimitUnit by prefs.stored(DownloadSettingsKeys.SPEED_LIMIT_UNIT)
     var totalSpeedLimitAmount by prefs.stored(DownloadSettingsKeys.TOTAL_SPEED_LIMIT_AMOUNT)
     var totalSpeedLimitUnit by prefs.stored(DownloadSettingsKeys.TOTAL_SPEED_LIMIT_UNIT)
+    var wifiSpeedLimitAmount by prefs.stored(DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT)
+    var wifiSpeedLimitUnit by prefs.stored(DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT)
+    var cellularSpeedLimitAmount by prefs.stored(DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT)
+    var cellularSpeedLimitUnit by prefs.stored(DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT)
 
     var retryEnabled by prefs.stored(DownloadSettingsKeys.RETRY_ENABLED)
     var retryUnrecoverable by prefs.stored(DownloadSettingsKeys.RETRY_UNRECOVERABLE)

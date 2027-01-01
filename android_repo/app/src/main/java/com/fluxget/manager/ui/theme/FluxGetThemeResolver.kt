@@ -181,7 +181,7 @@ private fun accentTheme(
         buttonBackground = buttonBg,
         buttonTextColor = buttonInk,
         buttonIconTint = buttonInk,
-        iconTint = tones.primary,
+        iconTint = if (isFluxIndigoDefault && !isLight) onSurface else tones.primary,
         cardBackground = cardBackground,
         error = error,
         errorContainer = errorContainer,

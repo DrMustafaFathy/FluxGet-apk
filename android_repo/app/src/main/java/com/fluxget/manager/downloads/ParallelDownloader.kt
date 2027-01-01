@@ -342,7 +342,7 @@ internal object ParallelDownloader {
                     if (range.remaining == 0L) break
                     val wanted = minOf(range.remaining, BUFFER_BYTES.toLong()).toInt()
                     if (wanted <= 0) break
-                    val read = reader.fill(minOf(wanted, meter.batch(BUFFER_BYTES)))
+                    val read = reader.fill(minOf(wanted, meter.batch(BUFFER_BYTES, route?.key)))
                     if (read == -1) break
                     val written = synchronized(range) {
                         val allowed = range.end - range.position + 1
@@ -357,7 +357,7 @@ internal object ParallelDownloader {
                     if (written > 0) {
                         range.lastDataAt = System.currentTimeMillis()
                         route?.liveBytes?.addAndGet(written.toLong())
-                        meter.record(written)
+                        meter.record(written, route?.key)
                     }
                     if (written < read) break
                 }

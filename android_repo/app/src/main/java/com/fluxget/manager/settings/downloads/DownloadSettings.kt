@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -46,6 +47,8 @@ object DownloadSettings {
     val CONCURRENT = SettingSpec(R.string.download_concurrent_title, Icons.Rounded.HourglassBottom, R.string.download_concurrent_desc)
     val SPEED_LIMIT = SettingSpec(R.string.download_speed_limit_title, Icons.Rounded.Speed)
     val TOTAL_SPEED_LIMIT = SettingSpec(R.string.download_total_speed_limit_title, Icons.Rounded.Speed)
+    val WIFI_SPEED_LIMIT = SettingSpec(R.string.download_wifi_speed_limit_title, Icons.Rounded.Wifi)
+    val CELLULAR_SPEED_LIMIT = SettingSpec(R.string.download_cellular_speed_limit_title, Icons.Rounded.SignalCellularAlt)
     val RETRY_ENABLED = SettingSpec(R.string.download_retry_enabled_title, Icons.Rounded.RestartAlt, R.string.download_retry_enabled_summary)
     val RETRY_UNRECOVERABLE = SettingSpec(R.string.download_retry_unrecoverable_title, Icons.Rounded.Storage, R.string.download_retry_unrecoverable_summary)
     val RETRY_COUNT = SettingSpec(R.string.download_retry_count_title, Icons.Rounded.Numbers)
@@ -63,7 +66,7 @@ object DownloadSettings {
     val NETWORK = SettingsGroupSpec(R.string.download_section_network, UNMETERED_ONLY, MULTI_NETWORK)
     val SCHEDULING = SettingsGroupSpec(R.string.download_section_scheduling, SCHEDULE_ENABLED, SCHEDULE_START, SCHEDULE_END)
     val CONCURRENT_SECTION = SettingsGroupSpec(R.string.download_section_concurrent, CONCURRENT)
-    val SPEED_LIMIT_SECTION = SettingsGroupSpec(R.string.download_section_speed_limit, SPEED_LIMIT, TOTAL_SPEED_LIMIT)
+    val SPEED_LIMIT_SECTION = SettingsGroupSpec(R.string.download_section_speed_limit, SPEED_LIMIT, TOTAL_SPEED_LIMIT, WIFI_SPEED_LIMIT, CELLULAR_SPEED_LIMIT)
     val RETRY = SettingsGroupSpec(R.string.download_section_retry, RETRY_ENABLED, RETRY_UNRECOVERABLE, RETRY_COUNT, RETRY_INTERVAL)
     val PERMISSIONS = SettingsGroupSpec(R.string.download_section_permissions, IGNORE_BATTERY_OPT, GRANT_ALL_FILES_ACCESS)
 

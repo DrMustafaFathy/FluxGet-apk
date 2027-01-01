@@ -106,6 +106,24 @@ fun DownloadSettingsScreen(
                         state.openDialog = null
                     }, onDismiss = { state.openDialog = null }
                 )
+                DownloadSettingsDialog.WIFI_SPEED_LIMIT -> SpeedLimitDialog(
+                    titleRes = R.string.download_wifi_speed_limit_title,
+                    currentAmount = state.wifiSpeedLimitAmount, currentUnit = state.wifiSpeedLimitUnit,
+                    onConfirm = { amount, unit ->
+                        state.wifiSpeedLimitAmount = amount
+                        state.wifiSpeedLimitUnit = unit
+                        state.openDialog = null
+                    }, onDismiss = { state.openDialog = null }
+                )
+                DownloadSettingsDialog.CELLULAR_SPEED_LIMIT -> SpeedLimitDialog(
+                    titleRes = R.string.download_cellular_speed_limit_title,
+                    currentAmount = state.cellularSpeedLimitAmount, currentUnit = state.cellularSpeedLimitUnit,
+                    onConfirm = { amount, unit ->
+                        state.cellularSpeedLimitAmount = amount
+                        state.cellularSpeedLimitUnit = unit
+                        state.openDialog = null
+                    }, onDismiss = { state.openDialog = null }
+                )
                 DownloadSettingsDialog.DUPLICATE_HANDLING -> DuplicateHandlingDialog(
                     current = state.duplicateHandling, onSelect = { state.duplicateHandling = it; state.openDialog = null }, onDismiss = { state.openDialog = null }
                 )
@@ -278,6 +296,28 @@ fun DownloadSettingsScreen(
                     stringResource(R.string.download_speed_limit_unlimited)
                 } else {
                     stringResource(R.string.download_speed_limit_value, state.totalSpeedLimitAmount, totalUnitLabel)
+                }
+            )
+            RowDivider(colors.divider)
+            val wifiUnitLabel = stringResource(if (state.wifiSpeedLimitUnit == SPEED_LIMIT_UNIT_MB) R.string.speed_limit_unit_mb else R.string.speed_limit_unit_kb)
+            SettingsRow(
+                DownloadSettings.WIFI_SPEED_LIMIT,
+                onClick = { state.openDialog = DownloadSettingsDialog.WIFI_SPEED_LIMIT },
+                valueLabel = if (state.wifiSpeedLimitAmount <= 0) {
+                    stringResource(R.string.download_speed_limit_unlimited)
+                } else {
+                    stringResource(R.string.download_speed_limit_value, state.wifiSpeedLimitAmount, wifiUnitLabel)
+                }
+            )
+            RowDivider(colors.divider)
+            val cellUnitLabel = stringResource(if (state.cellularSpeedLimitUnit == SPEED_LIMIT_UNIT_MB) R.string.speed_limit_unit_mb else R.string.speed_limit_unit_kb)
+            SettingsRow(
+                DownloadSettings.CELLULAR_SPEED_LIMIT,
+                onClick = { state.openDialog = DownloadSettingsDialog.CELLULAR_SPEED_LIMIT },
+                valueLabel = if (state.cellularSpeedLimitAmount <= 0) {
+                    stringResource(R.string.download_speed_limit_unlimited)
+                } else {
+                    stringResource(R.string.download_speed_limit_value, state.cellularSpeedLimitAmount, cellUnitLabel)
                 }
             )
         }

@@ -1096,6 +1096,8 @@
     <string name="download_speed_limit_unlimited">بلا حد</string>
     <string name="download_speed_limit_value">%1$d %2$s</string>
     <string name="download_speed_limit_dialog_title">حد السرعة</string>
+    <string name="download_wifi_speed_limit_title">حد سرعة Wi-Fi</string>
+    <string name="download_cellular_speed_limit_title">حد سرعة البيانات</string>
     <string name="download_speed_limit_dialog_hint">القيمة</string>
     <string name="download_speed_limit_dialog_message">أدخل 0 لسرعة غير محدودة. تتبع الوحدة 1 كيلوبايت/ميغابايت إعداد نظام القياس لديك.</string>
     <string name="speed_limit_unit_kb">كيلوبايت/ث</string>
@@ -1411,13 +1413,14 @@
     <string name="downloads_parts_summary">الأجزاء: %2$d/%3$d · الاتصالات: %1$d</string>
     <string name="downloads_segments_summary">المقاطع: %1$d/%2$d</string>
     <string name="downloads_pulse_live">السرعة المباشرة</string>
-    <string name="downloads_pulse_idle">لا شيء قيد التنزيل حاليًا</string>
+    <string name="downloads_pulse_idle">خامل</string>
     <string name="downloads_pulse_free_space">المتاح %1$s</string>
     <string name="downloads_pulse_peak">الذروة %1$s/ث</string>
     <string name="downloads_pulse_left">المتبقي إجمالًا</string>
     <string name="downloads_pulse_eta">حتى اكتمال الكل</string>
     <string name="downloads_pulse_net_wifi">Wi-Fi</string>
     <string name="downloads_pulse_net_cellular">البيانات</string>
+    <string name="downloads_pulse_net_limit">الحد %1$s</string>
     <string name="downloads_queue_empty_title">لا شيء في قائمة الانتظار</string>
     <string name="downloads_queue_empty_hint">ستظهر هنا التنزيلات النشطة والمتوقفة مؤقتًا والفاشلة</string>
     <string name="downloads_section_queue">قائمة الانتظار</string>

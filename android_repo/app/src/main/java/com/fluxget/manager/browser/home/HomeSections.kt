@@ -84,7 +84,7 @@ internal fun HomeHero(isIncognito: Boolean, showGlow: Boolean, compact: Boolean,
                     Icon(
                         imageVector = Icons.Rounded.VisibilityOff,
                         contentDescription = null,
-                        tint = colors.primary,
+                        tint = colors.iconTint,
                         modifier = Modifier.size(if (compact) 28.dp else 36.dp)
                     )
                 } else {
@@ -162,7 +162,7 @@ internal fun HomeSearchPill(
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = colors.accentStroke,
+                tint = colors.iconTint,
                 modifier = Modifier.size(22.dp)
             )
             Text(
@@ -216,7 +216,7 @@ internal fun HomeQuickActions(actions: List<HomeAction>) {
                             Icon(
                                 imageVector = action.icon,
                                 contentDescription = null,
-                                tint = colors.primary,
+                                tint = colors.iconTint,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -267,7 +267,7 @@ internal fun HomeEmptyFavorites(onAdd: () -> Unit) {
             Icon(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = null,
-                tint = colors.primary,
+                tint = colors.iconTint,
                 modifier = Modifier.size(24.dp)
             )
             Text(
@@ -423,14 +423,13 @@ internal fun HomeDesktopHero(isIncognito: Boolean, showGlow: Boolean, compact: B
                         Icon(
                             imageVector = Icons.Rounded.VisibilityOff,
                             contentDescription = null,
-                            tint = colors.primary,
+                            tint = colors.iconTint,
                             modifier = Modifier.size(if (compact) 28.dp else 38.dp)
                         )
                     } else {
                         Image(
                             painter = painterResource(R.drawable.ic_fluxget_logo),
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(colors.primary),
                             modifier = Modifier.size(if (compact) 40.dp else 54.dp)
                         )
                     }
@@ -496,7 +495,7 @@ internal fun HomeDesktopActions(actions: List<HomeAction>, perRow: Int) {
                             Icon(
                                 imageVector = action.icon,
                                 contentDescription = null,
-                                tint = colors.primary,
+                                tint = colors.iconTint,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(

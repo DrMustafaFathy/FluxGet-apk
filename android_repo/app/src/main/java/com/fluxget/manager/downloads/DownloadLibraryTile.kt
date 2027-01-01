@@ -116,13 +116,12 @@ private fun rememberTileTexts(item: DownloadItem, thumbnail: DownloadThumbnail?)
     val size = formatFileSize(item.bytesDownloaded)
     val timestamp = libraryTimestamp(item).takeIf { it > 0L }?.let { formatRelativeTimestamp(it) }
     val duration = thumbnail?.durationMs?.takeIf { it > 0L }?.let { formatMediaDuration(it) }
-    val extension = item.filename.substringAfterLast('.', "").uppercase()
     return TileTexts(
         title = thumbnail?.appLabel ?: thumbnail?.title?.takeIf { kind == DownloadFileKind.AUDIO } ?: item.filename,
         gridSubtitle = listOfNotNull(size, duration).joinToString("  •  "),
         listSubtitle = (details + listOfNotNull(sourceHost(item), timestamp)).joinToString("  •  "),
         meta = size,
-        chips = if (extension.isNotEmpty() && extension.length <= 5) listOf(extension) else emptyList()
+        chips = emptyList()
     )
 }
 

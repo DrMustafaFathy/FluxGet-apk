@@ -76,6 +76,14 @@ object FluxGetDownloadManager {
     }
 
     internal val globalSpeedLimiter = SpeedLimiter(0L)
+    internal val wifiSpeedLimiter = SpeedLimiter(0L)
+    internal val cellularSpeedLimiter = SpeedLimiter(0L)
+
+    internal fun networkSpeedLimiter(routeKey: String?): SpeedLimiter? = when (routeKey) {
+        "wifi" -> wifiSpeedLimiter
+        "cellular" -> cellularSpeedLimiter
+        else -> null
+    }
     private var globalLimitListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     private val publishLock = Any()
@@ -169,6 +177,12 @@ object FluxGetDownloadManager {
         val amount = prefs[DownloadSettingsKeys.TOTAL_SPEED_LIMIT_AMOUNT]
         val unit = prefs[DownloadSettingsKeys.TOTAL_SPEED_LIMIT_UNIT]
         globalSpeedLimiter.updateLimit(resolveSpeedLimitBytesPerSec(context, amount, unit))
+        val wifiAmount = prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT]
+        val wifiUnit = prefs[DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT]
+        wifiSpeedLimiter.updateLimit(resolveSpeedLimitBytesPerSec(context, wifiAmount, wifiUnit))
+        val cellAmount = prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT]
+        val cellUnit = prefs[DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT]
+        cellularSpeedLimiter.updateLimit(resolveSpeedLimitBytesPerSec(context, cellAmount, cellUnit))
     }
 
     private val idCounter = AtomicInteger(1)
@@ -428,7 +442,12 @@ object FluxGetDownloadManager {
             DownloadNotificationHelper.createNotificationChannel(appCtx)
             refreshGlobalSpeedLimit(appCtx)
             val limitListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == DownloadSettingsKeys.TOTAL_SPEED_LIMIT_AMOUNT.key || key == DownloadSettingsKeys.TOTAL_SPEED_LIMIT_UNIT.key ||
+                if (key == DownloadSettingsKeys.TOTAL_SPEED_LIMIT_AMOUNT.key ||
+                    key == DownloadSettingsKeys.TOTAL_SPEED_LIMIT_UNIT.key ||
+                    key == DownloadSettingsKeys.WIFI_SPEED_LIMIT_AMOUNT.key ||
+                    key == DownloadSettingsKeys.WIFI_SPEED_LIMIT_UNIT.key ||
+                    key == DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_AMOUNT.key ||
+                    key == DownloadSettingsKeys.CELLULAR_SPEED_LIMIT_UNIT.key ||
                     key == PREF_MEASUREMENT_SYSTEM
                 ) refreshGlobalSpeedLimit(appCtx)
             }

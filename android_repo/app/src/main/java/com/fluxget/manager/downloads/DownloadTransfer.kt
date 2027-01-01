@@ -12,20 +12,32 @@ internal class TransferMeter(private val id: Int, private val limiter: SpeedLimi
 
     private val global get() = FluxGetDownloadManager.globalSpeedLimiter
 
-    fun batch(capacity: Int): Int =
-        minOf(limiter?.batchBytes(capacity) ?: capacity, global.batchBytes(capacity))
+    private fun networkLimiter(routeKey: String?): SpeedLimiter? =
+        FluxGetDownloadManager.networkSpeedLimiter(routeKey ?: DownloadNetworkMonitor.activeRouteKey)
 
-    fun record(bytes: Int) {
+    fun batch(capacity: Int, routeKey: String? = null): Int =
+        minOf(
+            limiter?.batchBytes(capacity) ?: capacity,
+            global.batchBytes(capacity),
+            networkLimiter(routeKey)?.batchBytes(capacity) ?: capacity
+        )
+
+    fun record(bytes: Int, routeKey: String? = null) {
         if (bytes <= 0) return
         if (id != DownloadLog.GLOBAL_ID) FluxGetDownloadManager.noteActivity(id)
         limiter?.acquire(bytes)
+        networkLimiter(routeKey)?.acquire(bytes)
         global.acquire(bytes)
     }
 
-    fun effectiveLimit(): Long =
-        listOfNotNull(limiter?.currentLimit(), global.currentLimit()).filter { it > 0L }.minOrNull() ?: 0L
+    fun effectiveLimit(routeKey: String? = null): Long =
+        listOfNotNull(
+            limiter?.currentLimit(),
+            networkLimiter(routeKey)?.currentLimit(),
+            global.currentLimit()
+        ).filter { it > 0L }.minOrNull() ?: 0L
 
-    fun isLimited(): Boolean = effectiveLimit() > 0L
+    fun isLimited(routeKey: String? = null): Boolean = effectiveLimit(routeKey) > 0L
 }
 
 internal class SpeedSampler(private val windowMs: Long, initialBytes: Long = 0L, initialSpeed: Long = 0L) {

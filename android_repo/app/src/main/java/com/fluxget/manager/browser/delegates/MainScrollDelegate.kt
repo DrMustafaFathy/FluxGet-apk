@@ -15,6 +15,8 @@ import com.fluxget.manager.browser.webview.loadJsAsset
 import kotlin.math.abs
 
 private const val SHOW_THRESHOLD_DP = 14
+private const val HIDE_DELTA_THRESHOLD_DP = 12
+private const val HIDE_TOP_BUFFER_DP = 8
 private const val FALLBACK_BAR_HEIGHT_DP = 56
 private const val BAR_ANIMATION_MS = 240L
 private const val BAR_SETTLE_MS = 120L
@@ -141,6 +143,8 @@ private fun MainActivity.animateBars(target: Float, top: Boolean, bottom: Boolea
 internal fun MainActivity.attachScrollListener(webView: FluxGetWebView) {
     val density = resources.displayMetrics.density
     val showThresholdPx = (SHOW_THRESHOLD_DP * density).toInt()
+    val hideDeltaThresholdPx = (HIDE_DELTA_THRESHOLD_DP * density).toInt()
+    val hideTopBufferPx = (HIDE_TOP_BUFFER_DP * density).toInt()
     val fallbackBarHeightPx = (FALLBACK_BAR_HEIGHT_DP * density).toInt()
     var touchDown = false
     var gestureDelta = 0
@@ -202,8 +206,8 @@ internal fun MainActivity.attachScrollListener(webView: FluxGetWebView) {
 
                     val shouldShow = atTop || cannotScroll || (hidden && gestureDelta <= -showThresholdPx)
                     val shouldHide = !atTop && !cannotScroll && !hidden &&
-                        gestureDelta >= barHeight &&
-                        effectiveScrollY >= barHeight &&
+                        gestureDelta >= hideDeltaThresholdPx &&
+                        effectiveScrollY >= barHeight + hideTopBufferPx &&
                         webView.canScrollVertically(1)
 
                     if (shouldShow && (hidden || f > 0f)) {

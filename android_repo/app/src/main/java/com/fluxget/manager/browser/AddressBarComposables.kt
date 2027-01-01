@@ -497,7 +497,7 @@ internal fun AddressBarRow(
                         modifier = Modifier
                             .padding(start = 10.dp)
                             .size(width = 34.dp, height = 26.dp)
-                            .border(2.dp, colors.accentStroke, RoundedCornerShape(FluxGetRadius.XSmall))
+                            .border(2.dp, colors.iconTint, RoundedCornerShape(FluxGetRadius.XSmall))
                             .combinedClickable(
                                 onClick = onTabCountClick,
                                 onLongClickLabel = stringResource(if (isIncognito) R.string.new_incognito_tab else R.string.new_tab),

@@ -12,10 +12,13 @@ import kotlinx.coroutines.launch
 internal object DownloadNetworkMonitor {
 
     private var monitoringStarted = false
+    @Volatile
+    var activeRouteKey: String? = null
+        private set
 
     private sealed class NetworkEvent {
-        object Available : NetworkEvent()
-        data class CapabilitiesChanged(val unmetered: Boolean, val usable: Boolean) : NetworkEvent()
+        data class Available(val routeKey: String?) : NetworkEvent()
+        data class CapabilitiesChanged(val unmetered: Boolean, val usable: Boolean, val routeKey: String?) : NetworkEvent()
         object Lost : NetworkEvent()
     }
 
@@ -23,7 +26,7 @@ internal object DownloadNetworkMonitor {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                trySend(NetworkEvent.Available)
+                trySend(NetworkEvent.Available(routeKeyFor(cm.getNetworkCapabilities(network))))
             }
 
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
@@ -31,7 +34,8 @@ internal object DownloadNetworkMonitor {
                     NetworkEvent.CapabilitiesChanged(
                         unmetered = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED),
                         usable = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                        routeKey = routeKeyFor(caps)
                     )
                 )
             }
@@ -48,15 +52,23 @@ internal object DownloadNetworkMonitor {
         if (monitoringStarted) return
         monitoringStarted = true
         val appContext = context.applicationContext
+        activeRouteKey = detectActiveRouteKey(appContext)
         FluxGetDownloadManager.applicationScope.launch {
             networkEvents(appContext).collect { event ->
                 when (event) {
-                    is NetworkEvent.Available -> handleAvailable(appContext)
+                    is NetworkEvent.Available -> {
+                        activeRouteKey = event.routeKey ?: detectActiveRouteKey(appContext)
+                        handleAvailable(appContext)
+                    }
                     is NetworkEvent.CapabilitiesChanged -> {
+                        activeRouteKey = event.routeKey ?: detectActiveRouteKey(appContext)
                         if (event.usable && DownloadLifecycle.hasWaiting(DownloadWait.NETWORK)) handleAvailable(appContext)
                         handleCapabilitiesChanged(appContext, event.unmetered)
                     }
-                    is NetworkEvent.Lost -> pauseActiveForMetered(appContext)
+                    is NetworkEvent.Lost -> {
+                        activeRouteKey = detectActiveRouteKey(appContext)
+                        pauseActiveForMetered(appContext)
+                    }
                 }
             }
         }
@@ -88,6 +100,18 @@ internal object DownloadNetworkMonitor {
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
+
+    private fun routeKeyFor(caps: NetworkCapabilities?): String? = when {
+        caps == null -> null
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+        else -> null
+    }
+
+    fun detectActiveRouteKey(context: Context): String? = runCatching {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        routeKeyFor(cm.getNetworkCapabilities(cm.activeNetwork))
+    }.getOrNull()
 
     fun pauseActiveForMetered(context: Context) {
         FluxGetDownloadManager.downloadsFlow.value
