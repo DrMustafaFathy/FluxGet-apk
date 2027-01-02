@@ -2,6 +2,5 @@
 <resources>
     <color name="ic_launcher_bg">#2563EB</color>
     <color name="ic_launcher_bg_white">#FFFFFF</color>
-    <color name="ic_launcher_bg_light">#E5EEFF</color>
     <color name="ic_launcher_bg_dark">#12131A</color>
 </resources>

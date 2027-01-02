@@ -16,7 +16,6 @@ enum class AppIcon(
 ) {
     CLASSIC("Classic", R.string.app_icon_classic, R.color.ic_launcher_bg, R.drawable.ic_launcher_foreground),
     WHITE("White", R.string.app_icon_white, R.color.ic_launcher_bg_white, R.drawable.ic_launcher_foreground_on_white),
-    LIGHT("Light", R.string.app_icon_light, R.color.ic_launcher_bg_light, R.drawable.ic_launcher_foreground_light),
     DARK("Dark", R.string.app_icon_dark, R.color.ic_launcher_bg_dark, R.drawable.ic_launcher_foreground_dark);
 
     fun component(context: Context): ComponentName =

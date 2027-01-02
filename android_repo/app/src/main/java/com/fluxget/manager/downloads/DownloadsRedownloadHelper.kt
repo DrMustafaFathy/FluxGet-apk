@@ -61,6 +61,7 @@ internal fun DownloadsActivity.showRedownloadDialog(item: DownloadItem) {
                                     submission.filename
                                 ),
                                 actionLabel = getString(R.string.download_started_view_action),
+                                timeoutMs = 2500L,
                                 onAction = { DownloadsActivity.open(this@showRedownloadDialog) }
                             )
                             dismiss()

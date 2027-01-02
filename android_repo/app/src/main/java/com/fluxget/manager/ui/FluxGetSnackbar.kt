@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -187,13 +188,13 @@ private fun SwipeToDismissSnackbar(onDismiss: () -> Unit, content: @Composable (
 }
 
 @Composable
-fun FluxGetSnackbarHost(hostState: SnackbarHostState) {
+fun FluxGetSnackbarHost(hostState: SnackbarHostState, bottomPadding: Dp = 16.dp) {
     val colors = LocalFluxGetColors.current
     Box(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(16.dp),
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         contentAlignment = Alignment.BottomCenter
     ) {
         SnackbarHost(hostState) { data ->

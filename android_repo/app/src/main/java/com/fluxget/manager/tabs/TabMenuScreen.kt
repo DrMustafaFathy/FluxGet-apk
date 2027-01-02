@@ -247,7 +247,8 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
         val previousAssignments = tabManager.tabs.associate { it.id to it.groupId }
         val previousGroups = tabManager.groups.toList()
         var created = 0
-        commitGroups { created = groupBySite() }
+        val defaultNameFormat = activity.getString(R.string.tab_group_default_name)
+        commitGroups { created = groupBySite { nextTabGroupName(it, defaultNameFormat) } }
         if (created > 0) {
             activity.showFluxGetSnackbar(
                 message = activity.resources.getQuantityString(R.plurals.tab_menu_grouped_by_site, created, created),
@@ -306,7 +307,7 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
         val initialName = when (request) {
             is TabGroupEditorRequest.Edit -> request.group.name
             is TabGroupEditorRequest.CreateFromTabs -> remember(request) {
-                suggestGroupName(request.tabIds.mapNotNull { id -> tabs.firstOrNull { it.id == id }?.url?.takeIf { url -> url.isNotEmpty() } })
+                nextTabGroupName(groups, activity.getString(R.string.tab_group_default_name))
             }
             is TabGroupEditorRequest.CreateWithNewTab -> ""
         }
@@ -460,7 +461,7 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
                     addToGroup(listOf(draggedId), dropGroupId)
                 } else if (mergeTarget != null && dragged != null) {
                     createdGroupId = createGroup(
-                        suggestGroupName(listOf(mergeTarget.url, dragged.url).filter { it.isNotEmpty() }),
+                        nextTabGroupName(groups, activity.getString(R.string.tab_group_default_name)),
                         TabGroupColor.next(groups.map { it.color }),
                         listOf(mergeTarget.id, draggedId)
                     )?.id
@@ -581,6 +582,13 @@ fun TabMenuScreen(activity: MainActivity, onDismiss: () -> Unit) {
                 onSelectAll = { uiState.selectAll(sectionTabs.map { it.id }) },
                 onInvertSelection = { uiState.invertSelection(sectionTabs.map { it.id }) },
                 onDeleteSelected = { closeTabs(uiState.selectedIds.toList()); uiState.exitSelectionMode() },
+                selectedAllPinned = uiState.selectedIds.isNotEmpty() && uiState.selectedIds.all { id -> tabs.firstOrNull { it.id == id }?.isPinned == true },
+                onTogglePinSelected = {
+                    val ids = uiState.selectedIds.toList()
+                    val allPinned = ids.isNotEmpty() && ids.all { id -> tabs.firstOrNull { it.id == id }?.isPinned == true }
+                    commitGroups { setPinned(ids, !allPinned) }
+                    uiState.exitSelectionMode()
+                },
                 onNewTab = { activity.onNewTab(); onDismiss() },
                 onNewIncognitoTab = { activity.onNewIncognitoTab(); onDismiss() },
                 onNewTabGroup = { editorRequest = TabGroupEditorRequest.CreateWithNewTab(activeSection == TabMenuSection.INCOGNITO) },

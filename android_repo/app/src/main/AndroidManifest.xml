@@ -137,23 +137,6 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".appicon.LauncherLight"
-            android:targetActivity=".downloads.DownloadsActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_light"
-            android:roundIcon="@mipmap/ic_launcher_light">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
             android:name=".appicon.LauncherDark"
             android:targetActivity=".downloads.DownloadsActivity"
             android:enabled="false"

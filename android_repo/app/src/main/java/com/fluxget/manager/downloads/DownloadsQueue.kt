@@ -163,7 +163,7 @@ internal class StatusInfo(
     val subHeadline: String? = null
 )
 
-private const val DOT = " · "
+private const val DOT = " • "
 
 @Composable
 internal fun downloadStatusInfo(

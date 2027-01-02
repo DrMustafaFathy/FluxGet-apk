@@ -11,7 +11,7 @@ import com.fluxget.manager.R
 import android.webkit.JavascriptInterface
 import com.fluxget.manager.browser.home.isFluxGetHomeUrl
 import com.fluxget.manager.tabs.TabGroupColor
-import com.fluxget.manager.tabs.suggestGroupName
+import com.fluxget.manager.tabs.nextTabGroupName
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import com.fluxget.manager.util.copyToClipboard
@@ -192,7 +192,7 @@ internal fun MainActivity.handleLinkOpenInNewTabInGroup(url: String) {
     if (sourceTab != null && tab.groupId == null) {
         val members = if (sourceTab.isPinned) listOf(tab.id) else listOf(sourceTab.id, tab.id)
         tabManager.createGroup(
-            suggestGroupName(listOf(sourceTab.url, url)),
+            nextTabGroupName(tabManager.groups, getString(R.string.tab_group_default_name)),
             TabGroupColor.next(tabManager.groups.map { it.color }),
             members
         )

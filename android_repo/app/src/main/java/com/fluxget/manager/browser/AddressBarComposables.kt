@@ -199,13 +199,7 @@ internal fun AddressBarRow(
         (ytPrefetchState as? YtDlpPrefetchState.Loading)?.videoId == currentYtVideoId
     val ytPrefetchReady = currentYtVideoId != null &&
         (ytPrefetchState as? YtDlpPrefetchState.Ready)?.videoId == currentYtVideoId
-    val addressBarHint = stringResource(
-        R.string.search_bar_hint,
-        engineDisplayName(
-            searchEngineFor(activity.prefs, activity.uiState.isIncognito),
-            customSearchEngineName(activity.prefs, activity.uiState.isIncognito)
-        )
-    )
+    val addressBarHint = stringResource(R.string.address_bar_hint_short)
     val haptic = LocalHapticFeedback.current
     var showEditMenu by remember { mutableStateOf(false) }
     var canPaste by remember { mutableStateOf(false) }

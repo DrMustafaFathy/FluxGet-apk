@@ -58,7 +58,6 @@ import com.fluxget.manager.downloads.SPEED_LIMIT_UNIT_MB
 import com.fluxget.manager.downloads.uriToDisplayPath
 import com.fluxget.manager.settings.SettingsDestination
 import com.fluxget.manager.settings.common.RowDivider
-import com.fluxget.manager.settings.common.SettingsInfoIcon
 import com.fluxget.manager.settings.common.SettingsScreenScaffold
 import com.fluxget.manager.settings.common.SettingsSection
 import com.fluxget.manager.settings.common.SettingsSectionLabel
@@ -394,13 +393,6 @@ private fun MainSettingsRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                if (!infoDescription.isNullOrBlank()) {
-                    SettingsInfoIcon(
-                        title = title,
-                        description = infoDescription,
-                        modifier = Modifier.padding(start = 4.dp)
-                    )
-                }
             }
             if (hasSubtitle) {
                 Text(

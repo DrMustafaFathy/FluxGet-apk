@@ -88,6 +88,7 @@ import android.content.SharedPreferences
 import androidx.compose.foundation.layout.RowScope
 import com.fluxget.manager.ui.FluxGetColorSwatchGrid
 import com.fluxget.manager.ui.theme.FluxGetRadius
+import com.fluxget.manager.ui.theme.fluxGetContrastInkFor
 
 object TabGroupPrefs {
     const val PREF_SHOW_GROUP_BAR = "show_tab_group_bar"
@@ -120,8 +121,10 @@ internal fun TabGroupDot(color: Int, size: Dp, modifier: Modifier = Modifier) {
 internal fun TabGroupBar(
     state: TabGroupBarState,
     onSelectTab: (String) -> Unit,
+    onCloseTab: (String) -> Unit,
     onNewTab: () -> Unit,
     onOpenGroup: () -> Unit,
+    atBottom: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFluxGetColors.current
@@ -133,12 +136,12 @@ internal fun TabGroupBar(
     val groupName = tabGroupDisplayName(state.group)
     val openDescription = stringResource(R.string.tab_group_bar_open_desc, groupName)
     Row(
-        modifier.fillMaxWidth().height(44.dp).padding(horizontal = 8.dp),
+        modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
             Modifier
-                .widthIn(max = 150.dp)
+                .widthIn(max = 136.dp)
                 .clip(RoundedCornerShape(FluxGetRadius.Card))
                 .background(tabGroupTint(state.group.color, colors.isLight))
                 .clickable(onClick = onOpenGroup)
@@ -146,11 +149,11 @@ internal fun TabGroupBar(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TabGroupDot(state.group.color, 10.dp)
+            TabGroupDot(state.group.color, 9.dp)
             Text(
                 groupName,
                 color = colors.onSurface,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -159,56 +162,96 @@ internal fun TabGroupBar(
             Text(
                 state.tabs.size.toString(),
                 color = colors.secondaryText,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(start = 6.dp)
+                modifier = Modifier.padding(start = 5.dp)
             )
         }
         LazyRow(
             state = listState,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.weight(1f).padding(start = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items(state.tabs, key = { it.id }) { tab ->
+                val isActive = tab.id == state.activeTabId
                 TabGroupBarItem(
                     tab = tab,
-                    active = tab.id == state.activeTabId,
+                    active = isActive,
                     groupColor = state.group.color,
-                    onClick = { onSelectTab(tab.id) }
+                    onClick = { onSelectTab(tab.id) },
+                    onClose = { onCloseTab(tab.id) }
                 )
             }
         }
-        IconButton(onClick = onNewTab, modifier = Modifier.minimumInteractiveComponentSize().size(38.dp)) {
-            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tab_group_new_tab_in_group), tint = colors.iconTint)
+        IconButton(onClick = onNewTab, modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)) {
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tab_group_new_tab_in_group), tint = colors.iconTint, modifier = Modifier.size(20.dp))
+        }
+        IconButton(onClick = onOpenGroup, modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)) {
+            Icon(
+                if (atBottom) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = openDescription,
+                tint = colors.iconTint,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun TabGroupBarItem(tab: TabPreview, active: Boolean, groupColor: Int, onClick: () -> Unit) {
+private fun TabGroupBarItem(
+    tab: TabPreview,
+    active: Boolean,
+    groupColor: Int,
+    onClick: () -> Unit,
+    onClose: () -> Unit
+) {
     val colors = LocalFluxGetColors.current
     val favicon = rememberTabFavicon(tab)
-    val shape = RoundedCornerShape(FluxGetRadius.Small)
+    val accent = Color(groupColor)
     Box(
-        Modifier
-            .size(34.dp)
-            .clip(shape)
-            .background(if (active) tabGroupTint(groupColor, colors.isLight, strong = true) else colors.surfaceVariant)
-            .border(if (active) 2.dp else 0.dp, if (active) Color(groupColor) else Color.Transparent, shape)
-            .clickable(onClick = onClick),
+        modifier = Modifier.size(40.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (favicon != null && !tab.isIncognito) {
-            Image(favicon.asImageBitmap(), contentDescription = tab.title, modifier = Modifier.size(18.dp))
-        } else {
-            Icon(
-                if (tab.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
-                contentDescription = tab.title,
-                tint = colors.secondaryText,
-                modifier = Modifier.size(18.dp)
-            )
+        Box(
+            Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (active) tabGroupTint(groupColor, colors.isLight, strong = true) else colors.surfaceVariant)
+                .border(if (active) 2.dp else 0.dp, if (active) accent else Color.Transparent, CircleShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            if (favicon != null && !tab.isIncognito) {
+                Image(favicon.asImageBitmap(), contentDescription = tab.title, modifier = Modifier.size(18.dp).clip(CircleShape))
+            } else {
+                Icon(
+                    if (tab.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
+                    contentDescription = tab.title,
+                    tint = colors.secondaryText,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        if (active) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+                    .border(1.5.dp, colors.surface, CircleShape)
+                    .clickable(onClick = onClose),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.close_tab),
+                    tint = fluxGetContrastInkFor(accent, threshold = 0.55f),
+                    modifier = Modifier.size(10.dp)
+                )
+            }
         }
     }
 }

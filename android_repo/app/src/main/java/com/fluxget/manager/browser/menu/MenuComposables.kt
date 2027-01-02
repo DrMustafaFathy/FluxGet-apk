@@ -147,7 +147,7 @@ internal fun MenuTriggerButton(
         anchorTopPx - edgeMarginPx - gapPx,
         screenHeightPx - edgeMarginPx - anchorBottomPx - gapPx
     ).coerceAtLeast(with(density) { 220.dp.roundToPx() })
-    val maxMenuHeight = with(density) { availableSpacePx.toDp() }.coerceAtMost(configuration.screenHeightDp.dp * 0.78f)
+    val maxMenuHeight = with(density) { availableSpacePx.toDp() }.coerceAtMost(configuration.screenHeightDp.dp * 0.85f)
     val actions = remember(activity) { activity.buildMenuActions(dismiss = { expanded = false }) }
     val rememberScroll = activity.prefs[MenuPrefs.REMEMBER_SCROLL]
     val scrollResetKey = if (rememberScroll) null else openCount
@@ -212,7 +212,7 @@ internal fun MenuTriggerButton(
     }
 }
 
-internal val PopupMenuWidth = 288.dp
+internal val PopupMenuWidth = 308.dp
 
 internal class MenuEntryUi(
     val item: CustomizableMenuItem?,
@@ -365,7 +365,7 @@ private fun PopupMenuLayout(
 ) {
     val colors = LocalFluxGetColors.current
     val layout = snapshot.layout
-    val rowHeight = if (layout.compact) 42.dp else 46.dp
+    val rowHeight = if (layout.compact) 40.dp else 42.dp
     Column(modifier.padding(horizontal = 8.dp)) {
         if (snapshot.showNavRow && snapshot.layout.showNavBar) {
             MenuNavRow(snapshot, actions, height = 48.dp, corner = 16.dp)
@@ -519,11 +519,16 @@ private fun MenuGridTile(entry: MenuEntryUi, iconBox: Dp, labels: Boolean, modif
             entry.badge?.let { MenuBadge(it, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp)) }
         }
         if (labels) {
+            val tileLabel = if (entry.item == CustomizableMenuItem.NEW_INCOGNITO_TAB) {
+                stringResource(R.string.incognito)
+            } else {
+                entry.label
+            }
             Text(
-                entry.label,
+                tileLabel,
                 color = colors.popupText,
-                fontSize = 12.sp,
-                lineHeight = 15.sp,
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -536,7 +541,7 @@ private fun MenuGridTile(entry: MenuEntryUi, iconBox: Dp, labels: Boolean, modif
 private fun MenuDivider() {
     HorizontalDivider(
         color = LocalFluxGetColors.current.divider,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
     )
 }
 

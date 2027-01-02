@@ -102,7 +102,7 @@ fun AboutScreen(
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.fillMaxSize().scale(1.5f)
+                    modifier = Modifier.fillMaxSize().scale(1.28f)
                 )
             }
             Column(Modifier.padding(start = 16.dp)) {

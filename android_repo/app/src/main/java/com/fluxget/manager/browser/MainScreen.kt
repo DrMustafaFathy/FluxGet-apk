@@ -685,7 +685,7 @@ private fun BottomTabBarsAccessory(
             .background(colors.surface)
             .padding(bottom = with(density) { navBarPaddingPx.toDp() })
     ) {
-        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup)
+        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup, atBottom = true)
         if (showTabStrip) TabStripSlot(activity, state, onOpenTabGroup)
     }
 }
@@ -722,7 +722,12 @@ private fun TabStripSlot(activity: MainActivity, state: MainUiState, onOpenTabGr
 }
 
 @Composable
-private fun TabGroupBarSlot(activity: MainActivity, state: MainUiState, onOpenTabGroup: (String) -> Unit) {
+private fun TabGroupBarSlot(
+    activity: MainActivity,
+    state: MainUiState,
+    onOpenTabGroup: (String) -> Unit,
+    atBottom: Boolean = false
+) {
     val bar = state.tabGroupBar
     AnimatedVisibility(
         visible = bar != null,
@@ -735,8 +740,10 @@ private fun TabGroupBarSlot(activity: MainActivity, state: MainUiState, onOpenTa
             TabGroupBar(
                 state = shown,
                 onSelectTab = { id -> activity.focusTabById(id) },
+                onCloseTab = { id -> activity.closeTabFromStrip(id) },
                 onNewTab = { activity.openNewTabInGroup(shown.group.id) },
-                onOpenGroup = { onOpenTabGroup(shown.group.id) }
+                onOpenGroup = { onOpenTabGroup(shown.group.id) },
+                atBottom = atBottom
             )
         }
     }
@@ -794,7 +801,7 @@ private fun BottomToolbar(
             .padding(bottom = with(density) { bottomPaddingPx.toDp() })
     ) {
         PageLoadProgress(state)
-        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup)
+        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup, atBottom = true)
         if (showTabStrip) TabStripSlot(activity, state, onOpenTabGroup)
         AddressBarRow(
             activity = activity,
@@ -849,7 +856,7 @@ private fun BottomNavBar(
             .background(colors.surface)
             .padding(bottom = navBottom)
     ) {
-        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup)
+        if (showTabGroupBar) TabGroupBarSlot(activity, state, onOpenTabGroup, atBottom = true)
         if (showTabStrip) TabStripSlot(activity, state, onOpenTabGroup)
         HorizontalDivider(color = colors.divider)
         BottomNavButtons(activity, state, 0, onTabCountClick, floating = false)

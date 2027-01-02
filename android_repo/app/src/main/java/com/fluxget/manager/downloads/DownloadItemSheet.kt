@@ -245,13 +245,7 @@ internal fun DownloadItemSheet(
                         onClick = onDismiss
                     )
                     Spacer(Modifier.weight(1f))
-                    SheetCircleIconButton(
-                        icon = Icons.Rounded.Share,
-                        contentDescription = stringResource(R.string.download_menu_share),
-                        onClick = dismissThen { itemActions.onShare(item) }
-                    )
                     if (overflowActions.isNotEmpty()) {
-                        Spacer(Modifier.width(4.dp))
                         SheetCircleIconButton(
                             icon = Icons.Rounded.MoreHoriz,
                             contentDescription = stringResource(R.string.downloads_more_options),
@@ -353,7 +347,7 @@ internal fun DownloadItemSheet(
                             )
                             if (provenance.isNotEmpty()) {
                                 Text(
-                                    text = provenance.joinToString(" · "),
+                                    text = provenance.joinToString(" • "),
                                     color = colors.secondaryText,
                                     fontSize = 12.sp,
                                     maxLines = 1,
@@ -372,7 +366,16 @@ internal fun DownloadItemSheet(
                         )
                     }
 
-                    // 3-column spec strip with 1.dp vertical hairlines: Size | Speed | Remaining
+                    // Spec strip with 1.dp vertical hairlines (hides empty Speed / Remaining on completed downloads)
+                    val specCells = buildList {
+                        add(stringResource(R.string.downloads_sheet_spec_size) to sizeSpecValue)
+                        if (!isComplete || speedSpecValue != dash) {
+                            add(stringResource(R.string.downloads_sheet_spec_speed) to speedSpecValue)
+                        }
+                        if (!isComplete || remainingSpecValue != dash) {
+                            add(stringResource(R.string.downloads_sheet_spec_remaining) to remainingSpecValue)
+                        }
+                    }
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -382,23 +385,16 @@ internal fun DownloadItemSheet(
                             .padding(vertical = 12.dp, horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SheetSpecCell(
-                            label = stringResource(R.string.downloads_sheet_spec_size),
-                            value = sizeSpecValue,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Box(Modifier.width(1.dp).height(28.dp).background(colors.divider))
-                        SheetSpecCell(
-                            label = stringResource(R.string.downloads_sheet_spec_speed),
-                            value = speedSpecValue,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Box(Modifier.width(1.dp).height(28.dp).background(colors.divider))
-                        SheetSpecCell(
-                            label = stringResource(R.string.downloads_sheet_spec_remaining),
-                            value = remainingSpecValue,
-                            modifier = Modifier.weight(1f)
-                        )
+                        specCells.forEachIndexed { index, (label, value) ->
+                            if (index > 0) {
+                                Box(Modifier.width(1.dp).height(28.dp).background(colors.divider))
+                            }
+                            SheetSpecCell(
+                                label = label,
+                                value = value,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
 
                     // Live progress card with accentStroke progress bar and terminal dot
@@ -473,7 +469,7 @@ internal fun DownloadItemSheet(
                             containerTint = colors.surfaceVariant
                         ),
                         SheetAction(
-                            label = stringResource(R.string.downloads_sheet_folder),
+                            label = stringResource(R.string.downloads_sheet_folder_short),
                             icon = Icons.Rounded.FolderOpen,
                             onClick = dismissThen { itemActions.onOpenFolder(item) },
                             tint = colors.onSurface,

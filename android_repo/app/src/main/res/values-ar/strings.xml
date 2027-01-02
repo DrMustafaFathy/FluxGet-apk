@@ -148,7 +148,7 @@
     <string name="shortcut_manager_sort_last_opened">آخر فتح</string>
     <string name="shortcut_manager_reorder">اسحب لإعادة الترتيب</string>
     <string name="shortcut_manager_last_opened">آخر فتح: %1$s</string>
-    <string name="shortcut_manager_usage">%1$s · %2$s</string>
+    <string name="shortcut_manager_usage">%1$s • %2$s</string>
     <string name="shortcut_manager_never_opened">لم يُفتح بعد</string>
     <string name="shortcut_manager_not_pinned">غير موجود على الشاشة الرئيسية</string>
     <string name="shortcut_manager_duplicate">تكرار</string>
@@ -378,6 +378,7 @@
     <string name="custom_search_suggestions_api_url_example">مثال: https://duckduckgo.com/ac/?q=%1$s&amp;type=list</string>
     <string name="custom_search_suggestions_api_url_error">أدخل عنوان URL صالحًا يتضمن %1$s</string>
     <string name="search_bar_hint">ابحث في %1$s أو اكتب عنوان URL</string>
+    <string name="address_bar_hint_short">بحث</string>
     <string name="default_label">افتراضي</string>
     <string name="setup_subtitle">متصفح خفيف مع ADM وحظر الإعلانات والتقاط الوسائط ودعم الملفات الشخصية المتعددة</string>
     <string name="js_warning_title">تعطيل JavaScript؟</string>
@@ -682,7 +683,7 @@
     <string name="download_log_title">سجل التنزيل</string>
     <string name="download_log_summary">يحتفظ بسجل مفصّل لكل تنزيل وآخر لجميع التنزيلات للمساعدة في تشخيص المشكلات. يستهلك مساحة تخزين إضافية أثناء التفعيل.</string>
     <string name="download_log_view">عرض السجل</string>
-    <string name="download_log_item_title">السجل · %1$s</string>
+    <string name="download_log_item_title">السجل • %1$s</string>
     <string name="download_log_share">مشاركة السجل</string>
     <string name="download_log_share_title">مشاركة سجل التنزيل</string>
     <string name="download_log_clear">مسح السجل</string>
@@ -798,7 +799,7 @@
     <string name="create_shortcut_name_hint">اسم الاختصار</string>
     <string name="create_shortcut_change_icon">تغيير الأيقونة</string>
     <string name="create_shortcut_unsupported">هذه الواجهة لا تدعم الاختصارات</string>
-    <string name="menu_downloads">العودة للتحميلات</string>
+    <string name="menu_downloads">التنزيلات</string>
     <string name="menu_bookmarks">الإشارات المرجعية</string>
     <string name="menu_history">السجل</string>
     <string name="reader_mode">وضع القراءة</string>
@@ -1051,7 +1052,7 @@
     <string name="download_copying_temp_notification">جارٍ نسخ الملفات المؤقتة&#8230; %1$d%%</string>
     <string name="download_status_deleting_temp">جارٍ حذف الملفات المؤقتة&#8230;</string>
     <string name="download_deleting_temp_notification">جارٍ حذف الملفات المؤقتة&#8230;</string>
-    <string name="download_speed_eta">%1$s/ث · المتبقي %2$s</string>
+    <string name="download_speed_eta">%1$s/ث • المتبقي %2$s</string>
     <string name="download_speed_only">%1$s/ث</string>
     <string name="download_eta_seconds">%1$d ث</string>
     <string name="download_eta_minutes">%1$d د %2$d ث</string>
@@ -1086,7 +1087,7 @@
     <string name="download_concurrent_segments_desc">أقصى عدد من أجزاء الفيديو/الصوت التي تُنزَّل في الوقت نفسه عند التقاط بث HLS أو DASH. يضبط المحرك هذا تلقائيًا بحسب السرعة، وصولًا إلى هذا الحد.</string>
     <string name="download_setting_auto">تلقائي</string>
     <string name="download_setting_auto_hint">مرّر المنزلق إلى أقصى اليمين لاختيار «تلقائي»، وسيضبط FluxGet هذا بنفسه أثناء التنزيل.</string>
-    <string name="downloads_setting_auto_value">تلقائي · %1$s</string>
+    <string name="downloads_setting_auto_value">تلقائي • %1$s</string>
     <string name="download_response_failed">تعذّر حفظ هذا الملف</string>
     <string name="download_section_speed_limit">حد السرعة</string>
     <string name="download_speed_limit_title">حد السرعة</string>
@@ -1230,8 +1231,7 @@
     <string name="pref_app_icon_summary">اختر شكل FluxGet على الشاشة الرئيسية</string>
     <string name="app_icon_dialog_note">قد يستغرق المشغّل بضع ثوانٍ لعرض الأيقونة الجديدة. وقد تزيل بعض المشغّلات الاختصار القديم من الشاشة الرئيسية، فتحتاج إلى إضافته من جديد.</string>
     <string name="app_icon_classic">كلاسيكي</string>
-    <string name="app_icon_white">أبيض</string>
-    <string name="app_icon_light">فاتح</string>
+    <string name="app_icon_white">فاتح</string>
     <string name="app_icon_dark">داكن</string>
     <string name="pref_surface_intensity_disabled_summary">متاحة فقط عند استخدام لون تمييز مع السمة الداكنة أو الفاتحة</string>
     <string name="surface_intensity_no_tint">بلا تلوين</string>
@@ -1400,7 +1400,7 @@
     <string name="downloads_parts_done">تم</string>
     <string name="downloads_parts_active">جارٍ التنزيل</string>
     <string name="downloads_parts_waiting">في الانتظار</string>
-    <string name="downloads_parts_summary">الأجزاء: %2$d/%3$d · الاتصالات: %1$d</string>
+    <string name="downloads_parts_summary">الأجزاء: %2$d/%3$d • الاتصالات: %1$d</string>
     <string name="downloads_segments_summary">المقاطع: %1$d/%2$d</string>
     <string name="downloads_pulse_live">السرعة المباشرة</string>
     <string name="downloads_pulse_idle">خامل</string>
@@ -1425,6 +1425,7 @@
     <string name="downloads_sheet_delete">حذف التنزيل</string>
     <string name="downloads_sheet_download_next">تنزيل التالي</string>
     <string name="downloads_sheet_folder">إظهار في المجلد</string>
+    <string name="downloads_sheet_folder_short">المجلد</string>
     <string name="downloads_sheet_redownload">إعادة التنزيل</string>
     <string name="downloads_sheet_redownload_custom">إعادة تنزيل مخصصة</string>
     <string name="downloads_sheet_rename">إعادة التسمية</string>
@@ -1432,8 +1433,8 @@
     <string name="downloads_sheet_took">استغرق %1$s</string>
     <string name="downloads_sheet_update_link">رابط جديد</string>
     <string name="downloads_sheet_update_link_browser">البحث عن الرابط في المتصفح</string>
-    <string name="downloads_speed_graph_title">السرعة · آخر دقيقة</string>
-    <string name="downloads_speed_avg_peak">المتوسط %1$s/ث · الذروة %2$s/ث</string>
+    <string name="downloads_speed_graph_title">السرعة • آخر دقيقة</string>
+    <string name="downloads_speed_avg_peak">المتوسط %1$s/ث • الذروة %2$s/ث</string>
     <string name="downloads_view_mode">وضع العرض</string>
     <string name="downloads_view_mode_grid">شبكة</string>
     <string name="downloads_view_mode_grid_small">شبكة صغيرة</string>
@@ -1470,12 +1471,12 @@
         <item quantity="other">%1$d اتصال</item>
     </plurals>
     <plurals name="downloads_library_summary">
-        <item quantity="zero">%1$d ملف · %2$s</item>
-        <item quantity="one">ملف واحد · %2$s</item>
-        <item quantity="two">ملفان · %2$s</item>
-        <item quantity="few">%1$d ملفات · %2$s</item>
-        <item quantity="many">%1$d ملفًا · %2$s</item>
-        <item quantity="other">%1$d ملف · %2$s</item>
+        <item quantity="zero">%1$d ملف • %2$s</item>
+        <item quantity="one">ملف واحد • %2$s</item>
+        <item quantity="two">ملفان • %2$s</item>
+        <item quantity="few">%1$d ملفات • %2$s</item>
+        <item quantity="many">%1$d ملفًا • %2$s</item>
+        <item quantity="other">%1$d ملف • %2$s</item>
     </plurals>
     <plurals name="downloads_meta_pages">
         <item quantity="zero">%1$d صفحة</item>
@@ -1860,6 +1861,7 @@
     <string name="tab_group_name_label">اسم المجموعة</string>
     <string name="tab_group_color_label">اللون</string>
     <string name="tab_group_untitled">مجموعة بلا اسم</string>
+    <string name="tab_group_default_name">مجموعة تبويبات %1$d</string>
     <string name="tab_group_current">الحالية</string>
     <string name="tab_group_collapse">طيّ</string>
     <string name="tab_group_expand">توسيع</string>
@@ -1977,7 +1979,7 @@
     <string name="quiver_guard_auto_update_off_summary">تُحدَّث القوائم عند طلبك فقط</string>
     <string name="quiver_guard_lists_heading">قوائم المرشحات</string>
     <string name="quiver_guard_lists_active_count">النشطة: %1$d من %2$d</string>
-    <string name="quiver_guard_list_meta">%1$s · %2$s</string>
+    <string name="quiver_guard_list_meta">%1$s • %2$s</string>
     <string name="quiver_guard_list_tap_to_download">انقر للتنزيل</string>
     <string name="quiver_guard_search_empty">لا توجد قوائم مرشحات تطابق «%1$s»</string>
     <string name="quiver_guard_fab_apply">تطبيق التغييرات</string>
@@ -2665,7 +2667,7 @@
     <string name="profiles_switch_next">التبديل إلى الملف الشخصي التالي</string>
     <string name="profiles_temporary_title">ملف شخصي مؤقت</string>
     <string name="profiles_temporary_summary">مسح علامات التبويب والبيانات والإشارات المرجعية لهذا الملف الشخصي عند إغلاق آخر علامة تبويب فيه أو عند إغلاق التطبيق</string>
-    <string name="profiles_temporary_label">مؤقت · يُمسح عند المغادرة</string>
+    <string name="profiles_temporary_label">مؤقت • يُمسح عند المغادرة</string>
     <string name="shortcut_profile_title">الملف الشخصي</string>
     <string name="shortcut_profile_summary">فتح هذا الاختصار بملفات تعريف الارتباط وبيانات تسجيل الدخول الخاصة بهذا الملف الشخصي</string>
     <string name="profiles_picker_shortcut_title">فتح الاختصار في</string>
@@ -2803,8 +2805,8 @@
     <string name="translation_remove_site">إزالة %1$s</string>
     <string name="translation_section_languages">اللغات المنزّلة</string>
     <string name="translation_languages_hint">نزّل لغة مسبقًا لترجمتها دون اتصال بالإنترنت.</string>
-    <string name="translation_model_downloaded">تم التنزيل · %1$s</string>
-    <string name="translation_model_not_downloaded">لم يتم التنزيل · %1$s</string>
+    <string name="translation_model_downloaded">تم التنزيل • %1$s</string>
+    <string name="translation_model_not_downloaded">لم يتم التنزيل • %1$s</string>
     <string name="translation_model_download">تنزيل %1$s</string>
     <string name="translation_model_delete">حذف %1$s</string>
     <string name="translation_delete_all_title">حذف جميع اللغات</string>
@@ -2852,12 +2854,12 @@
     <string name="mega_error_generic">تعذّر على MEGA فتح هذا الرابط (الخطأ %d)</string>
     <string name="mega_error_network">تعذّر الوصول إلى MEGA. تحقق من اتصالك وحاول مرة أخرى.</string>
     <plurals name="mega_folder_file_count">
-        <item quantity="zero">%1$d ملف · %2$s</item>
-        <item quantity="one">ملف واحد · %2$s</item>
-        <item quantity="two">ملفان · %2$s</item>
-        <item quantity="few">%1$d ملفات · %2$s</item>
-        <item quantity="many">%1$d ملفًا · %2$s</item>
-        <item quantity="other">%1$d ملف · %2$s</item>
+        <item quantity="zero">%1$d ملف • %2$s</item>
+        <item quantity="one">ملف واحد • %2$s</item>
+        <item quantity="two">ملفان • %2$s</item>
+        <item quantity="few">%1$d ملفات • %2$s</item>
+        <item quantity="many">%1$d ملفًا • %2$s</item>
+        <item quantity="other">%1$d ملف • %2$s</item>
     </plurals>
     <plurals name="mega_folder_started">
         <item quantity="zero">جارٍ تنزيل %d ملف</item>
@@ -3055,7 +3057,7 @@
     <string name="grabber_group_select_desc">تحديد كل ما في %1$s</string>
     <string name="grabber_group_collapse_desc">طيّ %1$s</string>
     <string name="grabber_group_expand_desc">توسيع %1$s</string>
-    <string name="grabber_scan_status">جارٍ فحص الصفحة %1$d من %2$d · تم العثور على %3$d</string>
+    <string name="grabber_scan_status">جارٍ فحص الصفحة %1$d من %2$d • تم العثور على %3$d</string>
     <string name="grabber_selected_count">تم تحديد %1$d</string>
     <string name="grabber_selected_size">حوالي %1$s</string>
     <string name="grabber_more_download_options">خيارات تنزيل أخرى</string>
@@ -3151,7 +3153,7 @@
     <string name="live_updates_sheet_step_3">فعّل الزر لتطبيق FluxGet</string>
     <string name="live_updates_sheet_open_settings">فتح الإعدادات</string>
     <string name="live_updates_sheet_not_now">ليس الآن</string>
-    <string name="download_multi_network_title">دمج Wi-Fi وبيانات الهاتف</string>
+    <string name="download_multi_network_title">دمج الشبكات</string>
     <string name="download_multi_network_summary">التحميل ديناميكياً عبر الـ Wi-Fi وبيانات الجوال معاً في نفس الوقت (الشبكة الأسرع تتولى تلقائياً أجزاء أكثر). يتعطل تلقائياً عند تفعيل التحميل عبر Wi-Fi فقط.</string>
     <string name="download_multi_network_warning_title">استهلاك أعلى للبطارية والبيانات</string>
     <string name="download_multi_network_warning_message">تشغيل الـ Wi-Fi وبيانات الهاتف في نفس الوقت يستنزف البطارية بشكل أكبر ويستهلك من باقة البيانات. فعّل الخيار فقط عندما تحتاج لأقصى سرعة.</string>

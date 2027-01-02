@@ -23,6 +23,16 @@ internal fun suggestGroupName(urls: List<String>): String {
     return hosts.first().take(TAB_GROUP_NAME_MAX_LENGTH)
 }
 
+internal fun nextTabGroupName(existing: List<TabGroup>, format: String): String {
+    val taken = existing.map { it.name.trim().lowercase() }.toSet()
+    var n = 1
+    while (true) {
+        val candidate = String.format(format, n)
+        if (candidate.trim().lowercase() !in taken) return candidate.take(TAB_GROUP_NAME_MAX_LENGTH)
+        n++
+    }
+}
+
 enum class TabGroupColor(val argb: Int, @StringRes val labelRes: Int) {
     BLUE(0xFF4A86E8.toInt(), R.string.tab_group_color_blue),
     RED(0xFFE5534B.toInt(), R.string.tab_group_color_red),

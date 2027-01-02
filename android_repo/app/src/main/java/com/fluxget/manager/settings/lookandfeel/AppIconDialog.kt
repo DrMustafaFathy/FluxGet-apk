@@ -46,7 +46,7 @@ fun AppIconPreview(icon: AppIcon, size: Dp, modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(icon.foregroundRes),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize().scale(1.5f)
+            modifier = Modifier.fillMaxSize().scale(1.28f)
         )
     }
 }

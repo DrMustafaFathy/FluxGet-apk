@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,6 +103,8 @@ internal fun TabMenuTopBar(
     onSelectAll: () -> Unit,
     onInvertSelection: () -> Unit,
     onDeleteSelected: () -> Unit,
+    selectedAllPinned: Boolean = false,
+    onTogglePinSelected: (() -> Unit)? = null,
     onNewTab: () -> Unit,
     onNewIncognitoTab: () -> Unit,
     onNewTabGroup: () -> Unit,
@@ -192,6 +195,15 @@ internal fun TabMenuTopBar(
                 }
             }
 
+            if (selectionMode && selectedCount > 0 && onTogglePinSelected != null) {
+                IconButton(onClick = onTogglePinSelected) {
+                    Icon(
+                        imageVector = Icons.Rounded.PushPin,
+                        contentDescription = stringResource(if (selectedAllPinned) R.string.tab_menu_unpin_tab else R.string.tab_menu_pin_tab),
+                        tint = if (selectedAllPinned) colors.primary else colors.onSurface
+                    )
+                }
+            }
             Box {
                 IconButton(onClick = { overflowMenuExpanded = true }) {
                     Icon(

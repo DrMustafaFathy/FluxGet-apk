@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import androidx.core.view.WindowCompat
@@ -201,6 +202,7 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                         submission.filename
                     ),
                     actionLabel = getString(R.string.download_started_view_action),
+                    timeoutMs = 2500L,
                     onAction = { DownloadsActivity.open(this) }
                 )
                 onDismiss()
@@ -506,7 +508,7 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                     }
                     BackgroundCaptureOverlays(finishOnClose = false)
                     overlayContent?.invoke()
-                    FluxGetSnackbarHost(hostState = snackbarHostState)
+                    FluxGetSnackbarHost(hostState = snackbarHostState, bottomPadding = 92.dp)
                 }
             }
         }
@@ -703,6 +705,7 @@ open class DownloadsActivity :FluxGetActivity(), OverlayHostActivity, SnackbarHo
                                 showFluxGetSnackbar(
                                     message = getString(R.string.toast_downloading, filename),
                                     actionLabel = getString(R.string.download_started_view_action),
+                                    timeoutMs = 2500L,
                                     onAction = { DownloadsActivity.open(this) }
                                 )
                             }

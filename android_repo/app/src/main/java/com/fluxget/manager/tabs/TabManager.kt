@@ -175,7 +175,7 @@ class TabManager {
         normalizeGroups()
     }
 
-    fun groupBySite(): Int {
+    fun groupBySite(defaultNameFor: (List<TabGroup>) -> String = { nextTabGroupName(it, "Tab group %1\$d") }): Int {
         val buckets = tabs
             .filter { it.groupId == null && !it.isPinned && isRegularTab(it) }
             .groupBy { it.isIncognito to siteOf(it) }
@@ -184,7 +184,7 @@ class TabManager {
         var created = 0
         buckets.values.forEach { members ->
             val color = TabGroupColor.next(usedColors)
-            val group = createGroup(suggestGroupName(members.map { it.url }), color, members.map { it.id })
+            val group = createGroup(defaultNameFor(groups), color, members.map { it.id })
             if (group != null) {
                 usedColors.add(color)
                 created++

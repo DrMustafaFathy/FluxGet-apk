@@ -226,15 +226,6 @@ internal fun TabMenuCard(
                                 )
                             }
                         }
-                        if (showDragHandle) {
-                            Icon(
-                                Icons.Rounded.DragIndicator,
-                                contentDescription = stringResource(R.string.tab_menu_drag_handle_desc),
-                                tint = onCardSecondary,
-                                modifier = dragHandleModifier.size(22.dp).padding(2.dp)
-                            )
-                        }
-                        TabPinMenuButton(preview.isPinned, onTogglePin, onCardSecondary, 26.dp, 16.dp)
                         IconButton(onClick = onClose, modifier = Modifier.minimumInteractiveComponentSize().size(26.dp)) {
                             Icon(
                                 Icons.Rounded.Close,
