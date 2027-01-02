@@ -58,6 +58,7 @@ import com.fluxget.manager.downloads.SPEED_LIMIT_UNIT_MB
 import com.fluxget.manager.downloads.uriToDisplayPath
 import com.fluxget.manager.settings.SettingsDestination
 import com.fluxget.manager.settings.common.RowDivider
+import com.fluxget.manager.settings.common.SettingsIconTile
 import com.fluxget.manager.settings.common.SettingsScreenScaffold
 import com.fluxget.manager.settings.common.SettingsSection
 import com.fluxget.manager.settings.common.SettingsSectionLabel
@@ -365,20 +366,7 @@ private fun MainSettingsRow(
             .heightIn(min = if (hasSubtitle) 64.dp else 58.dp)
             .padding(horizontal = 16.dp, vertical = if (hasSubtitle) 12.dp else 10.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(colors.primary.copy(alpha = 0.12f))
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        SettingsIconTile(icon, colors)
         Column(
             modifier = Modifier
                 .weight(1f)

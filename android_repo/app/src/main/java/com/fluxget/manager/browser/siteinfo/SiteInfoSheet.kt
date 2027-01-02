@@ -214,7 +214,6 @@ private fun ConnectionCard(request: SiteInfoRequest) {
     val colors = LocalFluxGetColors.current
     var expanded by remember { mutableStateOf(false) }
     val certificate = request.certificate
-    val accent = if (request.isSecure) colors.primary else colors.colorError
     val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, label = "siteInfoCertificateChevron")
 
     SiteInfoCard {
@@ -222,7 +221,7 @@ private fun ConnectionCard(request: SiteInfoRequest) {
             verticalAlignment = Alignment.Top,
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
-            SiteInfoIconTile(if (request.isSecure) Icons.Rounded.Lock else Icons.Rounded.LockOpen, accent)
+            SiteInfoIconTile(if (request.isSecure) Icons.Rounded.Lock else Icons.Rounded.LockOpen, danger = !request.isSecure)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(
                     stringResource(if (request.isSecure) R.string.site_info_connection_secure else R.string.site_info_connection_not_secure),
@@ -269,7 +268,7 @@ private fun ConnectionCard(request: SiteInfoRequest) {
                     .heightIn(min = 56.dp)
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                SiteInfoIconTile(Icons.Rounded.Verified, colors.primary)
+                SiteInfoIconTile(Icons.Rounded.Verified)
                 Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
                     Text(
                         stringResource(R.string.site_info_certificate),
@@ -338,14 +337,14 @@ private fun PermissionsCard(
         ) {
             Text(
                 stringResource(R.string.site_info_permissions),
-                color = colors.primary,
+                color = colors.onSurface,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).padding(vertical = 8.dp)
             )
             if (request.permissions.isNotEmpty()) {
                 TextButton(onClick = onResetPermissions) {
-                    Text(stringResource(R.string.site_info_reset_permissions), color = colors.primary, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.site_info_reset_permissions), color = colors.iconTint, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -381,7 +380,7 @@ private fun PermissionRow(permission: SiteInfoPermission, onPermissionChange: (t
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            SiteInfoIconTile(permissionIcon(permission.type), colors.primary)
+            SiteInfoIconTile(permissionIcon(permission.type))
             Text(
                 stringResource(permissionTitleRes(permission.type)),
                 color = colors.onSurface,
@@ -393,18 +392,18 @@ private fun PermissionRow(permission: SiteInfoPermission, onPermissionChange: (t
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background((if (allowed) colors.primary else colors.colorError).copy(alpha = 0.14f))
+                    .background(if (allowed) colors.surfaceVariant else colors.colorError.copy(alpha = 0.14f))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Icon(
                     if (allowed) Icons.Rounded.Check else Icons.Rounded.Block,
                     contentDescription = null,
-                    tint = if (allowed) colors.primary else colors.colorError,
+                    tint = if (allowed) colors.iconTint else colors.colorError,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
                     stringResource(if (allowed) R.string.site_permission_state_allowed else R.string.site_permission_state_denied),
-                    color = if (allowed) colors.primary else colors.colorError,
+                    color = if (allowed) colors.onSurface else colors.colorError,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 4.dp)
@@ -443,7 +442,7 @@ private fun SiteInfoActionRow(icon: ImageVector, title: String, summary: String,
             .heightIn(min = 64.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        SiteInfoIconTile(icon, colors.primary)
+        SiteInfoIconTile(icon)
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
             Text(title, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(summary, color = colors.secondaryText, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
@@ -470,12 +469,21 @@ private fun SiteInfoCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun SiteInfoIconTile(icon: ImageVector, tint: Color) {
+private fun SiteInfoIconTile(icon: ImageVector, danger: Boolean = false) {
+    val colors = LocalFluxGetColors.current
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)),
+        Modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(FluxGetRadius.Tile))
+            .background(if (danger) colors.colorErrorContainer else colors.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (danger) colors.colorError else colors.iconTint,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
 

@@ -48,6 +48,7 @@ import com.fluxget.manager.settings.about.AboutSettings
 import com.fluxget.manager.settings.browser.BrowserSettings
 import com.fluxget.manager.settings.browser.VideoPlayerRows
 import com.fluxget.manager.settings.common.SettingsGroupSpec
+import com.fluxget.manager.settings.common.SettingsIconTile
 import com.fluxget.manager.settings.downloads.DownloadAppearanceSettings
 import com.fluxget.manager.settings.downloads.DownloadSettings
 import com.fluxget.manager.settings.find.FindSettings
@@ -264,7 +265,7 @@ private fun SearchResultCard(resolved: ResolvedEntry, onClick: () -> Unit) {
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(resolved.entry.icon, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(22.dp))
+            SettingsIconTile(resolved.entry.icon, colors)
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(resolved.title, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 resolved.summary?.let {

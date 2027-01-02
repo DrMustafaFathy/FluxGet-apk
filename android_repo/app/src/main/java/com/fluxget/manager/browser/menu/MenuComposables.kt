@@ -497,21 +497,21 @@ private fun MenuGridTile(entry: MenuEntryUi, iconBox: Dp, labels: Boolean, modif
                 Modifier
                     .matchParentSize()
                     .clip(RoundedCornerShape(iconBox * 0.34f))
-                    .background(if (entry.active) colors.primary else colors.primary.copy(alpha = 0.14f)),
+                    .background(if (entry.active) colors.primary else colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 if (entry.item == CustomizableMenuItem.DOWNLOADS) {
                     Icon(
                         painter = painterResource(R.drawable.ic_island_logo_black),
                         contentDescription = if (labels) null else entry.label,
-                        tint = if (entry.active) colors.onPrimaryFixed else colors.accentStroke,
+                        tint = if (entry.active) colors.onPrimaryFixed else colors.iconTint,
                         modifier = Modifier.size(iconBox * 0.44f)
                     )
                 } else {
                     Icon(
                         entry.icon,
                         contentDescription = if (labels) null else entry.label,
-                        tint = if (entry.active) colors.onPrimaryFixed else colors.accentStroke,
+                        tint = if (entry.active) colors.onPrimaryFixed else colors.iconTint,
                         modifier = Modifier.size(iconBox * 0.42f)
                     )
                 }
@@ -593,18 +593,18 @@ private fun MenuItemRow(entry: MenuEntryUi, height: Dp, switchStyle: Boolean = f
                 modifier = Modifier
                     .matchParentSize()
                     .clip(RoundedCornerShape(FluxGetRadius.Small))
-                    .background(colors.primary.copy(alpha = 0.12f)),
+                    .background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 if (entry.item == CustomizableMenuItem.DOWNLOADS) {
                     Icon(
                         painter = painterResource(R.drawable.ic_island_logo_black),
                         contentDescription = null,
-                        tint = colors.primary,
+                        tint = colors.iconTint,
                         modifier = Modifier.size(19.dp)
                     )
                 } else {
-                    Icon(entry.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                    Icon(entry.icon, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(18.dp))
                 }
             }
             entry.badge?.let { MenuBadge(it, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-5).dp)) }
@@ -626,7 +626,7 @@ private fun MenuItemRow(entry: MenuEntryUi, height: Dp, switchStyle: Boolean = f
             entry.checked == true -> Icon(
                 imageVector = Icons.Rounded.Check,
                 contentDescription = null,
-                tint = colors.accentStroke,
+                tint = colors.iconTint,
                 modifier = Modifier.size(18.dp)
             )
         }

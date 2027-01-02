@@ -348,7 +348,7 @@ internal fun AddressBarRow(
                     Icon(
                         imageVector = if (!hasSiteInfo) Icons.Rounded.Search else if (isSecure) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                         contentDescription = if (hasSiteInfo) stringResource(R.string.site_info_title) else null,
-                        tint = if (hasSiteInfo && isSecure) colors.accentStroke else colors.iconTint,
+                        tint = colors.iconTint,
                         modifier = Modifier.size(20.dp)
                     )
                 }

@@ -48,6 +48,7 @@ import com.fluxget.manager.downloads.SPEED_LIMIT_UNIT_MB
 import com.fluxget.manager.downloads.resolveStorageInfoText
 import com.fluxget.manager.downloads.uriToDisplayPath
 import com.fluxget.manager.settings.common.RowDivider
+import com.fluxget.manager.settings.common.SettingsIconTile
 import com.fluxget.manager.settings.common.SettingsInfoIcon
 import com.fluxget.manager.settings.common.SettingsRow
 import com.fluxget.manager.settings.common.SettingsScreenScaffold
@@ -496,7 +497,7 @@ private fun SliderSettingsCard(
         if (autoHint) "\n" + stringResource(R.string.download_setting_auto_hint) else ""
     Column(Modifier.fillMaxWidth().settingsSearchHighlight(title, colors.primary).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(spec.icon, contentDescription = null, tint = colors.iconTint, modifier = Modifier.size(22.dp))
+            SettingsIconTile(spec.icon, colors)
             Row(
                 Modifier.weight(1f).padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
